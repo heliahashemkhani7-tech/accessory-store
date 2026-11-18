@@ -1,9 +1,8 @@
-import { NextResponse } from "next/server";
 import { hash } from "bcryptjs";
+import { NextResponse } from "next/server";
 
-import { prisma } from "@/lib/prisma";
-import { registerSchema } from "@/schemas/auth.schema";
-
+import { registerSchema } from "@/features/identity/presentation/schemas/auth.schema";
+import { prisma } from "@/shared/database/prisma";
 export async function POST(request: Request) {
   try {
     const body = await request.json();

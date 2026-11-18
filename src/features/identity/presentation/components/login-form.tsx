@@ -1,16 +1,18 @@
-
 "use client";
 
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
-import { loginSchema, type LoginInput } from "@/schemas/auth.schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  loginSchema,
+  type LoginInput,
+} from "@/features/identity/presentation/schemas/auth.schema";
 
 export function LoginForm() {
   const router = useRouter();
@@ -65,9 +67,7 @@ export function LoginForm() {
           aria-invalid={!!errors.email}
         />
         {errors.email && (
-          <p className="text-sm text-destructive">
-            {errors.email.message}
-          </p>
+          <p className="text-sm text-destructive">{errors.email.message}</p>
         )}
       </div>
 
@@ -81,9 +81,7 @@ export function LoginForm() {
           aria-invalid={!!errors.password}
         />
         {errors.password && (
-          <p className="text-sm text-destructive">
-            {errors.password.message}
-          </p>
+          <p className="text-sm text-destructive">{errors.password.message}</p>
         )}
       </div>
 

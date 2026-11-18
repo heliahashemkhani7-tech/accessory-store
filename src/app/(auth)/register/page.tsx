@@ -6,8 +6,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-import { RegisterForm } from "@/components/shared/register-form";
-
+import { RegisterForm } from "@/features/identity/presentation/components/register-form";
 export default function RegisterPage() {
   return (
     <Card className="w-full max-w-md">

@@ -1,7 +1,6 @@
 import { auth } from "@/auth";
+import { SignOutButton } from "@/features/identity/presentation/components/sign-out-button";
 import { redirect } from "next/navigation";
-import { SignOutButton } from "@/components/shared/sign-out-button";
-
 export default async function DashboardPage() {
   const session = await auth();
 

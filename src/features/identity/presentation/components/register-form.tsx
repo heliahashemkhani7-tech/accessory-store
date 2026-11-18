@@ -1,15 +1,14 @@
-
 "use client";
 
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 import {
   registerSchema,
   type RegisterInput,
-} from "@/schemas/auth.schema";
+} from "@/features/identity/presentation/schemas/auth.schema";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,9 +67,7 @@ export function RegisterForm() {
           aria-invalid={!!errors.name}
         />
         {errors.name && (
-          <p className="text-sm text-destructive">
-            {errors.name.message}
-          </p>
+          <p className="text-sm text-destructive">{errors.name.message}</p>
         )}
       </div>
 
@@ -84,9 +81,7 @@ export function RegisterForm() {
           aria-invalid={!!errors.email}
         />
         {errors.email && (
-          <p className="text-sm text-destructive">
-            {errors.email.message}
-          </p>
+          <p className="text-sm text-destructive">{errors.email.message}</p>
         )}
       </div>
 
@@ -100,9 +95,7 @@ export function RegisterForm() {
           aria-invalid={!!errors.password}
         />
         {errors.password && (
-          <p className="text-sm text-destructive">
-            {errors.password.message}
-          </p>
+          <p className="text-sm text-destructive">{errors.password.message}</p>
         )}
       </div>
 

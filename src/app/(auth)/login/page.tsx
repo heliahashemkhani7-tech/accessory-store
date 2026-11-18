@@ -6,8 +6,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-import { LoginForm } from "@/components/shared/login-form";
-
+import { LoginForm } from "@/features/identity/presentation/components/login-form";
 export default function LoginPage() {
   return (
     <Card className="w-full max-w-md">
