@@ -44,8 +44,6 @@ next-env.d.ts
 
 # Generated Prisma Client
 /src/generated/
-# Generated Prisma Client
-/src/generated/
 
 # AI agent skill files
 /.agents/
