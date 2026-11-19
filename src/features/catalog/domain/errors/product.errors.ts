@@ -12,3 +12,51 @@ export class ProductNotFoundError extends AppError {
     this.name = "ProductNotFoundError";
   }
 }
+
+export class ProductSlugConflictError extends AppError {
+  constructor(slug: string) {
+    super({
+      code: ERROR_CODES.CONFLICT,
+      message: `Slug "${slug}" is already in use.`,
+      statusCode: 409,
+    });
+
+    this.name = "ProductSlugConflictError";
+  }
+}
+
+export class ProductCategoryNotFoundError extends AppError {
+  constructor() {
+    super({
+      code: ERROR_CODES.NOT_FOUND,
+      message: "دسته‌بندی انتخاب‌شده پیدا نشد.",
+      statusCode: 404,
+    });
+
+    this.name = "ProductCategoryNotFoundError";
+  }
+}
+
+export class ProductBrandNotFoundError extends AppError {
+  constructor() {
+    super({
+      code: ERROR_CODES.NOT_FOUND,
+      message: "برند انتخاب‌شده پیدا نشد.",
+      statusCode: 404,
+    });
+
+    this.name = "ProductBrandNotFoundError";
+  }
+}
+
+export class ProductHasOrderHistoryError extends AppError {
+  constructor() {
+    super({
+      code: ERROR_CODES.CONFLICT,
+      message: "محصول دارای سابقه سفارش است و امکان حذف آن وجود ندارد.",
+      statusCode: 409,
+    });
+
+    this.name = "ProductHasOrderHistoryError";
+  }
+}

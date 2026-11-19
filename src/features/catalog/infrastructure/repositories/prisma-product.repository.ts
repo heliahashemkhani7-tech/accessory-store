@@ -1,4 +1,3 @@
-
 import { prisma } from "@/shared/database/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 
@@ -87,5 +86,44 @@ export class PrismaProductRepository implements ProductRepository {
     await prisma.product.delete({
       where: { id },
     });
+  }
+  async categoryExists(id: string) {
+    const category = await prisma.category.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    return Boolean(category);
+  }
+
+  async brandExists(id: string) {
+    const brand = await prisma.brand.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    return Boolean(brand);
+  }
+
+  async slugExists(slug: string, excludeId?: string) {
+    const product = await prisma.product.findFirst({
+      where: {
+        slug,
+        ...(excludeId && {
+          NOT: { id: excludeId },
+        }),
+      },
+      select: { id: true },
+    });
+
+    return Boolean(product);
+  }
+
+  async hasOrderHistory(id: string) {
+    const count = await prisma.orderItem.count({
+      where: { productId: id },
+    });
+
+    return count > 0;
   }
 }

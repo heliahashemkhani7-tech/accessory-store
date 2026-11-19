@@ -37,4 +37,11 @@ export interface ProductRepository {
   update(id: string, data: UpdateProductInput): Promise<ProductEntity>;
 
   delete(id: string): Promise<void>;
+  categoryExists(id: string): Promise<boolean>;
+
+  brandExists(id: string): Promise<boolean>;
+
+  slugExists(slug: string, excludeId?: string): Promise<boolean>;
+
+  hasOrderHistory(id: string): Promise<boolean>;
 }
