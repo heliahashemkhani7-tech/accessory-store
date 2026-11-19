@@ -1,28 +1,17 @@
-
+import "@fontsource-variable/vazirmatn";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+import { Toaster } from "@/components/ui/sonner";
 import { QueryProvider } from "@/providers/query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: {
-    default: "Next.js Starter",
-    template: "%s | Next.js Starter",
+    default: "فروشگاه اکسسوری",
+    template: "%s | فروشگاه اکسسوری",
   },
-  description: "A modern and reusable Next.js starter template.",
+  description: "فروشگاه آنلاین زیورآلات و اکسسوری‌های مد و پوشاک",
 };
 
 export default function RootLayout({
@@ -32,16 +21,15 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="fa"
+      dir="rtl"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <QueryProvider>
-            {children}
-          </QueryProvider>
-          <Toaster position="top-right" richColors />
+          <QueryProvider>{children}</QueryProvider>
+          <Toaster position="top-left" richColors />
         </ThemeProvider>
       </body>
     </html>
