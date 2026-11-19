@@ -1,12 +1,10 @@
-
-export const APP_NAME = "Next.js Starter";
+export const APP_NAME = "فروشگاه اکسسوری";
 
 export const APP_DESCRIPTION =
-  "A modern and reusable Next.js starter template.";
+  "فروشگاه آنلاین زیورآلات و اکسسوری‌های مد و پوشاک";
 
-export const DEFAULT_LOCALE = "en";
+export const DEFAULT_LOCALE = "fa";
 
 export const DEFAULT_THEME = "system";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "/api";
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "/api";
