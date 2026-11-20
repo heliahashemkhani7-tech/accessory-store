@@ -1,0 +1,303 @@
+import { prisma } from "@/shared/database/prisma";
+import { Prisma } from "@/generated/prisma/client";
+
+import type {
+  AdjustInventoryInput,
+  InventoryChangeInput,
+  InventoryFilters,
+  InventoryRepository,
+  UpdateLowStockThresholdInput,
+} from "../../domain/repositories/inventory.repository";
+
+import {
+  InsufficientReservedStockError,
+  InsufficientStockError,
+  InvalidInventoryAdjustmentError,
+  InventoryVariantNotFoundError,
+} from "../../domain/errors/inventory.errors";
+
+import { toInventoryEntity } from "../../presentation/mappers/inventory.mapper";
+
+const inventoryInclude = {
+  logs: {
+    orderBy: { createdAt: "desc" as const },
+    take: 20,
+  },
+};
+
+type TransactionClient = Prisma.TransactionClient;
+
+async function ensureInventory(
+  tx: TransactionClient,
+  variantId: string,
+) {
+  const variant = await tx.productVariant.findUnique({
+    where: { id: variantId },
+    select: { id: true },
+  });
+
+  if (!variant) {
+    throw new InventoryVariantNotFoundError(variantId);
+  }
+
+  return tx.inventory.upsert({
+    where: { variantId },
+    update: {},
+    create: {
+      variant: { connect: { id: variantId } },
+    },
+  });
+}
+
+async function getInventory(
+  tx: TransactionClient,
+  variantId: string,
+) {
+  const inventory = await tx.inventory.findUnique({
+    where: { variantId },
+    include: inventoryInclude,
+  });
+
+  if (!inventory) {
+    throw new Error("Inventory record could not be loaded.");
+  }
+
+  return toInventoryEntity(inventory);
+}
+
+export class PrismaInventoryRepository implements InventoryRepository {
+  async findByVariantId(variantId: string) {
+    const inventory = await prisma.inventory.findUnique({
+      where: { variantId },
+      include: inventoryInclude,
+    });
+
+    return inventory ? toInventoryEntity(inventory) : null;
+  }
+
+  async findMany(filters: InventoryFilters) {
+    const {
+      search,
+      lowStockOnly = false,
+      page = 1,
+      limit = 10,
+    } = filters;
+
+    const where: Prisma.InventoryWhereInput = {
+      ...(search && {
+        variant: {
+          is: {
+            sku: { contains: search },
+          },
+        },
+      }),
+    };
+
+    if (lowStockOnly) {
+      const candidates = await prisma.inventory.findMany({
+        where,
+        include: inventoryInclude,
+        orderBy: { createdAt: "desc" },
+      });
+
+      const lowStockItems = candidates
+        .filter(
+          (item) =>
+            item.quantity - item.reservedQuantity <= item.lowStockThreshold,
+        )
+        .map(toInventoryEntity);
+
+      return {
+        items: lowStockItems.slice((page - 1) * limit, page * limit),
+        total: lowStockItems.length,
+      };
+    }
+
+    const [inventories, total] = await prisma.$transaction([
+      prisma.inventory.findMany({
+        where,
+        include: inventoryInclude,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.inventory.count({ where }),
+    ]);
+
+    return {
+      items: inventories.map(toInventoryEntity),
+      total,
+    };
+  }
+
+  async increaseStock(input: InventoryChangeInput) {
+    return prisma.$transaction(async (tx) => {
+      const inventory = await ensureInventory(tx, input.variantId);
+
+      await tx.inventory.update({
+        where: { id: inventory.id },
+        data: {
+          quantity: { increment: input.quantity },
+          logs: {
+            create: {
+              type: "INCREASE",
+              quantity: input.quantity,
+              note: input.note,
+              referenceId: input.referenceId,
+            },
+          },
+        },
+      });
+
+      return getInventory(tx, input.variantId);
+    });
+  }
+
+  async decreaseStock(input: InventoryChangeInput) {
+    return prisma.$transaction(async (tx) => {
+      await ensureInventory(tx, input.variantId);
+
+      const affected = await tx.$executeRaw`
+        UPDATE Inventory
+        SET quantity = quantity - ${input.quantity}
+        WHERE variantId = ${input.variantId}
+          AND quantity - reservedQuantity >= ${input.quantity}
+      `;
+
+      if (affected !== 1) {
+        throw new InsufficientStockError();
+      }
+
+      await tx.inventoryLog.create({
+        data: {
+          inventory: { connect: { variantId: input.variantId } },
+          type: "DECREASE",
+          quantity: input.quantity,
+          note: input.note,
+          referenceId: input.referenceId,
+        },
+      });
+
+      return getInventory(tx, input.variantId);
+    });
+  }
+
+  async adjustStock(input: AdjustInventoryInput) {
+    return prisma.$transaction(async (tx) => {
+      await ensureInventory(tx, input.variantId);
+
+      const previous = await tx.inventory.findUniqueOrThrow({
+        where: { variantId: input.variantId },
+        select: {
+          quantity: true,
+          reservedQuantity: true,
+        },
+      });
+
+      if (input.newQuantity < previous.reservedQuantity) {
+        throw new InvalidInventoryAdjustmentError();
+      }
+
+      const difference = input.newQuantity - previous.quantity;
+
+      if (difference === 0) {
+        return getInventory(tx, input.variantId);
+      }
+
+      const updated = await tx.inventory.updateMany({
+        where: {
+          variantId: input.variantId,
+          reservedQuantity: { lte: input.newQuantity },
+          quantity: previous.quantity,
+        },
+        data: {
+          quantity: input.newQuantity,
+        },
+      });
+
+      if (updated.count !== 1) {
+        throw new InvalidInventoryAdjustmentError();
+      }
+
+      await tx.inventoryLog.create({
+        data: {
+          inventory: { connect: { variantId: input.variantId } },
+          type: "ADJUSTMENT",
+          quantity: difference,
+          note: input.note,
+          referenceId: input.referenceId,
+        },
+      });
+
+      return getInventory(tx, input.variantId);
+    });
+  }
+
+  async reserveStock(input: InventoryChangeInput) {
+    return prisma.$transaction(async (tx) => {
+      await ensureInventory(tx, input.variantId);
+
+      const affected = await tx.$executeRaw`
+        UPDATE Inventory
+        SET reservedQuantity = reservedQuantity + ${input.quantity}
+        WHERE variantId = ${input.variantId}
+          AND quantity - reservedQuantity >= ${input.quantity}
+      `;
+
+      if (affected !== 1) {
+        throw new InsufficientStockError();
+      }
+
+      await tx.inventoryLog.create({
+        data: {
+          inventory: { connect: { variantId: input.variantId } },
+          type: "RESERVATION",
+          quantity: input.quantity,
+          note: input.note,
+          referenceId: input.referenceId,
+        },
+      });
+
+      return getInventory(tx, input.variantId);
+    });
+  }
+
+  async releaseStock(input: InventoryChangeInput) {
+    return prisma.$transaction(async (tx) => {
+      await ensureInventory(tx, input.variantId);
+
+      const affected = await tx.$executeRaw`
+        UPDATE Inventory
+        SET reservedQuantity = reservedQuantity - ${input.quantity}
+        WHERE variantId = ${input.variantId}
+          AND reservedQuantity >= ${input.quantity}
+      `;
+
+      if (affected !== 1) {
+        throw new InsufficientReservedStockError();
+      }
+
+      await tx.inventoryLog.create({
+        data: {
+          inventory: { connect: { variantId: input.variantId } },
+          type: "RELEASE",
+          quantity: input.quantity,
+          note: input.note,
+          referenceId: input.referenceId,
+        },
+      });
+
+      return getInventory(tx, input.variantId);
+    });
+  }
+
+  async updateLowStockThreshold(input: UpdateLowStockThresholdInput) {
+    const inventory = await prisma.inventory.update({
+      where: { variantId: input.variantId },
+      data: { lowStockThreshold: input.threshold },
+      include: inventoryInclude,
+    });
+
+    return toInventoryEntity(inventory);
+  }
+}

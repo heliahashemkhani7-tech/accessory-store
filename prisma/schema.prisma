@@ -30,6 +30,7 @@ model User {
   notifications          Notification[]
   notificationPreference NotificationPreference?
   medias                 Media[]
+  role                   Role                    @default(USER)
 }
 
 model Account {
@@ -417,6 +418,11 @@ enum PaymentProvider {
   ZARINPAL
   IDPAY
   OTHER
+}
+
+enum Role {
+  USER
+  ADMIN
 }
 
 model Payment {
