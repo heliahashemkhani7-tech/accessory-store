@@ -10,15 +10,15 @@ import { withApiHandler } from "@/shared/http/api-handler";
 
 type RouteContext = {
   params: Promise<{
-    productId: string;
+    id: string;
     variantId: string;
   }>;
 };
 
-async function getOwnedVariant(productId: string, variantId: string) {
+async function getOwnedVariant(id: string, variantId: string) {
   const variant = await productVariantModule.getById.execute(variantId);
 
-  if (variant.productId !== productId) {
+  if (variant.productId !== id) {
     throw new VariantNotFoundError(variantId);
   }
 
@@ -27,19 +27,19 @@ async function getOwnedVariant(productId: string, variantId: string) {
 
 export const GET = withApiHandler(
   async (_request: NextRequest, context: RouteContext) => {
-    const { productId, variantId } = await context.params;
+    const { id, variantId } = await context.params;
 
-    const variant = await getOwnedVariant(productId, variantId);
+    const variant = await getOwnedVariant(id, variantId);
 
     return successResponse(variant);
-  }
+  },
 );
 
 export const PATCH = withApiHandler(
   async (request: NextRequest, context: RouteContext) => {
-    const { productId, variantId } = await context.params;
+    const { id, variantId } = await context.params;
 
-    await getOwnedVariant(productId, variantId);
+    await getOwnedVariant(id, variantId);
 
     const body: unknown = await request.json();
     const validation = updateVariantSchema.safeParse(body);
@@ -54,21 +54,21 @@ export const PATCH = withApiHandler(
 
     const variant = await productVariantModule.update.execute(
       variantId,
-      validation.data
+      validation.data,
     );
 
     return successResponse(variant, "Variant updated successfully.");
-  }
+  },
 );
 
 export const DELETE = withApiHandler(
   async (_request: NextRequest, context: RouteContext) => {
-    const { productId, variantId } = await context.params;
+    const { id, variantId } = await context.params;
 
-    await getOwnedVariant(productId, variantId);
+    await getOwnedVariant(id, variantId);
 
     await productVariantModule.delete.execute(variantId);
 
     return successResponse(null, "Variant deactivated successfully.");
-  }
+  },
 );

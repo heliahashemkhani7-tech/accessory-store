@@ -54,7 +54,9 @@ export async function POST(request: Request) {
       },
       { status: 201 },
     );
-  } catch {
+  } catch (error) {
+    console.error("[REGISTER_ERROR]", error);
+
     return NextResponse.json(
       { message: "Something went wrong. Please try again." },
       { status: 500 },

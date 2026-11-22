@@ -8,24 +8,27 @@ import { successResponse } from "@/shared/http/api-response";
 import { withApiHandler } from "@/shared/http/api-handler";
 
 type RouteContext = {
-  params: Promise<{ productId: string }>;
+  params: Promise<{ id: string }>;
 };
 
 export const GET = withApiHandler(
   async (_request: NextRequest, context: RouteContext) => {
-    const { productId } = await context.params;
-    const variants = await productVariantModule.listByProduct.execute(productId);
+    const { id } = await context.params;
+
+    const variants = await productVariantModule.listByProduct.execute(id);
+
     return successResponse(variants);
-  }
+  },
 );
 
 export const POST = withApiHandler(
   async (request: NextRequest, context: RouteContext) => {
-    const { productId } = await context.params;
+    const { id } = await context.params;
     const body: unknown = await request.json();
+
     const validation = createVariantSchema.safeParse({
       ...(typeof body === "object" && body !== null ? body : {}),
-      productId,
+      productId: id,
     });
 
     if (!validation.success) {
@@ -37,6 +40,7 @@ export const POST = withApiHandler(
     }
 
     const variant = await productVariantModule.create.execute(validation.data);
+
     return successResponse(variant, "تنوع محصول ایجاد شد.", 201);
-  }
+  },
 );

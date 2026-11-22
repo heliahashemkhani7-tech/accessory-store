@@ -1,4 +1,3 @@
-
 import { NextRequest } from "next/server";
 
 import { productModule } from "@/features/catalog/product.module";
@@ -12,13 +11,14 @@ type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
+
 export const GET = withApiHandler(
   async (_request: NextRequest, context: RouteContext) => {
     const { id } = await context.params;
     const product = await productModule.getProductById.execute(id);
 
     return successResponse(product);
-  }
+  },
 );
 
 export const PATCH = withApiHandler(
@@ -38,11 +38,11 @@ export const PATCH = withApiHandler(
 
     const product = await productModule.updateProduct.execute(
       id,
-      validation.data
+      validation.data,
     );
 
     return successResponse(product, "محصول با موفقیت ویرایش شد.");
-  }
+  },
 );
 
 export const DELETE = withApiHandler(
@@ -52,5 +52,5 @@ export const DELETE = withApiHandler(
     await productModule.deleteProduct.execute(id);
 
     return successResponse(null, "محصول با موفقیت حذف شد.");
-  }
+  },
 );
