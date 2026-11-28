@@ -16,7 +16,10 @@ import type {
   PaginatedOrders,
 } from "../../domain/entities/order.entity";
 
-import { orderInclude, toOrderEntity } from "../../presentation/mappers/order.mapper";
+import {
+  orderInclude,
+  toOrderEntity,
+} from "../../presentation/mappers/order.mapper";
 
 import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
@@ -255,12 +258,7 @@ export class PrismaOrderRepository implements OrderRepository {
       });
 
       for (const item of orderItems) {
-        await reserveInventory(
-          tx,
-          item.variantId,
-          item.quantity,
-          order.id,
-        );
+        await reserveInventory(tx, item.variantId, item.quantity, order.id);
       }
 
       await tx.cartItem.deleteMany({
@@ -389,14 +387,21 @@ export class PrismaOrderRepository implements OrderRepository {
           id: input.orderId,
           userId: input.userId,
         },
-        include: orderListInclude,
+        include: {
+          ...orderListInclude,
+          payments: {
+            include: {
+              transactions: true,
+            },
+          },
+        },
       });
 
       if (!order) {
         throw notFound();
       }
 
-      if (!["PENDING", "CONFIRMED"].includes(order.status)) {
+      if (!["PENDING", "CONFIRMED", "PROCESSING"].includes(order.status)) {
         throw conflict("این سفارش در وضعیت فعلی قابل لغو نیست.");
       }
 
@@ -415,17 +420,64 @@ export class PrismaOrderRepository implements OrderRepository {
         throw conflict("وضعیت سفارش هم‌زمان تغییر کرده است. دوباره تلاش کنید.");
       }
 
+      for (const payment of order.payments) {
+        if (payment.status === "SUCCESS") {
+          const paymentUpdated = await tx.payment.updateMany({
+            where: {
+              id: payment.id,
+              status: "SUCCESS",
+            },
+            data: {
+              status: "REFUNDED",
+            },
+          });
+
+          if (paymentUpdated.count !== 1) {
+            throw conflict("وضعیت پرداخت هم‌زمان تغییر کرده است.");
+          }
+
+          await tx.paymentTransaction.create({
+            data: {
+              paymentId: payment.id,
+              status: "REFUNDED",
+              amount: payment.amount,
+              providerTransactionId: randomUUID(),
+            },
+          });
+        } else if (payment.status === "PENDING") {
+          const paymentUpdated = await tx.payment.updateMany({
+            where: {
+              id: payment.id,
+              status: "PENDING",
+            },
+            data: {
+              status: "CANCELLED",
+            },
+          });
+
+          if (paymentUpdated.count !== 1) {
+            throw conflict("وضعیت پرداخت هم‌زمان تغییر کرده است.");
+          }
+
+          await tx.paymentTransaction.updateMany({
+            where: {
+              paymentId: payment.id,
+              status: "PENDING",
+            },
+            data: {
+              status: "CANCELLED",
+              errorMessage: "Order cancelled by customer.",
+            },
+          });
+        }
+      }
+
       for (const item of order.items) {
         if (!item.variantId) {
           continue;
         }
 
-        await releaseInventory(
-          tx,
-          item.variantId,
-          item.quantity,
-          order.id,
-        );
+        await releaseInventory(tx, item.variantId, item.quantity, order.id);
       }
 
       const result = await tx.order.findUnique({
