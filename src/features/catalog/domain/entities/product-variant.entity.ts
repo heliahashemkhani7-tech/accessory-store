@@ -12,6 +12,12 @@ export type ProductVariantEntity = {
   name: string | null;
   price: number;
   compareAtPrice: number | null;
+
+  discountPrice: number | null;
+  discountStartsAt: Date | null;
+  discountEndsAt: Date | null;
+  discountIsActive: boolean;
+
   isActive: boolean;
   attributes: ProductVariantAttributeEntity[];
   createdAt: Date;

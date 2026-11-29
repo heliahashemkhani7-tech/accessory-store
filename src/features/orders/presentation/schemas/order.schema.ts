@@ -8,6 +8,7 @@ export const createOrderSchema = z.object({
   shippingAddress: z.string().trim().min(5).max(2000),
   shippingPostalCode: z.string().trim().max(20).optional().nullable(),
   note: z.string().trim().max(2000).optional().nullable(),
+  couponCode: z.string().trim().toUpperCase().min(3).max(50).optional().nullable(),
 });
 
 export const orderIdSchema = z.object({

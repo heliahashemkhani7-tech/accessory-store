@@ -13,6 +13,7 @@ export type CreateOrderInput = {
   shippingAddress: string;
   shippingPostalCode?: string | null;
   note?: string | null;
+  couponCode?: string | null;
 };
 
 export type GetOrderInput = {

@@ -5,18 +5,25 @@ const variantObjectSchema = z.object({
   name: z.string().trim().nullable().optional(),
   price: z.coerce.number().int().positive(),
   compareAtPrice: z.coerce.number().int().positive().nullable().optional(),
+  discountPrice: z.coerce.number().int().positive().nullable().optional(),
+  discountStartsAt: z.coerce.date().nullable().optional(),
+  discountEndsAt: z.coerce.date().nullable().optional(),
+  discountIsActive: z.boolean().optional(),
   isActive: z.boolean().optional(),
   attributeValueIds: z.array(z.string().min(1)).default([]),
 });
 
-function validateVariant(
-  data: {
-    price?: number;
-    compareAtPrice?: number | null;
-    attributeValueIds?: string[];
-  },
-  ctx: z.RefinementCtx
-) {
+type VariantValidationData = {
+  price?: number;
+  compareAtPrice?: number | null;
+  discountPrice?: number | null;
+  discountStartsAt?: Date | null;
+  discountEndsAt?: Date | null;
+  discountIsActive?: boolean;
+  attributeValueIds?: string[];
+};
+
+function validateVariant(data: VariantValidationData, ctx: z.RefinementCtx) {
   if (
     data.price !== undefined &&
     data.compareAtPrice != null &&
@@ -27,6 +34,56 @@ function validateVariant(
       message: "Compare-at price cannot be lower than the selling price.",
       path: ["compareAtPrice"],
     });
+  }
+
+  if (
+    data.price !== undefined &&
+    data.discountPrice != null &&
+    data.discountPrice >= data.price
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Discount price must be lower than the original price.",
+      path: ["discountPrice"],
+    });
+  }
+
+  if (
+    data.discountStartsAt &&
+    data.discountEndsAt &&
+    data.discountEndsAt <= data.discountStartsAt
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Discount end date must be after start date.",
+      path: ["discountEndsAt"],
+    });
+  }
+
+  if (data.discountIsActive === true) {
+    if (data.discountPrice == null) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Discount price is required when discount is active.",
+        path: ["discountPrice"],
+      });
+    }
+
+    if (!data.discountStartsAt) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Discount start date is required.",
+        path: ["discountStartsAt"],
+      });
+    }
+
+    if (!data.discountEndsAt) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Discount end date is required.",
+        path: ["discountEndsAt"],
+      });
+    }
   }
 
   if (data.attributeValueIds) {

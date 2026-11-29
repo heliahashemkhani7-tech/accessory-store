@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { requireAdmin } from "@/shared/auth/authorization";
 
 import { productVariantModule } from "@/features/catalog/product-variant.module";
 import { createVariantSchema } from "@/features/catalog/presentation/schemas/product-variant.schema";
@@ -23,6 +24,8 @@ export const GET = withApiHandler(
 
 export const POST = withApiHandler(
   async (request: NextRequest, context: RouteContext) => {
+    await requireAdmin();
+
     const { id } = await context.params;
     const body: unknown = await request.json();
 

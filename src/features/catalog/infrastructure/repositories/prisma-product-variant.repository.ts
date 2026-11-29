@@ -21,9 +21,7 @@ const includeAttributes = {
   },
 } satisfies Prisma.ProductVariantInclude;
 
-export class PrismaProductVariantRepository
-  implements ProductVariantRepository
-{
+export class PrismaProductVariantRepository implements ProductVariantRepository {
   async productExists(productId: string) {
     const product = await prisma.product.findUnique({
       where: { id: productId },
@@ -81,16 +79,22 @@ export class PrismaProductVariantRepository
   }
 
   async create(data: CreateVariantInput) {
-    const { attributeValueIds, price, compareAtPrice, ...variantData } = data;
+    const {
+      attributeValueIds,
+      price,
+      compareAtPrice,
+      discountPrice,
+      ...variantData
+    } = data;
 
     const variant = await prisma.productVariant.create({
       data: {
         ...variantData,
         price: new Prisma.Decimal(price),
         compareAtPrice:
-          compareAtPrice == null
-            ? null
-            : new Prisma.Decimal(compareAtPrice),
+          compareAtPrice == null ? null : new Prisma.Decimal(compareAtPrice),
+        discountPrice:
+          discountPrice == null ? null : new Prisma.Decimal(discountPrice),
         attributes: {
           create: attributeValueIds.map((attributeValueId) => ({
             attributeValue: { connect: { id: attributeValueId } },
@@ -108,6 +112,7 @@ export class PrismaProductVariantRepository
       attributeValueIds,
       price,
       compareAtPrice,
+      discountPrice,
       ...variantData
     } = data;
 
@@ -130,6 +135,10 @@ export class PrismaProductVariantRepository
               compareAtPrice === null
                 ? null
                 : new Prisma.Decimal(compareAtPrice),
+          }),
+          ...(discountPrice !== undefined && {
+            discountPrice:
+              discountPrice === null ? null : new Prisma.Decimal(discountPrice),
           }),
           ...(attributeValueIds !== undefined && {
             attributes: {

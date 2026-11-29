@@ -1,4 +1,4 @@
-﻿import { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import type { CartEntity } from "../../domain/entities/cart.entity";
 
 export const cartInclude = {
@@ -30,16 +30,34 @@ export type CartWithItems = Prisma.CartGetPayload<{
 }>;
 
 export function toCartEntity(cart: CartWithItems): CartEntity {
+  const now = new Date();
+
   const items = cart.items.map((item) => {
     const availableQuantity = item.variant.inventory
       ? item.variant.inventory.quantity -
         item.variant.inventory.reservedQuantity
       : 0;
 
-    const price = Number(item.variant.price);
-    const compareAtPrice = item.variant.compareAtPrice
-      ? Number(item.variant.compareAtPrice)
-      : null;
+    const originalPrice = Number(item.variant.price);
+
+    const hasActiveDiscount =
+      item.variant.discountIsActive &&
+      item.variant.discountPrice !== null &&
+      item.variant.discountStartsAt !== null &&
+      item.variant.discountEndsAt !== null &&
+      item.variant.discountStartsAt <= now &&
+      item.variant.discountEndsAt >= now &&
+      Number(item.variant.discountPrice) < originalPrice;
+
+    const price = hasActiveDiscount
+      ? Number(item.variant.discountPrice)
+      : originalPrice;
+
+    const compareAtPrice = hasActiveDiscount
+      ? originalPrice
+      : item.variant.compareAtPrice !== null
+        ? Number(item.variant.compareAtPrice)
+        : null;
 
     const isAvailable =
       item.variant.isActive &&
@@ -55,6 +73,7 @@ export function toCartEntity(cart: CartWithItems): CartEntity {
       sku: item.variant.sku,
       price,
       compareAtPrice,
+      hasActiveDirectDiscount: hasActiveDiscount,
       quantity: item.quantity,
       subtotal: price * item.quantity,
       availableQuantity,

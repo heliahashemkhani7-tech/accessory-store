@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-
+import { requireAdmin } from "@/shared/auth/authorization";
 import { productVariantModule } from "@/features/catalog/product-variant.module";
 import { updateVariantSchema } from "@/features/catalog/presentation/schemas/product-variant.schema";
 import { VariantNotFoundError } from "@/features/catalog/domain/errors/variant.errors";
@@ -37,6 +37,8 @@ export const GET = withApiHandler(
 
 export const PATCH = withApiHandler(
   async (request: NextRequest, context: RouteContext) => {
+    await requireAdmin();
+
     const { id, variantId } = await context.params;
 
     await getOwnedVariant(id, variantId);
@@ -63,6 +65,8 @@ export const PATCH = withApiHandler(
 
 export const DELETE = withApiHandler(
   async (_request: NextRequest, context: RouteContext) => {
+    await requireAdmin();
+
     const { id, variantId } = await context.params;
 
     await getOwnedVariant(id, variantId);

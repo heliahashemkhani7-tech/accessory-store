@@ -1,3 +1,4 @@
+
 import type { ProductVariantEntity } from "../entities/product-variant.entity";
 
 export type CreateVariantInput = {
@@ -6,6 +7,12 @@ export type CreateVariantInput = {
   name?: string | null;
   price: number;
   compareAtPrice?: number | null;
+
+  discountPrice?: number | null;
+  discountStartsAt?: Date | null;
+  discountEndsAt?: Date | null;
+  discountIsActive?: boolean;
+
   isActive?: boolean;
   attributeValueIds: string[];
 };
@@ -15,6 +22,12 @@ export type UpdateVariantInput = {
   name?: string | null;
   price?: number;
   compareAtPrice?: number | null;
+
+  discountPrice?: number | null;
+  discountStartsAt?: Date | null;
+  discountEndsAt?: Date | null;
+  discountIsActive?: boolean;
+
   isActive?: boolean;
   attributeValueIds?: string[];
 };

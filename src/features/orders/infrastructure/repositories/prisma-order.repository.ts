@@ -23,6 +23,7 @@ import {
 
 import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
+import { validateCoupon } from "@/features/discounts/infrastructure/services/validate-coupon";
 
 type TransactionClient = Prisma.TransactionClient;
 
@@ -175,6 +176,8 @@ export class PrismaOrderRepository implements OrderRepository {
       }
 
       const orderId = randomUUID();
+      const now = new Date();
+
       const orderItems: Array<{
         productId: string;
         variantId: string;
@@ -187,6 +190,8 @@ export class PrismaOrderRepository implements OrderRepository {
       }> = [];
 
       let subtotal = 0;
+      let discountedSubtotal = 0;
+      let hasAnyActiveDirectDiscount = false;
 
       for (const cartItem of cart.items) {
         const variant = cartItem.variant;
@@ -207,10 +212,30 @@ export class PrismaOrderRepository implements OrderRepository {
           );
         }
 
-        const unitPrice = variant.price.toNumber();
+        const originalPrice = variant.price.toNumber();
+
+        const hasActiveDiscount =
+          variant.discountIsActive &&
+          variant.discountPrice !== null &&
+          variant.discountStartsAt !== null &&
+          variant.discountEndsAt !== null &&
+          variant.discountStartsAt <= now &&
+          variant.discountEndsAt >= now &&
+          variant.discountPrice.lessThan(variant.price);
+
+        if (hasActiveDiscount) {
+          hasAnyActiveDirectDiscount = true;
+        }
+
+        const unitPrice = hasActiveDiscount
+          ? variant.discountPrice!.toNumber()
+          : originalPrice;
+
+        const originalTotalPrice = originalPrice * cartItem.quantity;
         const totalPrice = unitPrice * cartItem.quantity;
 
-        subtotal += totalPrice;
+        subtotal += originalTotalPrice;
+        discountedSubtotal += totalPrice;
 
         orderItems.push({
           productId: variant.productId,
@@ -224,6 +249,26 @@ export class PrismaOrderRepository implements OrderRepository {
         });
       }
 
+      let couponDiscountAmount = 0;
+      let appliedDiscountId: string | null = null;
+
+      if (input.couponCode) {
+        const couponResult = await validateCoupon(tx, {
+          code: input.couponCode,
+          userId: input.userId,
+          subtotal,
+          hasActiveDirectDiscount: hasAnyActiveDirectDiscount,
+          lockUsage: true,
+        });
+
+        couponDiscountAmount = couponResult.couponDiscountAmount;
+        appliedDiscountId = couponResult.discountId;
+      }
+      const directDiscountAmount = subtotal - discountedSubtotal;
+      const discountAmount = directDiscountAmount + couponDiscountAmount;
+      const shippingCost = 0;
+      const total = discountedSubtotal - couponDiscountAmount + shippingCost;
+
       const order = await tx.order.create({
         data: {
           id: orderId,
@@ -231,9 +276,10 @@ export class PrismaOrderRepository implements OrderRepository {
           userId: input.userId,
           status: "PENDING",
           subtotal,
-          discountAmount: 0,
-          shippingCost: 0,
-          total: subtotal,
+          discountAmount,
+          shippingCost,
+          total,
+          discountId: appliedDiscountId,
           note: input.note ?? null,
           shippingFullName: input.shippingFullName,
           shippingPhone: input.shippingPhone,
@@ -256,6 +302,16 @@ export class PrismaOrderRepository implements OrderRepository {
         },
         include: orderListInclude,
       });
+
+      if (appliedDiscountId) {
+        await tx.discountUsage.create({
+          data: {
+            discountId: appliedDiscountId,
+            userId: input.userId,
+            orderId: order.id,
+          },
+        });
+      }
 
       for (const item of orderItems) {
         await reserveInventory(tx, item.variantId, item.quantity, order.id);

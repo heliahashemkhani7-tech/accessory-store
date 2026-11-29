@@ -20,7 +20,7 @@ export class UpdateVariantUseCase {
       throw new VariantNotFoundError(id);
     }
 
-    if (input.sku && await this.repository.skuExists(input.sku, id)) {
+    if (input.sku && (await this.repository.skuExists(input.sku, id))) {
       throw new VariantSkuConflictError(input.sku);
     }
 
@@ -32,16 +32,54 @@ export class UpdateVariantUseCase {
     }
 
     const finalPrice = input.price ?? variant.price;
+
     const finalCompareAtPrice =
       input.compareAtPrice === undefined
         ? variant.compareAtPrice
         : input.compareAtPrice;
 
+    const finalDiscountPrice =
+      input.discountPrice === undefined
+        ? variant.discountPrice
+        : input.discountPrice;
+
+    const finalDiscountStartsAt =
+      input.discountStartsAt === undefined
+        ? variant.discountStartsAt
+        : input.discountStartsAt;
+
+    const finalDiscountEndsAt =
+      input.discountEndsAt === undefined
+        ? variant.discountEndsAt
+        : input.discountEndsAt;
+
+    const finalDiscountIsActive =
+      input.discountIsActive ?? variant.discountIsActive;
+
+    if (finalCompareAtPrice !== null && finalCompareAtPrice < finalPrice) {
+      throw new VariantPricingError();
+    }
+
+    if (finalDiscountPrice !== null && finalDiscountPrice >= finalPrice) {
+      throw new VariantPricingError();
+    }
+
     if (
-      finalCompareAtPrice !== null &&
-      finalCompareAtPrice < finalPrice
+      finalDiscountStartsAt !== null &&
+      finalDiscountEndsAt !== null &&
+      finalDiscountEndsAt <= finalDiscountStartsAt
     ) {
       throw new VariantPricingError();
+    }
+
+    if (finalDiscountIsActive) {
+      if (
+        finalDiscountPrice === null ||
+        finalDiscountStartsAt === null ||
+        finalDiscountEndsAt === null
+      ) {
+        throw new VariantPricingError();
+      }
     }
 
     return this.repository.update(id, input);

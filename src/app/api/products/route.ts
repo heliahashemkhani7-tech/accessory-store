@@ -1,15 +1,15 @@
 import { NextRequest } from "next/server";
-
-import { productModule } from "@/features/catalog/product.module";
+import { requireAdmin } from "@/shared/auth/authorization";
 import {
   createProductSchema,
   productFiltersSchema,
 } from "@/features/catalog/presentation/schemas/product.schema";
+import { productModule } from "@/features/catalog/product.module";
 
 import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
-import { successResponse } from "@/shared/http/api-response";
 import { withApiHandler } from "@/shared/http/api-handler";
+import { successResponse } from "@/shared/http/api-response";
 
 export const GET = withApiHandler(async (request: NextRequest) => {
   const params = Object.fromEntries(request.nextUrl.searchParams.entries());
@@ -30,6 +30,7 @@ export const GET = withApiHandler(async (request: NextRequest) => {
 });
 
 export const POST = withApiHandler(async (request: NextRequest) => {
+  await requireAdmin();
   const body: unknown = await request.json();
 
   const validation = createProductSchema.safeParse(body);

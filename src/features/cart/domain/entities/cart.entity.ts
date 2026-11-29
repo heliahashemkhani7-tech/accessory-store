@@ -1,4 +1,4 @@
-﻿export type CartItemEntity = {
+export type CartItemEntity = {
   id: string;
   variantId: string;
   productId: string;
@@ -7,6 +7,7 @@
   sku: string;
   price: number;
   compareAtPrice: number | null;
+  hasActiveDirectDiscount: boolean;
   quantity: number;
   subtotal: number;
   availableQuantity: number;

@@ -13,7 +13,7 @@ type VariantWithAttributes = ProductVariant & {
 };
 
 export function toProductVariantEntity(
-  variant: VariantWithAttributes
+  variant: VariantWithAttributes,
 ): ProductVariantEntity {
   return {
     id: variant.id,
@@ -22,9 +22,14 @@ export function toProductVariantEntity(
     name: variant.name,
     price: Number(variant.price),
     compareAtPrice:
-      variant.compareAtPrice === null
-        ? null
-        : Number(variant.compareAtPrice),
+      variant.compareAtPrice === null ? null : Number(variant.compareAtPrice),
+
+    discountPrice:
+      variant.discountPrice === null ? null : Number(variant.discountPrice),
+    discountStartsAt: variant.discountStartsAt,
+    discountEndsAt: variant.discountEndsAt,
+    discountIsActive: variant.discountIsActive,
+
     isActive: variant.isActive,
     attributes: variant.attributes.map(({ attributeValue }) => ({
       attributeValueId: attributeValue.id,
