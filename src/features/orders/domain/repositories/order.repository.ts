@@ -6,6 +6,7 @@ import type {
 
 export type CreateOrderInput = {
   userId: string;
+  shippingMethodId: string;
   shippingFullName: string;
   shippingPhone: string;
   shippingProvince: string;

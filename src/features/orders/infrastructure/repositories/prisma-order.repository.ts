@@ -134,8 +134,8 @@ async function releaseInventory(
 const allowedTransitions: Record<OrderStatus, OrderStatus[]> = {
   PENDING: ["CONFIRMED"],
   CONFIRMED: ["PROCESSING"],
-  PROCESSING: ["SHIPPED"],
-  SHIPPED: ["DELIVERED"],
+  PROCESSING: [],
+  SHIPPED: [],
   DELIVERED: [],
   CANCELLED: [],
   REFUNDED: [],
@@ -264,9 +264,20 @@ export class PrismaOrderRepository implements OrderRepository {
         couponDiscountAmount = couponResult.couponDiscountAmount;
         appliedDiscountId = couponResult.discountId;
       }
+      const shippingMethod = await tx.shippingMethod.findFirst({
+        where: {
+          id: input.shippingMethodId,
+          isActive: true,
+        },
+      });
+
+      if (!shippingMethod) {
+        throw conflict("Shipping method is unavailable.");
+      }
+
       const directDiscountAmount = subtotal - discountedSubtotal;
       const discountAmount = directDiscountAmount + couponDiscountAmount;
-      const shippingCost = 0;
+      const shippingCost = shippingMethod.baseCost.toNumber();
       const total = discountedSubtotal - couponDiscountAmount + shippingCost;
 
       const order = await tx.order.create({
@@ -280,6 +291,7 @@ export class PrismaOrderRepository implements OrderRepository {
           shippingCost,
           total,
           discountId: appliedDiscountId,
+          shippingMethodId: shippingMethod.id,
           note: input.note ?? null,
           shippingFullName: input.shippingFullName,
           shippingPhone: input.shippingPhone,

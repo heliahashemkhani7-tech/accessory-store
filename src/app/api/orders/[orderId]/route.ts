@@ -1,4 +1,5 @@
 import { ordersModule } from "@/features/orders/orders.module";
+import { shippingModule } from "@/features/shipping/shipping.module";
 import { orderIdSchema } from "@/features/orders/presentation/schemas/order.schema";
 
 import { requireAuth } from "@/shared/auth/authorization";
@@ -31,6 +32,8 @@ export const GET = withApiHandler(
       userId: session.user.id,
     });
 
-    return successResponse(order);
+    const shipment = await shippingModule.findShipment(order.id);
+
+    return successResponse({ ...order, shipment });
   },
 );

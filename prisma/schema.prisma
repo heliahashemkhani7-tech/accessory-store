@@ -351,8 +351,9 @@ model Order {
   shippingCost   Decimal @default(0) @db.Decimal(12, 0)
   total          Decimal @db.Decimal(12, 0)
 
-  discountId String?
-  note       String? @db.Text
+  discountId       String?
+  shippingMethodId String?
+  note             String? @db.Text
 
   // Snapshot آدرس تحویل
   shippingFullName   String
@@ -362,13 +363,13 @@ model Order {
   shippingAddress    String  @db.Text
   shippingPostalCode String?
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Restrict)
-  discount Discount? @relation(fields: [discountId], references: [id], onDelete: SetNull)
+  user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  discount       Discount?       @relation(fields: [discountId], references: [id], onDelete: SetNull)
+  shippingMethod ShippingMethod? @relation(fields: [shippingMethodId], references: [id], onDelete: SetNull)
 
-  items     OrderItem[]
-  payments  Payment[]
-  shipments Shipment[]
-
+  items         OrderItem[]
+  payments      Payment[]
+  shipments     Shipment[]
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   discountUsage DiscountUsage?
@@ -510,6 +511,7 @@ model ShippingMethod {
   isActive    Boolean @default(true)
 
   shipments Shipment[]
+  orders    Order[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

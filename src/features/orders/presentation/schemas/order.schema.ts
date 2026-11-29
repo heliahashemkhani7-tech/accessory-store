@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export const createOrderSchema = z.object({
-  shippingFullName: z.string().trim().min(2).max(150),
+    shippingMethodId: z.string().trim().min(1),
+shippingFullName: z.string().trim().min(2).max(150),
   shippingPhone: z.string().trim().min(8).max(20),
   shippingProvince: z.string().trim().min(2).max(100),
   shippingCity: z.string().trim().min(2).max(100),
@@ -20,8 +21,6 @@ export const orderStatusSchema = z.object({
     "PENDING",
     "CONFIRMED",
     "PROCESSING",
-    "SHIPPED",
-    "DELIVERED",
     "CANCELLED",
     "REFUNDED",
   ]),
