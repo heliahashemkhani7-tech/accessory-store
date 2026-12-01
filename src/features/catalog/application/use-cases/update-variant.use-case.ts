@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   ProductVariantRepository,
   UpdateVariantInput,
 } from "../../domain/repositories/product-variant.repository";
@@ -26,33 +26,31 @@ export class UpdateVariantUseCase {
 
     if (
       input.attributeValueIds !== undefined &&
-      !(await this.repository.attributeValuesAreValid(input.attributeValueIds))
+      !(await this.repository.attributeValuesAreValid(
+        variant.productId,
+        input.attributeValueIds,
+      ))
     ) {
       throw new InvalidVariantAttributesError();
     }
 
     const finalPrice = input.price ?? variant.price;
-
     const finalCompareAtPrice =
       input.compareAtPrice === undefined
         ? variant.compareAtPrice
         : input.compareAtPrice;
-
     const finalDiscountPrice =
       input.discountPrice === undefined
         ? variant.discountPrice
         : input.discountPrice;
-
     const finalDiscountStartsAt =
       input.discountStartsAt === undefined
         ? variant.discountStartsAt
         : input.discountStartsAt;
-
     const finalDiscountEndsAt =
       input.discountEndsAt === undefined
         ? variant.discountEndsAt
         : input.discountEndsAt;
-
     const finalDiscountIsActive =
       input.discountIsActive ?? variant.discountIsActive;
 
@@ -72,14 +70,13 @@ export class UpdateVariantUseCase {
       throw new VariantPricingError();
     }
 
-    if (finalDiscountIsActive) {
-      if (
-        finalDiscountPrice === null ||
+    if (
+      finalDiscountIsActive &&
+      (finalDiscountPrice === null ||
         finalDiscountStartsAt === null ||
-        finalDiscountEndsAt === null
-      ) {
-        throw new VariantPricingError();
-      }
+        finalDiscountEndsAt === null)
+    ) {
+      throw new VariantPricingError();
     }
 
     return this.repository.update(id, input);

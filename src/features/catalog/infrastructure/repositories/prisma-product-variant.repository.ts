@@ -1,4 +1,4 @@
-import { prisma } from "@/shared/database/prisma";
+﻿import { prisma } from "@/shared/database/prisma";
 import { Prisma } from "@/generated/prisma/client";
 
 import type {
@@ -43,20 +43,43 @@ export class PrismaProductVariantRepository implements ProductVariantRepository 
     return Boolean(variant);
   }
 
-  async attributeValuesAreValid(ids: string[]) {
+  async attributeValuesAreValid(productId: string, ids: string[]) {
     if (ids.length === 0) return true;
     if (new Set(ids).size !== ids.length) return false;
 
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+      select: { categoryId: true },
+    });
+
+    if (!product) return false;
+
     const values = await prisma.attributeValue.findMany({
       where: { id: { in: ids } },
-      select: { id: true, attributeId: true },
+      select: {
+        id: true,
+        attributeId: true,
+        attribute: {
+          select: {
+            categories: {
+              where: { categoryId: product.categoryId },
+              select: { categoryId: true },
+            },
+          },
+        },
+      },
     });
 
     if (values.length !== ids.length) return false;
 
-    return (
-      new Set(values.map((value) => value.attributeId)).size === values.length
+    const hasOneValuePerAttribute =
+      new Set(values.map((value) => value.attributeId)).size === values.length;
+
+    const allAttributesBelongToCategory = values.every(
+      (value) => value.attribute.categories.length > 0,
     );
+
+    return hasOneValuePerAttribute && allAttributesBelongToCategory;
   }
 
   async findById(id: string) {

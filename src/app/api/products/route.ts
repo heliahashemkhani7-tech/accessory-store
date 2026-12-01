@@ -5,7 +5,6 @@ import {
   productFiltersSchema,
 } from "@/features/catalog/presentation/schemas/product.schema";
 import { productModule } from "@/features/catalog/product.module";
-
 import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 import { withApiHandler } from "@/shared/http/api-handler";
@@ -13,7 +12,6 @@ import { successResponse } from "@/shared/http/api-response";
 
 export const GET = withApiHandler(async (request: NextRequest) => {
   const params = Object.fromEntries(request.nextUrl.searchParams.entries());
-
   const validation = productFiltersSchema.safeParse(params);
 
   if (!validation.success) {
@@ -24,15 +22,18 @@ export const GET = withApiHandler(async (request: NextRequest) => {
     });
   }
 
-  const result = await productModule.listProducts.execute(validation.data);
+  const result = await productModule.listProducts.execute({
+    ...validation.data,
+    status: "ACTIVE",
+  });
 
   return successResponse(result);
 });
 
 export const POST = withApiHandler(async (request: NextRequest) => {
   await requireAdmin();
-  const body: unknown = await request.json();
 
+  const body: unknown = await request.json();
   const validation = createProductSchema.safeParse(body);
 
   if (!validation.success) {

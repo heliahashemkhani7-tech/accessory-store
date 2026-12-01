@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
-
 import { productModule } from "@/features/catalog/product.module";
 import { updateProductSchema } from "@/features/catalog/presentation/schemas/product.schema";
+import { ProductNotFoundError } from "@/features/catalog/domain/errors/product.errors";
 import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 import { successResponse } from "@/shared/http/api-response";
@@ -17,6 +17,10 @@ export const GET = withApiHandler(
     const { id } = await context.params;
     const product = await productModule.getProductById.execute(id);
 
+    if (product.status !== "ACTIVE") {
+      throw new ProductNotFoundError(id);
+    }
+
     return successResponse(product);
   },
 );
@@ -27,7 +31,6 @@ export const PATCH = withApiHandler(
 
     const { id } = await context.params;
     const body: unknown = await request.json();
-
     const validation = updateProductSchema.safeParse(body);
 
     if (!validation.success) {
@@ -46,14 +49,14 @@ export const PATCH = withApiHandler(
     return successResponse(product, "محصول با موفقیت ویرایش شد.");
   },
 );
+
 export const DELETE = withApiHandler(
   async (_request: NextRequest, context: RouteContext) => {
     await requireAdmin();
 
     const { id } = await context.params;
-
     await productModule.deleteProduct.execute(id);
 
-    return successResponse(null, "محصول با موفقیت حذف شد.");
+    return successResponse(null, "محصول با موفقیت آرشیو شد.");
   },
 );

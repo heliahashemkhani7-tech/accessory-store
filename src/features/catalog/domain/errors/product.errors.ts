@@ -49,6 +49,30 @@ export class ProductBrandNotFoundError extends AppError {
   }
 }
 
+export class ProductCategoryUnavailableError extends AppError {
+  constructor() {
+    super({
+      code: ERROR_CODES.VALIDATION_ERROR,
+      message: "دسته‌بندی انتخاب‌شده غیرفعال است یا یکی از دسته‌بندی‌های والد آن غیرفعال شده است.",
+      statusCode: 400,
+    });
+
+    this.name = "ProductCategoryUnavailableError";
+  }
+}
+
+export class ProductBrandUnavailableError extends AppError {
+  constructor() {
+    super({
+      code: ERROR_CODES.VALIDATION_ERROR,
+      message: "برند انتخاب‌شده غیرفعال است یا به این دسته‌بندی تعلق ندارد.",
+      statusCode: 400,
+    });
+
+    this.name = "ProductBrandUnavailableError";
+  }
+}
+
 export class ProductHasOrderHistoryError extends AppError {
   constructor() {
     super({

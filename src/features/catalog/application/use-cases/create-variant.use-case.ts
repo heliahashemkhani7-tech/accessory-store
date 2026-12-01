@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   CreateVariantInput,
   ProductVariantRepository,
 } from "../../domain/repositories/product-variant.repository";
@@ -21,7 +21,12 @@ export class CreateVariantUseCase {
       throw new VariantSkuConflictError(input.sku);
     }
 
-    if (!(await this.repository.attributeValuesAreValid(input.attributeValueIds))) {
+    if (
+      !(await this.repository.attributeValuesAreValid(
+        input.productId,
+        input.attributeValueIds,
+      ))
+    ) {
       throw new InvalidVariantAttributesError();
     }
 

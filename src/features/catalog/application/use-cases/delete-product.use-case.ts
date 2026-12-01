@@ -1,9 +1,5 @@
 import type { ProductRepository } from "../../domain/repositories/product.repository";
-
-import {
-  ProductNotFoundError,
-  ProductHasOrderHistoryError,
-} from "../../domain/errors/product.errors";
+import { ProductNotFoundError } from "../../domain/errors/product.errors";
 
 export class DeleteProductUseCase {
   constructor(private readonly productRepository: ProductRepository) {}
@@ -15,12 +11,8 @@ export class DeleteProductUseCase {
       throw new ProductNotFoundError(id);
     }
 
-    const hasOrderHistory = await this.productRepository.hasOrderHistory(id);
-
-    if (hasOrderHistory) {
-      throw new ProductHasOrderHistoryError();
-    }
-
-    await this.productRepository.delete(id);
+    await this.productRepository.update(id, {
+      status: "ARCHIVED",
+    });
   }
 }

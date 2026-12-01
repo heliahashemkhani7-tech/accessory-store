@@ -5,7 +5,9 @@ import type {
 
 import {
   ProductBrandNotFoundError,
+  ProductBrandUnavailableError,
   ProductCategoryNotFoundError,
+  ProductCategoryUnavailableError,
   ProductSlugConflictError,
 } from "../../domain/errors/product.errors";
 
@@ -21,6 +23,13 @@ export class CreateProductUseCase {
       throw new ProductCategoryNotFoundError();
     }
 
+    const categoryIsAvailable =
+      await this.productRepository.categoryIsAvailable(input.categoryId);
+
+    if (!categoryIsAvailable) {
+      throw new ProductCategoryUnavailableError();
+    }
+
     if (input.brandId) {
       const brandExists = await this.productRepository.brandExists(
         input.brandId,
@@ -28,6 +37,16 @@ export class CreateProductUseCase {
 
       if (!brandExists) {
         throw new ProductBrandNotFoundError();
+      }
+
+      const brandIsAvailable =
+        await this.productRepository.brandIsAvailableForCategory(
+          input.brandId,
+          input.categoryId,
+        );
+
+      if (!brandIsAvailable) {
+        throw new ProductBrandUnavailableError();
       }
     }
 

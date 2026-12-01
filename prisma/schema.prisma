@@ -85,10 +85,11 @@ model Category {
   parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
   children Category[] @relation("CategoryHierarchy")
 
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
   brandCategories BrandCategory[]
   products        Product[]
+  attributes      CategoryAttribute[]
 
   @@index([parentId])
   @@index([isActive, sortOrder])
@@ -199,7 +200,8 @@ model Attribute {
   name String
   slug String @unique
 
-  values AttributeValue[]
+  values     AttributeValue[]
+  categories CategoryAttribute[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -215,6 +217,17 @@ model AttributeValue {
   variants  ProductVariantAttribute[]
 
   @@unique([attributeId, slug])
+  @@index([attributeId])
+}
+
+model CategoryAttribute {
+  categoryId  String
+  attributeId String
+
+  category  Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  attribute Attribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+
+  @@id([categoryId, attributeId])
   @@index([attributeId])
 }
 

@@ -1,7 +1,9 @@
 import { NextRequest } from "next/server";
 import { requireAdmin } from "@/shared/auth/authorization";
+import { productModule } from "@/features/catalog/product.module";
 import { productVariantModule } from "@/features/catalog/product-variant.module";
 import { updateVariantSchema } from "@/features/catalog/presentation/schemas/product-variant.schema";
+import { ProductNotFoundError } from "@/features/catalog/domain/errors/product.errors";
 import { VariantNotFoundError } from "@/features/catalog/domain/errors/variant.errors";
 import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
@@ -28,8 +30,17 @@ async function getOwnedVariant(id: string, variantId: string) {
 export const GET = withApiHandler(
   async (_request: NextRequest, context: RouteContext) => {
     const { id, variantId } = await context.params;
+    const product = await productModule.getProductById.execute(id);
+
+    if (product.status !== "ACTIVE") {
+      throw new ProductNotFoundError(id);
+    }
 
     const variant = await getOwnedVariant(id, variantId);
+
+    if (!variant.isActive) {
+      throw new VariantNotFoundError(variantId);
+    }
 
     return successResponse(variant);
   },
@@ -40,7 +51,6 @@ export const PATCH = withApiHandler(
     await requireAdmin();
 
     const { id, variantId } = await context.params;
-
     await getOwnedVariant(id, variantId);
 
     const body: unknown = await request.json();
@@ -49,7 +59,7 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Variant update data is invalid.",
+        message: "اطلاعات ویرایش تنوع محصول معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -59,7 +69,7 @@ export const PATCH = withApiHandler(
       validation.data,
     );
 
-    return successResponse(variant, "Variant updated successfully.");
+    return successResponse(variant, "تنوع محصول ویرایش شد.");
   },
 );
 
@@ -68,11 +78,10 @@ export const DELETE = withApiHandler(
     await requireAdmin();
 
     const { id, variantId } = await context.params;
-
     await getOwnedVariant(id, variantId);
 
     await productVariantModule.delete.execute(variantId);
 
-    return successResponse(null, "Variant deactivated successfully.");
+    return successResponse(null, "تنوع محصول غیرفعال شد.");
   },
 );

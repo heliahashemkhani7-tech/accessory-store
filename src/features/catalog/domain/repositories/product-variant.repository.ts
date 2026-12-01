@@ -1,5 +1,4 @@
-
-import type { ProductVariantEntity } from "../entities/product-variant.entity";
+﻿import type { ProductVariantEntity } from "../entities/product-variant.entity";
 
 export type CreateVariantInput = {
   productId: string;
@@ -7,12 +6,10 @@ export type CreateVariantInput = {
   name?: string | null;
   price: number;
   compareAtPrice?: number | null;
-
   discountPrice?: number | null;
   discountStartsAt?: Date | null;
   discountEndsAt?: Date | null;
   discountIsActive?: boolean;
-
   isActive?: boolean;
   attributeValueIds: string[];
 };
@@ -22,12 +19,10 @@ export type UpdateVariantInput = {
   name?: string | null;
   price?: number;
   compareAtPrice?: number | null;
-
   discountPrice?: number | null;
   discountStartsAt?: Date | null;
   discountEndsAt?: Date | null;
   discountIsActive?: boolean;
-
   isActive?: boolean;
   attributeValueIds?: string[];
 };
@@ -35,7 +30,7 @@ export type UpdateVariantInput = {
 export interface ProductVariantRepository {
   productExists(productId: string): Promise<boolean>;
   skuExists(sku: string, excludeId?: string): Promise<boolean>;
-  attributeValuesAreValid(ids: string[]): Promise<boolean>;
+  attributeValuesAreValid(productId: string, ids: string[]): Promise<boolean>;
   findById(id: string): Promise<ProductVariantEntity | null>;
   findByProductId(productId: string): Promise<ProductVariantEntity[]>;
   create(data: CreateVariantInput): Promise<ProductVariantEntity>;
