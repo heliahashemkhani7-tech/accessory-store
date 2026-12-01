@@ -52,11 +52,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
         token.role = user.role;
+      }
+
+      if (token.sub) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.sub },
+          select: { role: true },
+        });
+
+        if (dbUser) {
+          token.role = dbUser.role;
+        }
       }
 
       return token;
@@ -65,7 +75,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.sub ?? "";
-        session.user.role = token.role === "ADMIN" ? "ADMIN" : "USER";
+        session.user.role = token.role === "ADMIN" ? "ADMIN" : "CUSTOMER";
       }
 
       return session;

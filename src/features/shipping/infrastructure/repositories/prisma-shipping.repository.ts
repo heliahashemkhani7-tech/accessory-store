@@ -143,6 +143,13 @@ export class PrismaShippingRepository implements ShippingRepository {
 
   async createShipment(input: CreateShipmentInput) {
     return prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT id
+        FROM \`Order\`
+        WHERE id = ${input.orderId}
+        FOR UPDATE
+      `;
+
       const order = await tx.order.findUnique({
         where: { id: input.orderId },
       });
@@ -226,8 +233,11 @@ export class PrismaShippingRepository implements ShippingRepository {
 
       const now = new Date();
 
-      const updatedShipment = await tx.shipment.update({
-        where: { id: shipment.id },
+      const shipmentUpdated = await tx.shipment.updateMany({
+        where: {
+          id: shipment.id,
+          status: shipment.status,
+        },
         data: {
           status: input.status,
           ...(input.trackingCode !== undefined
@@ -237,8 +247,20 @@ export class PrismaShippingRepository implements ShippingRepository {
           ...(input.status === "SHIPPED" ? { shippedAt: now } : {}),
           ...(input.status === "DELIVERED" ? { deliveredAt: now } : {}),
         },
+      });
+
+      if (shipmentUpdated.count !== 1) {
+        throw conflict("Shipment status was changed by another request.");
+      }
+
+      const updatedShipment = await tx.shipment.findUnique({
+        where: { id: shipment.id },
         include: shipmentInclude,
       });
+
+      if (!updatedShipment) {
+        throw notFound("Shipment was not found.");
+      }
 
       if (input.status === "SHIPPED" || input.status === "DELIVERED") {
         const orderStatus =

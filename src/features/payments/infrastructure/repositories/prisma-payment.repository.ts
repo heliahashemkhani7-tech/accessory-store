@@ -23,6 +23,13 @@ import {
 export class PrismaPaymentRepository implements PaymentRepository {
   async start(input: StartPaymentInput) {
     return prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT id
+        FROM \`Order\`
+        WHERE id = ${input.orderId}
+        FOR UPDATE
+      `;
+
       const order = await tx.order.findFirst({
         where: {
           id: input.orderId,
@@ -95,6 +102,13 @@ export class PrismaPaymentRepository implements PaymentRepository {
       if (!payment) {
         throw new PaymentNotFoundError(input.paymentId);
       }
+
+      await tx.$queryRaw`
+        SELECT id
+        FROM \`Order\`
+        WHERE id = ${payment.orderId}
+        FOR UPDATE
+      `;
 
       if (payment.status !== "PENDING") {
         throw new PaymentAlreadyCompletedError();

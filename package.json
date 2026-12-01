@@ -23,6 +23,7 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "dotenv": "^18.0.10",
+    "imagekit": "^6.0.0",
     "lucide-react": "^1.75.0",
     "mariadb": "^3.5.5",
     "next": "16.4.6",

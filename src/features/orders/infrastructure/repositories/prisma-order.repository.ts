@@ -450,6 +450,13 @@ export class PrismaOrderRepository implements OrderRepository {
 
   async cancel(input: GetOrderInput) {
     return prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT id
+        FROM \`Order\`
+        WHERE id = ${input.orderId}
+        FOR UPDATE
+      `;
+
       const order = await tx.order.findFirst({
         where: {
           id: input.orderId,
@@ -467,6 +474,19 @@ export class PrismaOrderRepository implements OrderRepository {
 
       if (!order) {
         throw notFound();
+      }
+
+      const shipments = await tx.shipment.findMany({
+        where: { orderId: order.id },
+        select: { status: true },
+      });
+
+      if (
+        shipments.some(({ status }) =>
+          ["SHIPPED", "DELIVERED", "RETURNED"].includes(status),
+        )
+      ) {
+        throw conflict("این سفارش وارد مرحله ارسال شده و قابل لغو نیست.");
       }
 
       if (!["PENDING", "CONFIRMED", "PROCESSING"].includes(order.status)) {
@@ -487,6 +507,16 @@ export class PrismaOrderRepository implements OrderRepository {
       if (updated.count !== 1) {
         throw conflict("وضعیت سفارش هم‌زمان تغییر کرده است. دوباره تلاش کنید.");
       }
+
+      await tx.shipment.updateMany({
+        where: {
+          orderId: order.id,
+          status: { in: ["PENDING", "PREPARING"] },
+        },
+        data: {
+          status: "CANCELLED",
+        },
+      });
 
       for (const payment of order.payments) {
         if (payment.status === "SUCCESS") {

@@ -16,7 +16,10 @@ type RouteContext = {
 
 export const POST = withApiHandler(
   async (request: NextRequest, context: RouteContext) => {
-    if (process.env.NODE_ENV === "production") {
+    if (
+      process.env.NODE_ENV === "production" &&
+      process.env.ENABLE_MOCK_PAYMENTS !== "true"
+    ) {
       throw new AppError({
         code: ERROR_CODES.FORBIDDEN,
         message: "Mock payments are disabled in production.",

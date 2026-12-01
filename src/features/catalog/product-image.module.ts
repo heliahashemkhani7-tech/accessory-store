@@ -1,0 +1,23 @@
+import { mediaModule } from "@/features/media/media.module";
+
+import { AddProductImageUseCase } from "./application/use-cases/add-product-image.use-case";
+import { DeleteProductImageUseCase } from "./application/use-cases/delete-product-image.use-case";
+import { ListProductImagesUseCase } from "./application/use-cases/list-product-images.use-case";
+import { UpdateProductImageUseCase } from "./application/use-cases/update-product-image.use-case";
+
+import { PrismaProductImageRepository } from "./infrastructure/repositories/prisma-product-image.repository";
+
+const productImageRepository = new PrismaProductImageRepository();
+
+export const productImageModule = {
+  list: new ListProductImagesUseCase(productImageRepository),
+  add: new AddProductImageUseCase(
+    productImageRepository,
+    mediaModule.getFileDetails,
+  ),
+  update: new UpdateProductImageUseCase(productImageRepository),
+  delete: new DeleteProductImageUseCase(
+    productImageRepository,
+    mediaModule.delete,
+  ),
+};
