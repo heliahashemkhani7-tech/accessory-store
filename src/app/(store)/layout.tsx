@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { StoreHeader } from "@/components/store/header/store-header";
+
 type StoreLayoutProps = {
   children: ReactNode;
 };
@@ -7,7 +9,11 @@ type StoreLayoutProps = {
 export default function StoreLayout({ children }: StoreLayoutProps) {
   return (
     <div className="flex min-h-screen flex-col">
-      {children}
+      <StoreHeader />
+
+      <main className="flex-1">
+        {children}
+      </main>
     </div>
   );
 }

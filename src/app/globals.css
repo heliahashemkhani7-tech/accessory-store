@@ -45,6 +45,8 @@
   --color-brand-beige: var(--brand-beige);
   --color-brand-champagne: var(--brand-champagne);
   --color-brand-gold: var(--brand-gold);
+  --color-brand-rose-gold: var(--brand-rose-gold);
+  --color-brand-rose-gold-soft: var(--brand-rose-gold-soft);
   --color-brand-olive: var(--brand-olive);
   --color-brand-olive-hover: var(--brand-olive-hover);
   --color-brand-brown: var(--brand-brown);
@@ -104,6 +106,8 @@
   --brand-beige: #ead8c4;
   --brand-champagne: #dfc19f;
   --brand-gold: #b58b55;
+  --brand-rose-gold: #ad765e;
+  --brand-rose-gold-soft: #f0e2d9;
   --brand-olive: #293326;
   --brand-olive-hover: #3a4634;
   --brand-brown: #49372b;
