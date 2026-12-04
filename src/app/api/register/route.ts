@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { registerSchema } from "@/features/identity/presentation/schemas/auth.schema";
 import { prisma } from "@/shared/database/prisma";
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
     if (!validation.success) {
       return NextResponse.json(
         {
-          message: "Invalid registration data",
+          message: "اطلاعات واردشده معتبر نیست.",
           errors: validation.error.flatten().fieldErrors,
         },
         { status: 400 },
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
 
     if (existingUser) {
       return NextResponse.json(
-        { message: "An account with this email already exists." },
+        { message: "با این آدرس ایمیل قبلاً حساب کاربری ساخته شده است." },
         { status: 409 },
       );
     }
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
-        message: "Account created successfully.",
+        message: "حساب کاربری با موفقیت ساخته شد.",
         user,
       },
       { status: 201 },
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
     console.error("[REGISTER_ERROR]", error);
 
     return NextResponse.json(
-      { message: "Something went wrong. Please try again." },
+      { message: "خطای داخلی رخ داد. لطفاً دوباره تلاش کنید." },
       { status: 500 },
     );
   }

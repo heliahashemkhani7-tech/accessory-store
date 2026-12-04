@@ -39,32 +39,34 @@ export function LoginForm() {
       });
 
       if (!result || result.error) {
-        toast.error("Invalid email or password.");
+        toast.error("ایمیل یا رمز عبور صحیح نیست.");
         return;
       }
 
-      toast.success("Logged in successfully!");
+      toast.success("با موفقیت وارد حساب کاربری شدید.");
 
       router.push(result.url || "/");
       router.refresh();
     } catch {
-      toast.error("Something went wrong. Please try again.");
+      toast.error("مشکلی پیش آمد. لطفاً دوباره تلاش کنید.");
     }
   };
 
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="w-full max-w-sm space-y-5"
+      className="w-full space-y-5"
     >
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">آدرس ایمیل</Label>
         <Input
           id="email"
           type="email"
+          dir="ltr"
           placeholder="you@example.com"
           {...register("email")}
           aria-invalid={!!errors.email}
+          className="text-left"
         />
         {errors.email && (
           <p className="text-sm text-destructive">{errors.email.message}</p>
@@ -72,13 +74,15 @@ export function LoginForm() {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
+        <Label htmlFor="password">رمز عبور</Label>
         <Input
           id="password"
           type="password"
-          placeholder="Enter your password"
+          dir="ltr"
+          placeholder="رمز عبور خود را وارد کنید"
           {...register("password")}
           aria-invalid={!!errors.password}
+          className="text-right"
         />
         {errors.password && (
           <p className="text-sm text-destructive">{errors.password.message}</p>
@@ -86,7 +90,7 @@ export function LoginForm() {
       </div>
 
       <Button type="submit" disabled={isSubmitting} className="w-full">
-        {isSubmitting ? "Please wait..." : "Sign in"}
+        {isSubmitting ? "لطفاً صبر کنید..." : "ورود به حساب کاربری"}
       </Button>
     </form>
   );

@@ -1,7 +1,7 @@
-
 "use client";
 
 import { signOut } from "next-auth/react";
+
 import { Button } from "@/components/ui/button";
 
 export function SignOutButton() {
@@ -10,7 +10,7 @@ export function SignOutButton() {
       variant="outline"
       onClick={() => signOut({ redirectTo: "/login" })}
     >
-      Sign Out
+      خروج از حساب کاربری
     </Button>
   );
 }

@@ -6,7 +6,10 @@ type AuthLayoutProps = {
 
 export default function AuthLayout({ children }: AuthLayoutProps) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-6">
+    <main
+      dir="rtl"
+      className="flex min-h-screen items-center justify-center bg-brand-muted-surface p-4 sm:p-6"
+    >
       {children}
     </main>
   );
