@@ -1,0 +1,64 @@
+import { z } from "zod";
+
+export const createProductSchema = z.object({
+  name: z.string().trim().min(2).max(150),
+  slug: z.string().trim().min(2).max(180),
+  description: z.string().trim().nullable().optional(),
+  status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
+  categoryId: z.string().min(1),
+  brandId: z.string().nullable().optional(),
+});
+
+export const updateProductSchema = createProductSchema
+  .partial()
+  .refine(
+    (data) => Object.keys(data).length > 0,
+    "حداقل یک فیلد برای ویرایش باید ارسال شود.",
+  );
+
+const booleanQuerySchema = z
+  .enum(["true", "false"])
+  .transform((value) => value === "true");
+
+export const productFiltersSchema = z
+  .object({
+    search: z.string().trim().optional(),
+    categoryId: z.string().optional(),
+    brandId: z.string().optional(),
+    status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
+
+    minPrice: z.coerce.number().int().min(0).optional(),
+    maxPrice: z.coerce.number().int().min(0).optional(),
+
+    attributeValueIds: z
+      .string()
+      .optional()
+      .transform((value) =>
+        value
+          ? value.split(",").map((id) => id.trim()).filter(Boolean)
+          : [],
+      ),
+
+    inStock: booleanQuerySchema.optional(),
+
+    sortBy: z
+      .enum(["newest", "price_asc", "price_desc"])
+      .default("newest"),
+
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(10),
+  })
+  .refine(
+    (data) =>
+      data.minPrice === undefined ||
+      data.maxPrice === undefined ||
+      data.minPrice <= data.maxPrice,
+    {
+      message: "حداقل قیمت نمی‌تواند بیشتر از حداکثر قیمت باشد.",
+      path: ["maxPrice"],
+    },
+  );
+
+export type CreateProductSchemaInput = z.infer<typeof createProductSchema>;
+export type UpdateProductSchemaInput = z.infer<typeof updateProductSchema>;
+export type ProductFiltersSchemaInput = z.infer<typeof productFiltersSchema>;

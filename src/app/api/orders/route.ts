@@ -1,0 +1,57 @@
+import { NextRequest } from "next/server";
+
+import { ordersModule } from "@/features/orders/orders.module";
+import {
+  createOrderSchema,
+  orderQuerySchema,
+} from "@/features/orders/presentation/schemas/order.schema";
+
+import { requireAuth } from "@/shared/auth/authorization";
+import { AppError } from "@/shared/errors/app-error";
+import { ERROR_CODES } from "@/shared/errors/error-codes";
+import { successResponse } from "@/shared/http/api-response";
+import { withApiHandler } from "@/shared/http/api-handler";
+
+export const POST = withApiHandler(async (request: NextRequest) => {
+  const session = await requireAuth();
+
+  const validation = createOrderSchema.safeParse(await request.json());
+
+  if (!validation.success) {
+    throw new AppError({
+      code: ERROR_CODES.VALIDATION_ERROR,
+      message: "Invalid order data.",
+      statusCode: 400,
+    });
+  }
+
+  const order = await ordersModule.createOrder.execute({
+    userId: session.user.id,
+    ...validation.data,
+  });
+
+  return successResponse(order, "Order created successfully.", 201);
+});
+
+export const GET = withApiHandler(async (request: NextRequest) => {
+  const session = await requireAuth();
+
+  const validation = orderQuerySchema.safeParse(
+    Object.fromEntries(request.nextUrl.searchParams.entries()),
+  );
+
+  if (!validation.success) {
+    throw new AppError({
+      code: ERROR_CODES.VALIDATION_ERROR,
+      message: "Invalid order query parameters.",
+      statusCode: 400,
+    });
+  }
+
+  const orders = await ordersModule.getMyOrders.execute(
+    session.user.id,
+    validation.data,
+  );
+
+  return successResponse(orders);
+});

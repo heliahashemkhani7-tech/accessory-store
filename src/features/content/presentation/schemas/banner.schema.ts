@@ -1,0 +1,30 @@
+import { z } from "zod";
+
+const bannerFields = z.object({
+  title: z.string().trim().max(120).nullable().optional(),
+  subtitle: z.string().trim().max(250).nullable().optional(),
+  image: z.string().trim().url(),
+  link: z.string().trim().max(2048).nullable().optional(),
+  isActive: z.boolean().optional(),
+  sortOrder: z.number().int().min(0).optional(),
+  startsAt: z.coerce.date().nullable().optional(),
+  endsAt: z.coerce.date().nullable().optional(),
+});
+
+export const createBannerSchema = bannerFields.refine(
+  (data) =>
+    !data.startsAt ||
+    !data.endsAt ||
+    data.endsAt >= data.startsAt,
+  {
+    message: "End date cannot be earlier than start date.",
+    path: ["endsAt"],
+  },
+);
+
+export const updateBannerSchema = bannerFields
+  .partial()
+  .refine((data) => Object.keys(data).length > 0);
+
+export type CreateBannerSchemaInput = z.infer<typeof createBannerSchema>;
+export type UpdateBannerSchemaInput = z.infer<typeof updateBannerSchema>;
