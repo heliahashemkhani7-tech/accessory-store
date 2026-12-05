@@ -1,19 +1,24 @@
-﻿export default function Home() {
+import { storefrontModule } from "@/features/storefront/storefront.module";
+
+import { HeroSection } from "@/components/store/home/hero-section";
+import { CategorySection } from "@/components/store/home/category-section";
+import { NewArrivalsSection } from "@/components/store/home/new-arrivals-section";
+import { PromotionalBannersSection } from "@/components/store/home/promotional-banners-section";
+import { BrandStorySection } from "@/components/store/home/brand-story-section";
+
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const { products, categories, banners } =
+    await storefrontModule.getHomepageData.execute();
+
   return (
-    <main className="flex min-h-screen items-center justify-center px-6 py-20">
-      <div className="w-full max-w-3xl space-y-6 text-center">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">
-          فروشگاه اکسسوری
-        </h1>
-
-        <p className="text-lg text-muted-foreground">
-          دنیایی از زیبایی، ظرافت و استایل
-        </p>
-
-        <p className="text-sm text-muted-foreground">
-          به‌زودی با مجموعه‌ای از زیباترین اکسسوری‌ها در کنار شما هستیم.
-        </p>
-      </div>
-    </main>
+    <>
+      <HeroSection banner={banners[0]} />
+      <CategorySection categories={categories} />
+      <NewArrivalsSection products={products} />
+      <PromotionalBannersSection banners={banners} />
+      <BrandStorySection />
+    </>
   );
 }
