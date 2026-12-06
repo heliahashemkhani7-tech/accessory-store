@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { fileTypeFromBuffer } from "file-type";
 import { mediaModule } from "@/features/media/media.module";
 import {
   deleteMediaSchema,
@@ -11,11 +12,12 @@ import { successResponse } from "@/shared/http/api-response";
 import { withApiHandler } from "@/shared/http/api-handler";
 
 export const POST = withApiHandler(async (request: NextRequest) => {
-  await requireAdmin();
+  const session = await requireAdmin();
 
   const formData = await request.formData();
   const file = formData.get("file");
   const folder = formData.get("folder");
+  const alt = formData.get("alt");
 
   if (!(file instanceof File)) {
     throw new AppError({
@@ -35,22 +37,45 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid image file. Supported formats: JPEG, PNG, WebP and AVIF. Maximum size: 5 MB.",
+      message:
+        "Invalid image file. Supported formats: JPEG, PNG, WebP and AVIF. Maximum size: 5 MB.",
+      statusCode: 400,
+    });
+  }
+
+  const fileBuffer = Buffer.from(await file.arrayBuffer());
+  const detectedFileType = await fileTypeFromBuffer(fileBuffer);
+
+  const supportedMimeTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/avif",
+  ];
+
+  if (
+    !detectedFileType ||
+    !supportedMimeTypes.includes(detectedFileType.mime) ||
+    detectedFileType.mime !== validation.data.mimeType
+  ) {
+    throw new AppError({
+      code: ERROR_CODES.VALIDATION_ERROR,
+      message:
+        "The actual file content does not match the declared image type.",
       statusCode: 400,
     });
   }
 
   const uploadedMedia = await mediaModule.upload.execute({
-    file: Buffer.from(await file.arrayBuffer()),
+    file: fileBuffer,
     fileName: validation.data.fileName,
     folder: `/accessory-store/${validation.data.folder ?? "products"}`,
+    uploadedById: session.user.id,
+    mimeType: detectedFileType.mime,
+    alt: typeof alt === "string" ? alt : null,
   });
 
-  return successResponse(
-    uploadedMedia,
-    "Media uploaded successfully.",
-    201,
-  );
+  return successResponse(uploadedMedia, "Media uploaded successfully.", 201);
 });
 
 export const DELETE = withApiHandler(async (request: NextRequest) => {
