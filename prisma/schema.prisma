@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
 }
 
 model User {
@@ -676,7 +676,7 @@ model Post {
   title       String
   slug        String     @unique
   excerpt     String?    @db.Text
-  content     String     @db.LongText
+  content     String     @db.Text
   coverImage  String?
   status      PostStatus @default(DRAFT)
   publishedAt DateTime?
@@ -821,7 +821,7 @@ model Page {
   id              String  @id @default(cuid())
   title           String
   slug            String  @unique
-  content         String  @db.LongText
+  content         String  @db.Text
   metaTitle       String?
   metaDescription String? @db.Text
   isPublished     Boolean @default(false)
