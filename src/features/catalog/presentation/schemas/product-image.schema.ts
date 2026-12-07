@@ -19,6 +19,13 @@ export const updateProductImageSchema = z
     message: "At least one field must be provided for update.",
   });
 
+export const reorderProductImagesSchema = z.object({
+  imageId: z.string().trim().min(1),
+  targetImageId: z.string().trim().min(1),
+}).refine((data) => data.imageId !== data.targetImageId, {
+  message: "The selected images must be different.",
+});
+
 export type CreateProductImageSchemaInput = z.infer<
   typeof createProductImageSchema
 >;

@@ -16,10 +16,12 @@ export class DeleteProductImageUseCase {
       throw new ProductImageNotFoundError(imageId);
     }
 
+    // ابتدا ارتباط تصویر با محصول حذف می‌شود.
+    await this.repository.delete(imageId);
+
+    // سپس فایل رسانه حذف می‌شود.
     if (image.fileId) {
       await this.deleteMedia.execute(image.fileId);
     }
-
-    await this.repository.delete(imageId);
   }
 }

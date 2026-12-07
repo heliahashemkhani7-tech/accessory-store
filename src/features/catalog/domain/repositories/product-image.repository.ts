@@ -21,9 +21,7 @@ export interface ProductImageRepository {
   findById(id: string): Promise<ProductImageEntity | null>;
   findByProductId(productId: string): Promise<ProductImageEntity[]>;
   create(data: CreateProductImageInput): Promise<ProductImageEntity>;
-  update(
-    id: string,
-    data: UpdateProductImageInput,
-  ): Promise<ProductImageEntity>;
+  update(id: string, data: UpdateProductImageInput): Promise<ProductImageEntity>;
+  reorder(productId: string, imageId: string, targetImageId: string): Promise<void>;
   delete(id: string): Promise<void>;
 }

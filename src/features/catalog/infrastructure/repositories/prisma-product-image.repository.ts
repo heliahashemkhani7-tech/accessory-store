@@ -118,6 +118,53 @@ export class PrismaProductImageRepository implements ProductImageRepository {
     });
   }
 
+  async reorder(productId: string, imageId: string, targetImageId: string) {
+    if (imageId === targetImageId) return;
+
+    await prisma.$transaction(async (transaction) => {
+      const images = await transaction.productImage.findMany({
+        where: { productId },
+        orderBy: [
+          { sortOrder: "asc" },
+          { createdAt: "asc" },
+          { id: "asc" },
+        ],
+        select: {
+          id: true,
+          sortOrder: true,
+        },
+      });
+
+      const fromIndex = images.findIndex((image) => image.id === imageId);
+      const toIndex = images.findIndex((image) => image.id === targetImageId);
+
+      if (fromIndex === -1 || toIndex === -1) {
+        throw new Error("Product image not found.");
+      }
+
+      const reordered = [...images];
+      const [movedImage] = reordered.splice(fromIndex, 1);
+      reordered.splice(toIndex, 0, movedImage);
+
+      const maxSortOrder = Math.max(0, ...images.map((image) => image.sortOrder));
+      const temporaryOffset = maxSortOrder + images.length + 1;
+
+      for (let index = 0; index < reordered.length; index++) {
+        await transaction.productImage.update({
+          where: { id: reordered[index].id },
+          data: { sortOrder: temporaryOffset + index },
+        });
+      }
+
+      for (let index = 0; index < reordered.length; index++) {
+        await transaction.productImage.update({
+          where: { id: reordered[index].id },
+          data: { sortOrder: index },
+        });
+      }
+    });
+  }
+
   async delete(id: string) {
     await prisma.$transaction(async (transaction) => {
       const image = await transaction.productImage.findUniqueOrThrow({
