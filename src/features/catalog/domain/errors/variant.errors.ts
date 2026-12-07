@@ -1,11 +1,11 @@
-import { AppError } from "@/shared/errors/app-error";
+﻿import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 
 export class VariantNotFoundError extends AppError {
   constructor(id: string) {
     super({
       code: ERROR_CODES.NOT_FOUND,
-      message: `Variant "${id}" was not found.`,
+      message: `تنوع محصول پیدا نشد.`,
       statusCode: 404,
     });
     this.name = "VariantNotFoundError";
@@ -27,7 +27,7 @@ export class VariantSkuConflictError extends AppError {
   constructor(sku: string) {
     super({
       code: ERROR_CODES.CONFLICT,
-      message: `SKU "${sku}" is already in use.`,
+      message: "این کد SKU قبلاً استفاده شده است.",
       statusCode: 409,
     });
     this.name = "VariantSkuConflictError";
@@ -49,7 +49,7 @@ export class VariantPricingError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Compare-at price cannot be lower than the selling price.",
+      message: "قیمت قبل از تخفیف نمی‌تواند کمتر از قیمت فروش باشد.",
       statusCode: 400,
     });
     this.name = "VariantPricingError";
