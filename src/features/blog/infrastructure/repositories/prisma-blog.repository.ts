@@ -1,4 +1,4 @@
-import { prisma } from "@/shared/database/prisma";
+﻿import { prisma } from "@/shared/database/prisma";
 import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 
@@ -36,7 +36,7 @@ function handleUniqueError(error: unknown): never {
   if (isPrismaErrorCode(error, "P2002")) {
     throw new AppError({
       code: ERROR_CODES.CONFLICT,
-      message: "A record with this slug already exists.",
+      message: "مطلب یا برچسبی با این اسلاگ قبلاً ثبت شده است.",
       statusCode: 409,
     });
   }
@@ -135,7 +135,7 @@ export class PrismaBlogRepository implements BlogRepository {
       },
     });
 
-    if (!post) throw notFound("Post not found.");
+    if (!post) throw notFound("مطلب موردنظر پیدا نشد.");
 
     return post;
   }
@@ -153,7 +153,7 @@ export class PrismaBlogRepository implements BlogRepository {
       },
     });
 
-    if (!post) throw notFound("Post not found.");
+    if (!post) throw notFound("مطلب موردنظر پیدا نشد.");
 
     return post;
   }
@@ -198,7 +198,7 @@ export class PrismaBlogRepository implements BlogRepository {
     });
 
     if (!current) {
-      throw notFound("Post not found.");
+      throw notFound("مطلب موردنظر پیدا نشد.");
     }
 
     const nextStatus = input.status ?? current.status;
@@ -254,7 +254,7 @@ export class PrismaBlogRepository implements BlogRepository {
       });
     } catch (error) {
       if (isPrismaErrorCode(error, "P2025")) {
-        throw notFound("Post not found.");
+        throw notFound("مطلب موردنظر پیدا نشد.");
       }
 
       throw error;
@@ -285,7 +285,7 @@ export class PrismaBlogRepository implements BlogRepository {
       });
     } catch (error) {
       if (isPrismaErrorCode(error, "P2025")) {
-        throw notFound("Tag not found.");
+        throw notFound("برچسب موردنظر پیدا نشد.");
       }
 
       handleUniqueError(error);
@@ -299,7 +299,7 @@ export class PrismaBlogRepository implements BlogRepository {
       });
     } catch (error) {
       if (isPrismaErrorCode(error, "P2025")) {
-        throw notFound("Tag not found.");
+        throw notFound("برچسب موردنظر پیدا نشد.");
       }
 
       throw error;
@@ -348,7 +348,7 @@ export class PrismaBlogRepository implements BlogRepository {
     });
 
     if (!post) {
-      throw notFound("Published post not found.");
+      throw notFound("مطلب منتشرشده موردنظر پیدا نشد.");
     }
 
     return prisma.postComment.create({
@@ -401,7 +401,7 @@ export class PrismaBlogRepository implements BlogRepository {
       });
     } catch (error) {
       if (isPrismaErrorCode(error, "P2025")) {
-        throw notFound("Comment not found.");
+        throw notFound("دیدگاه موردنظر پیدا نشد.");
       }
 
       throw error;
@@ -415,7 +415,7 @@ export class PrismaBlogRepository implements BlogRepository {
       });
     } catch (error) {
       if (isPrismaErrorCode(error, "P2025")) {
-        throw notFound("Comment not found.");
+        throw notFound("دیدگاه موردنظر پیدا نشد.");
       }
 
       throw error;

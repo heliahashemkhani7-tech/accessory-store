@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 
 import { blogModule } from "@/features/blog/blog.module";
 import { postListQuerySchema } from "@/features/blog/presentation/schemas/blog.schema";
@@ -15,7 +15,7 @@ export const GET = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid blog query parameters.",
+      message: "پارامترهای جستجوی مطالب وبلاگ معتبر نیستند.",
       statusCode: 400,
     });
   }

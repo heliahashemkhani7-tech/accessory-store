@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 
 import { auth } from "@/auth";
 import { blogModule } from "@/features/blog/blog.module";
@@ -26,7 +26,7 @@ export const GET = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid comment query parameters.",
+        message: "پارامترهای دریافت دیدگاه‌ها معتبر نیستند.",
         statusCode: 400,
       });
     }
@@ -50,7 +50,7 @@ export const POST = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid comment data.",
+        message: "اطلاعات دیدگاه واردشده معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -61,7 +61,7 @@ export const POST = withApiHandler(
     if (!user && (!validation.data.name || !validation.data.email)) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Name and email are required for guest comments.",
+        message: "برای ثبت دیدگاه به‌صورت مهمان، وارد کردن نام و ایمیل الزامی است.",
         statusCode: 400,
       });
     }
@@ -78,7 +78,7 @@ export const POST = withApiHandler(
 
     return successResponse(
       { id: comment.id, status: comment.status },
-      "Comment submitted and awaiting approval.",
+      "دیدگاه شما با موفقیت ثبت شد و پس از تأیید منتشر خواهد شد.",
       201,
     );
   },
