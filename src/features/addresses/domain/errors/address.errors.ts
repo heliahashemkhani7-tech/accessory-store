@@ -5,7 +5,7 @@ export class AddressNotFoundError extends AppError {
   constructor(addressId: string) {
     super({
       code: ERROR_CODES.NOT_FOUND,
-      message: `Address "${addressId}" was not found.`,
+      message: `آدرس با شناسه "${addressId}" پیدا نشد.`,
       statusCode: 404,
     });
 
