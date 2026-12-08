@@ -49,11 +49,8 @@ async function ensureInventory(
   });
 }
 
-async function getInventory(
-  tx: TransactionClient,
-  variantId: string,
-) {
-  const inventory = await tx.inventory.findUnique({
+async function getInventory(variantId: string) {
+  const inventory = await prisma.inventory.findUnique({
     where: { variantId },
     include: inventoryInclude,
   });
@@ -131,7 +128,7 @@ export class PrismaInventoryRepository implements InventoryRepository {
   }
 
   async increaseStock(input: InventoryChangeInput) {
-    return prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       const inventory = await ensureInventory(tx, input.variantId);
 
       await tx.inventory.update({
@@ -149,19 +146,24 @@ export class PrismaInventoryRepository implements InventoryRepository {
         },
       });
 
-      return getInventory(tx, input.variantId);
+      return;
+    }, {
+      maxWait: 10_000,
+      timeout: 15_000,
     });
+
+    return getInventory(input.variantId);
   }
 
   async decreaseStock(input: InventoryChangeInput) {
-    return prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       await ensureInventory(tx, input.variantId);
 
       const affected = await tx.$executeRaw`
-        UPDATE Inventory
+        UPDATE "Inventory"
         SET quantity = quantity - ${input.quantity}
-        WHERE variantId = ${input.variantId}
-          AND quantity - reservedQuantity >= ${input.quantity}
+        WHERE "variantId" = ${input.variantId}
+          AND quantity - "reservedQuantity" >= ${input.quantity}
       `;
 
       if (affected !== 1) {
@@ -178,12 +180,17 @@ export class PrismaInventoryRepository implements InventoryRepository {
         },
       });
 
-      return getInventory(tx, input.variantId);
+      return;
+    }, {
+      maxWait: 10_000,
+      timeout: 15_000,
     });
+
+    return getInventory(input.variantId);
   }
 
   async adjustStock(input: AdjustInventoryInput) {
-    return prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       await ensureInventory(tx, input.variantId);
 
       const previous = await tx.inventory.findUniqueOrThrow({
@@ -201,7 +208,7 @@ export class PrismaInventoryRepository implements InventoryRepository {
       const difference = input.newQuantity - previous.quantity;
 
       if (difference === 0) {
-        return getInventory(tx, input.variantId);
+        return;
       }
 
       const updated = await tx.inventory.updateMany({
@@ -229,19 +236,24 @@ export class PrismaInventoryRepository implements InventoryRepository {
         },
       });
 
-      return getInventory(tx, input.variantId);
+      return;
+    }, {
+      maxWait: 10_000,
+      timeout: 15_000,
     });
+
+    return getInventory(input.variantId);
   }
 
   async reserveStock(input: InventoryChangeInput) {
-    return prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       await ensureInventory(tx, input.variantId);
 
       const affected = await tx.$executeRaw`
-        UPDATE Inventory
-        SET reservedQuantity = reservedQuantity + ${input.quantity}
-        WHERE variantId = ${input.variantId}
-          AND quantity - reservedQuantity >= ${input.quantity}
+        UPDATE "Inventory"
+        SET "reservedQuantity" = "reservedQuantity" + ${input.quantity}
+        WHERE "variantId" = ${input.variantId}
+          AND quantity - "reservedQuantity" >= ${input.quantity}
       `;
 
       if (affected !== 1) {
@@ -258,19 +270,24 @@ export class PrismaInventoryRepository implements InventoryRepository {
         },
       });
 
-      return getInventory(tx, input.variantId);
+      return;
+    }, {
+      maxWait: 10_000,
+      timeout: 15_000,
     });
+
+    return getInventory(input.variantId);
   }
 
   async releaseStock(input: InventoryChangeInput) {
-    return prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       await ensureInventory(tx, input.variantId);
 
       const affected = await tx.$executeRaw`
-        UPDATE Inventory
-        SET reservedQuantity = reservedQuantity - ${input.quantity}
-        WHERE variantId = ${input.variantId}
-          AND reservedQuantity >= ${input.quantity}
+        UPDATE "Inventory"
+        SET "reservedQuantity" = "reservedQuantity" - ${input.quantity}
+        WHERE "variantId" = ${input.variantId}
+          AND "reservedQuantity" >= ${input.quantity}
       `;
 
       if (affected !== 1) {
@@ -287,8 +304,13 @@ export class PrismaInventoryRepository implements InventoryRepository {
         },
       });
 
-      return getInventory(tx, input.variantId);
+      return;
+    }, {
+      maxWait: 10_000,
+      timeout: 15_000,
     });
+
+    return getInventory(input.variantId);
   }
 
   async updateLowStockThreshold(input: UpdateLowStockThresholdInput) {
