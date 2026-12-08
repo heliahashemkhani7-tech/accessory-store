@@ -12,6 +12,7 @@ import {
 } from "../../hooks/use-products";
 import { useProductFormData } from "../../hooks/use-product-form-data";
 import { ProductImageManager } from "./product-image-manager";
+import { VariantManagement } from "./variant-management";
 import { attachProductImage, deleteUploadedMedia, uploadMediaFile, type UploadedMedia } from "../../hooks/use-product-images";
 
 type PendingProductImage = {
@@ -605,6 +606,17 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
             {isEditing && imageProductId && !isLoading && !loadError && (
               <ProductImageManager productId={imageProductId} />
             )}
+
+            {isEditing &&
+              productId &&
+              productQuery.data &&
+              formDataQuery.data && (
+                <VariantManagement
+                  productId={productId}
+                  categoryId={productQuery.data.categoryId}
+                  attributes={formDataQuery.data.attributes}
+                />
+              )}
             {formError && (
               <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
                 {formError}

@@ -28,6 +28,23 @@ export type ProductBrand = {
   updatedAt: string;
 };
 
+export type ProductAttributeValue = {
+  id: string;
+  attributeId: string;
+  value: string;
+  slug: string;
+};
+
+export type ProductAttribute = {
+  id: string;
+  name: string;
+  slug: string;
+  categoryIds: string[];
+  values: ProductAttributeValue[];
+  createdAt: string;
+  updatedAt: string;
+};
+
 type ApiResponse<T> = {
   success: boolean;
   data: T;
@@ -49,14 +66,16 @@ export function useProductFormData() {
   return useQuery({
     queryKey: ["admin", "product-form-data"],
     queryFn: async () => {
-      const [categories, brands] = await Promise.all([
+      const [categories, brands, attributes] = await Promise.all([
         request<ProductCategory[]>("/api/admin/categories"),
         request<ProductBrand[]>("/api/admin/brands"),
+        request<ProductAttribute[]>("/api/admin/attributes"),
       ]);
 
       return {
         categories,
         brands,
+        attributes,
       };
     },
   });
