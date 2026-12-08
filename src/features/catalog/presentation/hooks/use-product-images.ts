@@ -20,7 +20,7 @@ export type ProductImage = {
   createdAt: string;
 };
 
-type UploadedMedia = {
+export type UploadedMedia = {
   fileId: string;
   url: string;
   thumbnailUrl: string;
@@ -48,49 +48,72 @@ export function useProductImages(productId: string) {
   });
 }
 
+export async function uploadMediaFile(
+  file: File,
+  alt: string,
+): Promise<UploadedMedia> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("folder", "products");
+  formData.append("alt", alt);
+
+  return request<UploadedMedia>("/api/admin/media", {
+    method: "POST",
+    body: formData,
+  });
+}
+
+export async function attachProductImage(
+  productId: string,
+  uploaded: UploadedMedia,
+  alt: string,
+): Promise<ProductImage> {
+  return request<ProductImage>(`/api/products/${productId}/images`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      fileId: uploaded.fileId,
+      url: uploaded.url,
+      thumbnailUrl: uploaded.thumbnailUrl,
+      alt: alt.trim() || null,
+    }),
+  });
+}
+
+export async function deleteUploadedMedia(fileId: string): Promise<void> {
+  await request<null>("/api/admin/media", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fileId }),
+  });
+}
+
+export async function uploadProductImage(
+  productId: string,
+  file: File,
+  alt: string,
+): Promise<ProductImage> {
+  const uploaded = await uploadMediaFile(file, alt);
+
+  try {
+    return await attachProductImage(productId, uploaded, alt);
+  } catch (error) {
+    try {
+      await deleteUploadedMedia(uploaded.fileId);
+    } catch {
+      // Best-effort cleanup of an uploaded file.
+    }
+
+    throw error;
+  }
+}
+
 export function useUploadProductImage(productId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ file, alt }: { file: File; alt: string }) => {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("folder", "products");
-      formData.append("alt", alt);
-
-      const uploaded = await request<UploadedMedia>("/api/admin/media", {
-        method: "POST",
-        body: formData,
-      });
-
-      try {
-        return await request<ProductImage>(
-          `/api/products/${productId}/images`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              fileId: uploaded.fileId,
-              url: uploaded.url,
-              thumbnailUrl: uploaded.thumbnailUrl,
-              alt: alt.trim() || null,
-            }),
-          },
-        );
-      } catch (error) {
-        try {
-          await request<null>("/api/admin/media", {
-            method: "DELETE",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ fileId: uploaded.fileId }),
-          });
-        } catch {
-          // Best-effort cleanup of an uploaded file.
-        }
-
-        throw error;
-      }
-    },
+    mutationFn: ({ file, alt }: { file: File; alt: string }) =>
+      uploadProductImage(productId, file, alt),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: imagesKey(productId) }),
   });

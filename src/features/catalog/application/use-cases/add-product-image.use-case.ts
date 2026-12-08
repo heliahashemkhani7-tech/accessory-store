@@ -3,7 +3,7 @@ import type {
   ProductImageRepository,
 } from "../../domain/repositories/product-image.repository";
 
-import { ProductImageProductNotFoundError, ProductImageInvalidMediaFileError } from "../../domain/errors/product-image.errors";
+import { ProductImageProductNotFoundError, ProductImageInvalidMediaFileError, ProductImageAlreadyAttachedError } from "../../domain/errors/product-image.errors";
 
 import type { GetMediaFileDetailsUseCase } from "@/features/media/application/use-cases/get-media-file-details.use-case";
 
@@ -40,6 +40,15 @@ export class AddProductImageUseCase {
       throw new ProductImageInvalidMediaFileError();
     }
 
+    const existingImage = await this.repository.findByFileId(data.fileId);
+
+    if (existingImage) {
+      if (existingImage.productId !== productId) {
+        throw new ProductImageAlreadyAttachedError();
+      }
+
+      return existingImage;
+    }
     return this.repository.create({
       ...data,
       productId,
