@@ -6,9 +6,14 @@ import { PrismaMediaRepository } from "./infrastructure/repositories/prisma-medi
 
 const mediaStorageProvider = new ImageKitStorageProvider();
 const mediaRepository = new PrismaMediaRepository();
+const deleteMediaUseCase = new DeleteMediaUseCase(
+  mediaStorageProvider,
+  mediaRepository,
+);
 
 export const mediaModule = {
   upload: new UploadMediaUseCase(mediaStorageProvider, mediaRepository),
   getFileDetails: new GetMediaFileDetailsUseCase(mediaStorageProvider),
-  delete: new DeleteMediaUseCase(mediaStorageProvider, mediaRepository),
+  delete: deleteMediaUseCase,
+  deleteByUrl: (url: string) => deleteMediaUseCase.executeByUrl(url),
 };

@@ -78,6 +78,17 @@ export function useUploadBannerImage() {
   });
 }
 
+export function useDeleteMedia() {
+  return useMutation({
+    mutationFn: (fileId: string) =>
+      request<null>("/api/admin/media", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fileId }),
+      }),
+  });
+}
+
 export function useCreateBanner() {
   const queryClient = useQueryClient();
 

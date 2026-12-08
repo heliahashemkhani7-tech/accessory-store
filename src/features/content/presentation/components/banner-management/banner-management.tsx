@@ -15,6 +15,7 @@ import {
   useBanners,
   useCreateBanner,
   useDeleteBanner,
+  useDeleteMedia,
   useUpdateBanner,
   useUploadBannerImage,
   type Banner,
@@ -88,6 +89,7 @@ export function BannerManagement() {
   const createBanner = useCreateBanner();
   const updateBanner = useUpdateBanner();
   const deleteBanner = useDeleteBanner();
+  const deleteMedia = useDeleteMedia();
   const uploadImage = useUploadBannerImage();
 
   const [selectedBanner, setSelectedBanner] = useState<Banner | null>(null);
@@ -204,22 +206,15 @@ export function BannerManagement() {
       return;
     }
 
+    let uploadedFileId: string | null = null;
+
     try {
       let imageUrl = form.image;
 
       if (selectedFile) {
-        try {
-          const uploaded = await uploadImage.mutateAsync(selectedFile);
-          imageUrl = uploaded.url;
-          toast.success("تصویر بنر با موفقیت آپلود شد.");
-        } catch (error) {
-          const message =
-            error instanceof Error ? error.message : "خطا در آپلود تصویر بنر";
-
-          toast.error(message);
-          setFormError(message);
-          return;
-        }
+        const uploaded = await uploadImage.mutateAsync(selectedFile);
+        imageUrl = uploaded.url;
+        uploadedFileId = uploaded.fileId;
       }
 
       const input = toBannerInput({
@@ -240,10 +235,24 @@ export function BannerManagement() {
         toast.success("بنر با موفقیت ایجاد شد.");
       }
 
+      // The uploaded file is now referenced by the saved banner.
+      uploadedFileId = null;
+
       setIsDialogOpen(false);
       setSelectedFile(null);
       setPreviewUrl("");
     } catch (error) {
+      if (uploadedFileId) {
+        try {
+          await deleteMedia.mutateAsync(uploadedFileId);
+        } catch (cleanupError) {
+          console.error(
+            "Failed to clean up uploaded banner image:",
+            cleanupError,
+          );
+        }
+      }
+
       const message =
         error instanceof Error ? error.message : "خطا در ذخیره بنر";
 

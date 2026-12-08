@@ -25,6 +25,12 @@ export class PrismaMediaRepository implements MediaRepository {
     });
   }
 
+  async findByUrl(url: string) {
+    return prisma.media.findFirst({
+      where: { url },
+    });
+  }
+
   async isInUse(storageKey: string, url: string) {
     const [productImage, banner] = await Promise.all([
       prisma.productImage.findFirst({

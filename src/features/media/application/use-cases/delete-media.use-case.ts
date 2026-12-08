@@ -9,6 +9,16 @@ export class DeleteMediaUseCase {
     private readonly repository: MediaRepository,
   ) {}
 
+  async executeByUrl(url: string) {
+    const media = await this.repository.findByUrl(url);
+
+    if (!media) {
+      return null;
+    }
+
+    return this.execute(media.storageKey);
+  }
+
   async execute(fileId: string) {
     const media = await this.repository.findByStorageKey(fileId);
 

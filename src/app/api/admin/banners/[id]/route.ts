@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { bannerModule } from "@/features/content/banner.module";
+import { mediaModule } from "@/features/media/media.module";
 import { updateBannerSchema } from "@/features/content/presentation/schemas/banner.schema";
 import { requireAdmin } from "@/shared/auth/authorization";
 import { AppError } from "@/shared/errors/app-error";
@@ -10,6 +11,14 @@ import { withApiHandler } from "@/shared/http/api-handler";
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
+
+async function cleanupBannerImage(url: string) {
+  try {
+    await mediaModule.deleteByUrl(url);
+  } catch (error) {
+    console.error("Failed to clean up unused banner media:", error);
+  }
+}
 
 export const PATCH = withApiHandler(
   async (request: NextRequest, context: RouteContext) => {
@@ -26,7 +35,12 @@ export const PATCH = withApiHandler(
       });
     }
 
+    const existingBanner = await bannerModule.getById(id);
     const banner = await bannerModule.update(id, validation.data);
+
+    if (existingBanner.image !== banner.image) {
+      await cleanupBannerImage(existingBanner.image);
+    }
 
     return successResponse(banner, "Banner updated successfully.");
   },
@@ -37,7 +51,11 @@ export const DELETE = withApiHandler(
     await requireAdmin();
 
     const { id } = await context.params;
+    const existingBanner = await bannerModule.getById(id);
+
     const banner = await bannerModule.delete(id);
+
+    await cleanupBannerImage(existingBanner.image);
 
     return successResponse(banner, "Banner deleted successfully.");
   },
