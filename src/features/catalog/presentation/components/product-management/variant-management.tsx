@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { InventoryManagement } from "../../../../inventory/presentation/components/inventory-management";
 import type { ProductAttribute } from "../../hooks/use-product-form-data";
@@ -144,8 +144,7 @@ export function VariantManagement({
     setFormError("");
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleSubmit() {
     setFormError("");
 
     const price = Number(form.price);
@@ -424,7 +423,19 @@ export function VariantManagement({
 
       {isFormOpen && (
         <div className="rounded-lg border bg-muted/20 p-4">
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <div
+            className="space-y-4"
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                event.target instanceof HTMLInputElement
+              ) {
+                event.preventDefault();
+                event.stopPropagation();
+                void handleSubmit();
+              }
+            }}
+          >
             <h4 className="font-semibold">
               {editingVariant ? "ویرایش واریانت" : "افزودن واریانت جدید"}
             </h4>
@@ -440,7 +451,6 @@ export function VariantManagement({
                   onChange={(event) => updateField("sku", event.target.value)}
                   maxLength={100}
                   dir="ltr"
-                  required
                   className="h-10 w-full rounded-md border bg-background px-3 text-left text-sm"
                   placeholder="GEM-BRACELET-001"
                 />
@@ -470,7 +480,6 @@ export function VariantManagement({
                   step="1"
                   value={form.price}
                   onChange={(event) => updateField("price", event.target.value)}
-                  required
                   className="h-10 w-full rounded-md border bg-background px-3 text-sm"
                 />
               </div>
@@ -558,7 +567,6 @@ export function VariantManagement({
                       onChange={(event) =>
                         updateField("discountPrice", event.target.value)
                       }
-                      required
                       className="h-10 w-full rounded-md border bg-background px-3 text-sm"
                     />
                   </div>
@@ -574,7 +582,6 @@ export function VariantManagement({
                       onChange={(event) =>
                         updateField("discountStartsAt", event.target.value)
                       }
-                      required
                       className="h-10 w-full rounded-md border bg-background px-3 text-sm"
                     />
                   </div>
@@ -590,7 +597,6 @@ export function VariantManagement({
                       onChange={(event) =>
                         updateField("discountEndsAt", event.target.value)
                       }
-                      required
                       className="h-10 w-full rounded-md border bg-background px-3 text-sm"
                     />
                   </div>
@@ -626,7 +632,8 @@ export function VariantManagement({
                 انصراف
               </button>
               <button
-                type="submit"
+                type="button"
+                onClick={() => void handleSubmit()}
                 disabled={isSaving}
                 className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
               >
@@ -637,7 +644,7 @@ export function VariantManagement({
                     : "ایجاد واریانت"}
               </button>
             </div>
-          </form>
+          </div>
         </div>
       )}
     </section>
