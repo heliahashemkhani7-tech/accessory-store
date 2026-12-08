@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { InventoryManagement } from "../../../../inventory/presentation/components/inventory-management";
 import type { ProductAttribute } from "../../hooks/use-product-form-data";
@@ -92,6 +93,7 @@ export function VariantManagement({
   );
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formError, setFormError] = useState("");
+  const [expandedVariantId, setExpandedVariantId] = useState<string | null>(null);
 
   const availableAttributes = attributes.filter((attribute) =>
     attribute.categoryIds.includes(categoryId),
@@ -331,13 +333,33 @@ export function VariantManagement({
               className="space-y-3 rounded-lg border p-3"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <p className="font-medium">
-                    {variant.name || variant.sku}
-                  </p>
-                  <p className="text-xs text-muted-foreground" dir="ltr">
-                    SKU: {variant.sku}
-                  </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedVariantId((current) =>
+                        current === variant.id ? null : variant.id,
+                      )
+                    }
+                    aria-expanded={expandedVariantId === variant.id}
+                    aria-label={
+                      expandedVariantId === variant.id
+                        ? "Collapse variant details"
+                        : "Expand variant details"
+                    }
+                    className="relative grid h-6 w-8 shrink-0 self-center place-items-center rounded-md border text-base hover:bg-muted"
+                  >
+                    <ChevronDown className={`h-4 w-4 transition-transform duration-300 ease-in-out ${expandedVariantId === variant.id ? "rotate-180" : "rotate-0"}`} />
+                  </button>
+
+                  <div className="space-y-1">
+                    <p className="font-medium">
+                      {variant.name || variant.sku}
+                    </p>
+                    <p className="text-xs text-muted-foreground" dir="ltr">
+                      SKU: {variant.sku}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -359,6 +381,16 @@ export function VariantManagement({
                 </div>
               </div>
 
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                  expandedVariantId === variant.id
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
+                }`}
+                aria-hidden={expandedVariantId !== variant.id}
+                inert={expandedVariantId !== variant.id}
+              >
+                <div className="min-h-0 overflow-hidden">
               <div className="grid gap-2 text-sm sm:grid-cols-2">
                 <p>
                   قیمت: <strong>{formatPrice(variant.price)}</strong>
@@ -416,7 +448,8 @@ export function VariantManagement({
                   </button>
                 )}
               </div>
-            </article>
+                </div>
+              </div>            </article>
           ))}
         </div>
       )}
