@@ -24,7 +24,17 @@ export const createBannerSchema = bannerFields.refine(
 
 export const updateBannerSchema = bannerFields
   .partial()
-  .refine((data) => Object.keys(data).length > 0);
+  .refine((data) => Object.keys(data).length > 0)
+  .refine(
+    (data) =>
+      !data.startsAt ||
+      !data.endsAt ||
+      data.endsAt >= data.startsAt,
+    {
+      message: "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.",
+      path: ["endsAt"],
+    },
+  );
 
 export type CreateBannerSchemaInput = z.infer<typeof createBannerSchema>;
 export type UpdateBannerSchemaInput = z.infer<typeof updateBannerSchema>;

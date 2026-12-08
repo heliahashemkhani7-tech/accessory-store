@@ -32,6 +32,11 @@ type FormState = {
   endsAt: string;
 };
 
+type BannerFieldErrors = {
+  image?: string;
+  endsAt?: string;
+};
+
 const emptyForm: FormState = {
   title: "",
   subtitle: "",
@@ -92,6 +97,7 @@ export function BannerManagement() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [formError, setFormError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<BannerFieldErrors>({});
 
   useEffect(() => {
     if (!previewUrl.startsWith("blob:")) return;
@@ -110,6 +116,7 @@ export function BannerManagement() {
     setSelectedFile(null);
     setPreviewUrl("");
     setFormError("");
+    setFieldErrors({});
     setIsDialogOpen(true);
   }
 
@@ -119,6 +126,7 @@ export function BannerManagement() {
     setSelectedFile(null);
     setPreviewUrl(banner.image);
     setFormError("");
+    setFieldErrors({});
     setIsDialogOpen(true);
   }
 
@@ -129,6 +137,7 @@ export function BannerManagement() {
     setSelectedFile(null);
     setPreviewUrl("");
     setFormError("");
+    setFieldErrors({});
   }
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -147,7 +156,11 @@ export function BannerManagement() {
       setSelectedFile(null);
       setPreviewUrl(form.image);
       event.target.value = "";
-      setFormError("فرمت تصویر باید JPEG، PNG، WebP یا AVIF باشد.");
+      setFormError("");
+      setFieldErrors((current) => ({
+        ...current,
+        image: "فرمت تصویر باید JPEG، PNG، WebP یا AVIF باشد.",
+      }));
       return;
     }
 
@@ -155,26 +168,43 @@ export function BannerManagement() {
       setSelectedFile(null);
       setPreviewUrl(form.image);
       event.target.value = "";
-      setFormError("حجم تصویر نباید بیشتر از ۵ مگابایت باشد.");
+      setFormError("");
+      setFieldErrors((current) => ({
+        ...current,
+        image: "حجم تصویر نباید بیشتر از ۵ مگابایت باشد.",
+      }));
       return;
     }
 
     setFormError("");
+    setFieldErrors((current) => ({ ...current, image: undefined }));
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
   }
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError("");
+    setFieldErrors({});
+
+    if (!selectedFile && !form.image) {
+      setFieldErrors({
+        image: "لطفاً تصویر بنر را انتخاب کنید.",
+      });
+      return;
+    }
+
+    if (
+      form.startsAt &&
+      form.endsAt &&
+      new Date(form.endsAt) < new Date(form.startsAt)
+    ) {
+      setFieldErrors({
+        endsAt: "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.",
+      });
+      return;
+    }
 
     try {
-      if (form.startsAt && form.endsAt) {
-        if (new Date(form.endsAt) < new Date(form.startsAt)) {
-          setFormError("تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.");
-          return;
-        }
-      }
-
       let imageUrl = form.image;
 
       if (selectedFile) {
@@ -190,11 +220,6 @@ export function BannerManagement() {
           setFormError(message);
           return;
         }
-      }
-
-      if (!imageUrl) {
-        setFormError("لطفاً تصویر بنر را انتخاب کنید.");
-        return;
       }
 
       const input = toBannerInput({
@@ -395,7 +420,7 @@ export function BannerManagement() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form noValidate onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-2">
                 <label htmlFor="banner-image" className="text-sm font-medium">
                   تصویر بنر *
@@ -406,9 +431,16 @@ export function BannerManagement() {
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/avif"
                   onChange={handleFileChange}
-
+                  aria-invalid={Boolean(fieldErrors.image)}
+                  aria-describedby={fieldErrors.image ? "banner-image-error" : undefined}
                   className="block w-full rounded-lg border p-3 text-sm file:ml-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-2"
                 />
+
+                {fieldErrors.image && (
+                  <p id="banner-image-error" role="alert" className="text-sm text-destructive">
+                    {fieldErrors.image}
+                  </p>
+                )}
 
                 <p className="text-xs text-muted-foreground">
                   فرمت‌های مجاز: JPEG، PNG، WebP و AVIF؛ حداکثر ۵ مگابایت
@@ -519,9 +551,13 @@ export function BannerManagement() {
                     id="banner-start"
                     type="datetime-local"
                     value={form.startsAt}
-                    onChange={(event) =>
-                      setForm({ ...form, startsAt: event.target.value })
-                    }
+                    onChange={(event) => {
+                      setForm({ ...form, startsAt: event.target.value });
+                      setFieldErrors((current) => ({
+                        ...current,
+                        endsAt: undefined,
+                      }));
+                    }}
                     className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm"
                   />
                 </div>
@@ -534,11 +570,22 @@ export function BannerManagement() {
                     id="banner-end"
                     type="datetime-local"
                     value={form.endsAt}
-                    onChange={(event) =>
-                      setForm({ ...form, endsAt: event.target.value })
-                    }
+                    onChange={(event) => {
+                      setForm({ ...form, endsAt: event.target.value });
+                      setFieldErrors((current) => ({
+                        ...current,
+                        endsAt: undefined,
+                      }));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.endsAt)}
+                    aria-describedby={fieldErrors.endsAt ? "banner-end-error" : undefined}
                     className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm"
                   />
+                  {fieldErrors.endsAt && (
+                    <p id="banner-end-error" role="alert" className="text-sm text-destructive">
+                      {fieldErrors.endsAt}
+                    </p>
+                  )}
                 </div>
               </div>
 
