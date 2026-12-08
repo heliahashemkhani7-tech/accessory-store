@@ -57,7 +57,7 @@ export function RegisterForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-5">
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="w-full space-y-5">
       <div className="space-y-2">
         <Label htmlFor="name">نام و نام خانوادگی</Label>
         <Input

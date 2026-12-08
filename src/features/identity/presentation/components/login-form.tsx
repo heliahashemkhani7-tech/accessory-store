@@ -54,6 +54,7 @@ export function LoginForm() {
 
   return (
     <form
+      noValidate
       onSubmit={handleSubmit(onSubmit)}
       className="w-full space-y-5"
     >
