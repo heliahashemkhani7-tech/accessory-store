@@ -1,4 +1,4 @@
-﻿import { AppError } from "@/shared/errors/app-error";
+import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 import type {
   AttributeRepository,
@@ -30,7 +30,7 @@ export class ManageAttributesUseCase {
 
   async getById(id: string) {
     const attribute = await this.repository.findById(id);
-    if (!attribute) throw attributeError("Attribute was not found.", 404);
+    if (!attribute) throw attributeError("ویژگی موردنظر پیدا نشد.", 404);
     return attribute;
   }
 
@@ -38,17 +38,17 @@ export class ManageAttributesUseCase {
     if (ids === undefined) return;
 
     if (new Set(ids).size !== ids.length) {
-      throw attributeError("Duplicate category IDs are not allowed.", 400);
+      throw attributeError("شناسه دسته‌بندی‌ها نباید تکراری باشند.", 400);
     }
 
     if (!(await this.repository.categoriesExist(ids))) {
-      throw attributeError("One or more categories were not found.", 404);
+      throw attributeError("یک یا چند دسته‌بندی پیدا نشدند.", 404);
     }
   }
 
   async create(input: CreateAttributeInput) {
     if (await this.repository.slugExists(input.slug)) {
-      throw attributeError("An attribute with this slug already exists.", 409);
+      throw attributeError("ویژگی با این اسلاگ قبلاً ثبت شده است.", 409);
     }
 
     await this.validateCategories(input.categoryIds);
@@ -59,7 +59,7 @@ export class ManageAttributesUseCase {
     await this.getById(id);
 
     if (input.slug && (await this.repository.slugExists(input.slug, id))) {
-      throw attributeError("An attribute with this slug already exists.", 409);
+      throw attributeError("ویژگی با این اسلاگ قبلاً ثبت شده است.", 409);
     }
 
     await this.validateCategories(input.categoryIds);
@@ -71,7 +71,7 @@ export class ManageAttributesUseCase {
 
     if (await this.repository.hasUsedValues(id)) {
       throw attributeError(
-        "This attribute cannot be deleted because its values are used by product variants.",
+        "این ویژگی قابل حذف نیست؛ زیرا مقادیر آن در تنوع محصولات استفاده شده‌اند.",
         409,
       );
     }
@@ -88,7 +88,7 @@ export class ManageAttributesUseCase {
     await this.getById(attributeId);
 
     if (await this.repository.valueSlugExists(attributeId, input.slug)) {
-      throw attributeError("This value slug already exists for the attribute.", 409);
+      throw attributeError("این اسلاگ قبلاً برای یکی از مقادیر این ویژگی ثبت شده است.", 409);
     }
 
     return this.repository.createValue(attributeId, input);
@@ -102,13 +102,13 @@ export class ManageAttributesUseCase {
     await this.getById(attributeId);
 
     const existing = await this.repository.findValue(attributeId, valueId);
-    if (!existing) throw attributeError("Attribute value was not found.", 404);
+    if (!existing) throw attributeError("مقدار ویژگی موردنظر پیدا نشد.", 404);
 
     if (
       input.slug &&
       (await this.repository.valueSlugExists(attributeId, input.slug, valueId))
     ) {
-      throw attributeError("This value slug already exists for the attribute.", 409);
+      throw attributeError("این اسلاگ قبلاً برای یکی از مقادیر این ویژگی ثبت شده است.", 409);
     }
 
     return this.repository.updateValue(attributeId, valueId, input);
@@ -118,11 +118,11 @@ export class ManageAttributesUseCase {
     await this.getById(attributeId);
 
     const existing = await this.repository.findValue(attributeId, valueId);
-    if (!existing) throw attributeError("Attribute value was not found.", 404);
+    if (!existing) throw attributeError("مقدار ویژگی موردنظر پیدا نشد.", 404);
 
     if (await this.repository.valueIsUsed(valueId)) {
       throw attributeError(
-        "This value cannot be deleted because it is used by a product variant.",
+        "این مقدار قابل حذف نیست؛ زیرا در یکی از تنوع‌های محصول استفاده شده است.",
         409,
       );
     }
