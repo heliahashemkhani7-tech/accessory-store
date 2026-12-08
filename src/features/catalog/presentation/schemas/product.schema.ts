@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 export const createProductSchema = z.object({
-  name: z.string().trim().min(2).max(150),
-  slug: z.string().trim().min(2).max(180),
+  name: z.string().trim().min(1, "این فیلد اجباری است.").min(2, "نام محصول باید حداقل ۲ کاراکتر باشد.").max(150, "نام محصول نمی‌تواند بیشتر از ۱۵۰ کاراکتر باشد."),
+  slug: z.string().trim().min(1, "این فیلد اجباری است.").min(2, "اسلاگ باید حداقل ۲ کاراکتر باشد.").max(180, "اسلاگ نمی‌تواند بیشتر از ۱۸۰ کاراکتر باشد."),
   description: z.string().trim().nullable().optional(),
   status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
-  categoryId: z.string().min(1),
+  categoryId: z.string().min(1, "این فیلد اجباری است."),
   brandId: z.string().nullable().optional(),
 });
 

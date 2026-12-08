@@ -3,7 +3,7 @@ import { z } from "zod";
 const bannerFields = z.object({
   title: z.string().trim().max(120).nullable().optional(),
   subtitle: z.string().trim().max(250).nullable().optional(),
-  image: z.string().trim().url(),
+  image: z.string().trim().min(1, "این فیلد اجباری است.").url("آدرس تصویر معتبر نیست."),
   link: z.string().trim().max(2048).nullable().optional(),
   isActive: z.boolean().optional(),
   sortOrder: z.number().int().min(0).optional(),
@@ -17,7 +17,7 @@ export const createBannerSchema = bannerFields.refine(
     !data.endsAt ||
     data.endsAt >= data.startsAt,
   {
-    message: "End date cannot be earlier than start date.",
+    message: "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.",
     path: ["endsAt"],
   },
 );
