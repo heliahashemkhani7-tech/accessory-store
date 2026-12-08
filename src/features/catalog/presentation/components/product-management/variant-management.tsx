@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { InventoryManagement } from "../../../../inventory/presentation/components/inventory-management";
 import type { ProductAttribute } from "../../hooks/use-product-form-data";
 import {
   useCreateProductVariant,
@@ -393,6 +394,8 @@ export function VariantManagement({
                   ))}
                 </div>
               )}
+
+              <InventoryManagement variantId={variant.id} />
 
               <div className="flex justify-end gap-2 border-t pt-3">
                 <button
