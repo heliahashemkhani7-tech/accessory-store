@@ -15,6 +15,7 @@ export const productImageModule = {
   add: new AddProductImageUseCase(
     productImageRepository,
     mediaModule.getFileDetails,
+    mediaModule.verify,
   ),
   update: new UpdateProductImageUseCase(productImageRepository),
   reorder: new ReorderProductImagesUseCase(productImageRepository),

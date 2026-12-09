@@ -3,14 +3,20 @@ import type {
   ProductImageRepository,
 } from "../../domain/repositories/product-image.repository";
 
-import { ProductImageProductNotFoundError, ProductImageInvalidMediaFileError, ProductImageAlreadyAttachedError } from "../../domain/errors/product-image.errors";
+import {
+  ProductImageProductNotFoundError,
+  ProductImageInvalidMediaFileError,
+  ProductImageAlreadyAttachedError,
+} from "../../domain/errors/product-image.errors";
 
 import type { GetMediaFileDetailsUseCase } from "@/features/media/application/use-cases/get-media-file-details.use-case";
+import type { VerifyMediaUseCase } from "@/features/media/application/use-cases/verify-media.use-case";
 
 export class AddProductImageUseCase {
   constructor(
     private readonly repository: ProductImageRepository,
     private readonly getMediaFileDetails: GetMediaFileDetailsUseCase,
+    private readonly verifyMedia: VerifyMediaUseCase,
   ) {}
 
   async execute(
@@ -24,8 +30,6 @@ export class AddProductImageUseCase {
     }
 
     const mediaFile = await this.getMediaFileDetails.execute(data.fileId);
-
-
     const normalizedFilePath = mediaFile.filePath.replace(/^\/+/, "");
 
     const isValidFile =
@@ -40,6 +44,16 @@ export class AddProductImageUseCase {
       throw new ProductImageInvalidMediaFileError();
     }
 
+    const isVerified = await this.verifyMedia.execute(
+      data.mediaId,
+      data.fileId,
+      data.url,
+    );
+
+    if (!isVerified) {
+      throw new ProductImageInvalidMediaFileError();
+    }
+
     const existingImage = await this.repository.findByFileId(data.fileId);
 
     if (existingImage) {
@@ -49,6 +63,7 @@ export class AddProductImageUseCase {
 
       return existingImage;
     }
+
     return this.repository.create({
       ...data,
       productId,

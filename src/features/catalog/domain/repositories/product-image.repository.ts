@@ -3,6 +3,7 @@ import type { ProductImageEntity } from "../entities/product-image.entity";
 export type CreateProductImageInput = {
   productId: string;
   fileId: string;
+  mediaId: string;
   url: string;
   thumbnailUrl?: string | null;
   alt?: string | null;

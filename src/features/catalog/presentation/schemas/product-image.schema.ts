@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const createProductImageSchema = z.object({
   fileId: z.string().trim().min(1),
+  mediaId: z.string().trim().min(1),
   url: z.string().url(),
   thumbnailUrl: z.string().url().nullable().optional(),
   alt: z.string().trim().max(255).nullable().optional(),

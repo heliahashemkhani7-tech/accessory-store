@@ -14,6 +14,6 @@ export interface MediaRepository {
   create(input: CreateMediaInput): Promise<Media>;
   findByStorageKey(storageKey: string): Promise<Media | null>;
   findByUrl(url: string): Promise<Media | null>;
-  isInUse(storageKey: string, url: string): Promise<boolean>;
+  isInUse(media: Pick<Media, "id" | "storageKey" | "url">): Promise<boolean>;
   deleteByStorageKey(storageKey: string): Promise<Media>;
 }

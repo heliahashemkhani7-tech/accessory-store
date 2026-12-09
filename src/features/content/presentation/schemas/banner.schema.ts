@@ -4,6 +4,7 @@ const bannerFields = z.object({
   title: z.string().trim().max(120).nullable().optional(),
   subtitle: z.string().trim().max(250).nullable().optional(),
   image: z.string().trim().min(1, "این فیلد اجباری است.").url("آدرس تصویر معتبر نیست."),
+  mediaId: z.string().trim().min(1).nullable().optional(),
   link: z.string().trim().max(2048).nullable().optional(),
   isActive: z.boolean().optional(),
   sortOrder: z.number().int().min(0).optional(),
@@ -11,7 +12,9 @@ const bannerFields = z.object({
   endsAt: z.coerce.date().nullable().optional(),
 });
 
-export const createBannerSchema = bannerFields.refine(
+export const createBannerSchema = bannerFields.extend({
+  mediaId: z.string().trim().min(1),
+}).refine(
   (data) =>
     !data.startsAt ||
     !data.endsAt ||

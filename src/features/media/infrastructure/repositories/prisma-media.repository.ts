@@ -31,19 +31,95 @@ export class PrismaMediaRepository implements MediaRepository {
     });
   }
 
-  async isInUse(storageKey: string, url: string) {
-    const [productImage, banner] = await Promise.all([
+  async isInUse(media: { id: string; storageKey: string; url: string }) {
+    const [
+      productImage,
+      banner,
+      category,
+      brand,
+      post,
+      userAvatar,
+      setting,
+    ] = await Promise.all([
       prisma.productImage.findFirst({
-        where: { fileId: storageKey },
+        where: {
+          OR: [
+            { mediaId: media.id },
+            { fileId: media.storageKey },
+          ],
+        },
         select: { id: true },
       }),
       prisma.banner.findFirst({
-        where: { image: url },
+        where: {
+          OR: [
+            { mediaId: media.id },
+            { image: media.url },
+          ],
+        },
+        select: { id: true },
+      }),
+      prisma.category.findFirst({
+        where: {
+          OR: [
+            { mediaId: media.id },
+            { image: media.url },
+          ],
+        },
+        select: { id: true },
+      }),
+      prisma.brand.findFirst({
+        where: {
+          OR: [
+            { mediaId: media.id },
+            { logo: media.url },
+          ],
+        },
+        select: { id: true },
+      }),
+      prisma.post.findFirst({
+        where: {
+          OR: [
+            { mediaId: media.id },
+            { coverImage: media.url },
+          ],
+        },
+        select: { id: true },
+      }),
+      prisma.user.findFirst({
+        where: {
+          OR: [
+            { avatarMediaId: media.id },
+            { image: media.url },
+          ],
+        },
+        select: { id: true },
+      }),
+      prisma.setting.findFirst({
+        where: {
+          OR: [
+            { mediaId: media.id },
+            {
+              AND: [
+                { key: "store.logo" },
+                { value: { equals: media.url } },
+              ],
+            },
+          ],
+        },
         select: { id: true },
       }),
     ]);
 
-    return Boolean(productImage || banner);
+    return Boolean(
+      productImage ||
+      banner ||
+      category ||
+      brand ||
+      post ||
+      userAvatar ||
+      setting,
+    );
   }
 
   async deleteByStorageKey(storageKey: string) {

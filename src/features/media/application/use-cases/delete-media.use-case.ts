@@ -30,7 +30,7 @@ export class DeleteMediaUseCase {
       });
     }
 
-    const isInUse = await this.repository.isInUse(media.storageKey, media.url);
+    const isInUse = await this.repository.isInUse(media);
 
     if (isInUse) {
       throw new AppError({
@@ -40,8 +40,20 @@ export class DeleteMediaUseCase {
       });
     }
 
-    await this.storage.delete(fileId);
+    // حذف رکورد دیتابیس ابتدا انجام می‌شود تا Foreign Keyها
+    // از حذف Mediaای که هنوز مصرف‌کننده دارد جلوگیری کنند.
     await this.repository.deleteByStorageKey(fileId);
+
+    try {
+      await this.storage.delete(fileId);
+    } catch (error) {
+      console.error(
+        "Media database record was deleted, but ImageKit cleanup failed:",
+        { storageKey: fileId, error },
+      );
+
+      throw error;
+    }
 
     return media;
   }

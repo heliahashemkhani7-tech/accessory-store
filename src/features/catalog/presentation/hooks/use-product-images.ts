@@ -22,6 +22,7 @@ export type ProductImage = {
 
 export type UploadedMedia = {
   fileId: string;
+  mediaId: string;
   url: string;
   thumbnailUrl: string;
 };
@@ -73,6 +74,7 @@ export async function attachProductImage(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       fileId: uploaded.fileId,
+      mediaId: uploaded.mediaId,
       url: uploaded.url,
       thumbnailUrl: uploaded.thumbnailUrl,
       alt: alt.trim() || null,

@@ -11,6 +11,7 @@ export type Banner = {
   title: string | null;
   subtitle: string | null;
   image: string;
+  mediaId: string | null;
   link: string | null;
   isActive: boolean;
   sortOrder: number;
@@ -24,11 +25,16 @@ export type BannerInput = {
   title: string | null;
   subtitle: string | null;
   image: string;
+  mediaId: string | null;
   link: string | null;
   isActive: boolean;
   sortOrder: number;
   startsAt: string | null;
   endsAt: string | null;
+};
+
+export type CreateBannerInput = Omit<BannerInput, "mediaId"> & {
+  mediaId: string;
 };
 
 type ApiResponse<T> = {
@@ -93,7 +99,7 @@ export function useCreateBanner() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: BannerInput) =>
+    mutationFn: (input: CreateBannerInput) =>
       request<Banner>("/api/admin/banners", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

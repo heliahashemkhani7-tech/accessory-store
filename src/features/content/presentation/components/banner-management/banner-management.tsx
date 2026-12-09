@@ -26,6 +26,7 @@ type FormState = {
   title: string;
   subtitle: string;
   image: string;
+  mediaId: string | null;
   link: string;
   isActive: boolean;
   sortOrder: number;
@@ -42,6 +43,7 @@ const emptyForm: FormState = {
   title: "",
   subtitle: "",
   image: "",
+  mediaId: null,
   link: "/products",
   isActive: true,
   sortOrder: 0,
@@ -63,6 +65,7 @@ function toFormState(banner: Banner): FormState {
     title: banner.title ?? "",
     subtitle: banner.subtitle ?? "",
     image: banner.image,
+    mediaId: banner.mediaId,
     link: banner.link ?? "",
     isActive: banner.isActive,
     sortOrder: banner.sortOrder,
@@ -76,6 +79,7 @@ function toBannerInput(form: FormState): BannerInput {
     title: form.title.trim() || null,
     subtitle: form.subtitle.trim() || null,
     image: form.image,
+    mediaId: form.mediaId,
     link: form.link.trim() || null,
     isActive: form.isActive,
     sortOrder: form.sortOrder,
@@ -207,6 +211,7 @@ export function BannerManagement() {
     }
 
     let uploadedFileId: string | null = null;
+    let uploadedMediaId: string | null = null;
 
     try {
       let imageUrl = form.image;
@@ -214,12 +219,14 @@ export function BannerManagement() {
       if (selectedFile) {
         const uploaded = await uploadImage.mutateAsync(selectedFile);
         imageUrl = uploaded.url;
+        uploadedMediaId = uploaded.mediaId;
         uploadedFileId = uploaded.fileId;
       }
 
       const input = toBannerInput({
         ...form,
         image: imageUrl,
+        mediaId: uploadedMediaId ?? form.mediaId,
       });
 
       if (selectedBanner) {
@@ -230,7 +237,14 @@ export function BannerManagement() {
 
         toast.success("بنر با موفقیت ویرایش شد.");
       } else {
-        await createBanner.mutateAsync(input);
+        if (!input.mediaId) {
+          throw new Error("A valid media ID is required to create a banner.");
+        }
+
+        await createBanner.mutateAsync({
+          ...input,
+          mediaId: input.mediaId,
+        });
 
         toast.success("بنر با موفقیت ایجاد شد.");
       }
