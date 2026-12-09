@@ -40,20 +40,10 @@ export class DeleteMediaUseCase {
       });
     }
 
-    // حذف رکورد دیتابیس ابتدا انجام می‌شود تا Foreign Keyها
-    // از حذف Mediaای که هنوز مصرف‌کننده دارد جلوگیری کنند.
+    // Delete the remote file first; keep the Media record if storage cleanup fails.
+    await this.storage.delete(fileId);
+
     await this.repository.deleteByStorageKey(fileId);
-
-    try {
-      await this.storage.delete(fileId);
-    } catch (error) {
-      console.error(
-        "Media database record was deleted, but ImageKit cleanup failed:",
-        { storageKey: fileId, error },
-      );
-
-      throw error;
-    }
 
     return media;
   }
