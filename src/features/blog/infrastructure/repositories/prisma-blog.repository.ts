@@ -170,6 +170,7 @@ export class PrismaBlogRepository implements BlogRepository {
           excerpt: input.excerpt,
           content: input.content,
           coverImage: input.coverImage,
+          mediaId: input.mediaId ?? null,
           status: input.status,
           publishedAt: input.status === "PUBLISHED" ? new Date() : null,
           tags: {
@@ -224,6 +225,9 @@ export class PrismaBlogRepository implements BlogRepository {
           ...(input.content !== undefined ? { content: input.content } : {}),
           ...(input.coverImage !== undefined
             ? { coverImage: input.coverImage }
+            : {}),
+          ...(input.mediaId !== undefined
+            ? { mediaId: input.mediaId }
             : {}),
           ...(input.status !== undefined ? { status: input.status } : {}),
           ...(input.status !== undefined ? { publishedAt } : {}),

@@ -9,6 +9,7 @@ export interface PostEntity {
   excerpt: string | null;
   content: string;
   coverImage: string | null;
+  mediaId: string | null;
   status: PostStatus;
   publishedAt: Date | null;
   createdAt: Date;

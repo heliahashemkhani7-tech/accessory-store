@@ -39,6 +39,7 @@ export const createPostSchema = z.object({
   coverImage: z.string()
     .url("آدرس تصویر معتبر نیست.")
     .optional(),
+  mediaId: z.string().trim().min(1).optional(),
 
   status: postStatusSchema.default("DRAFT"),
 
@@ -69,6 +70,7 @@ export const updatePostSchema = z.object({
     .url("آدرس تصویر معتبر نیست.")
     .nullable()
     .optional(),
+  mediaId: z.string().trim().min(1).nullable().optional(),
 
   status: postStatusSchema.optional(),
 
