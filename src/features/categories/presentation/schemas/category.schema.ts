@@ -5,6 +5,7 @@ export const createCategorySchema = z.object({
   slug: z.string().trim().min(2).max(120),
   description: z.string().trim().max(1000).nullable().optional(),
   image: z.string().trim().url().nullable().optional(),
+  mediaId: z.string().min(1).nullable().optional(),
   parentId: z.string().min(1).nullable().optional(),
   isActive: z.boolean().optional(),
   sortOrder: z.number().int().min(0).optional(),

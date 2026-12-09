@@ -5,6 +5,7 @@ export type CreateCategoryInput = {
   slug: string;
   description?: string | null;
   image?: string | null;
+  mediaId?: string | null;
   parentId?: string | null;
   isActive?: boolean;
   sortOrder?: number;

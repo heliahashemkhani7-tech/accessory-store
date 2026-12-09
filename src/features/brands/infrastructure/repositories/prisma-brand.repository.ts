@@ -1,4 +1,4 @@
-﻿import { prisma } from "@/shared/database/prisma";
+import { prisma } from "@/shared/database/prisma";
 import type {
   BrandRepository,
   CreateBrandInput,
@@ -12,6 +12,7 @@ type BrandWithCategories = {
   slug: string;
   description: string | null;
   logo: string | null;
+  mediaId: string | null;
   website: string | null;
   isActive: boolean;
   createdAt: Date;
@@ -26,6 +27,7 @@ function toEntity(brand: BrandWithCategories): BrandEntity {
     slug: brand.slug,
     description: brand.description,
     logo: brand.logo,
+    mediaId: brand.mediaId,
     website: brand.website,
     isActive: brand.isActive,
     categoryIds: brand.categories.map((item) => item.categoryId),
@@ -70,6 +72,7 @@ export class PrismaBrandRepository implements BrandRepository {
           slug: input.slug,
           description: input.description ?? null,
           logo: input.logo ?? null,
+          mediaId: input.mediaId ?? null,
           website: input.website ?? null,
           isActive: input.isActive ?? true,
         },
@@ -104,6 +107,7 @@ export class PrismaBrandRepository implements BrandRepository {
             ? { description: input.description }
             : {}),
           ...(input.logo !== undefined ? { logo: input.logo } : {}),
+          ...(input.mediaId !== undefined ? { mediaId: input.mediaId } : {}),
           ...(input.website !== undefined ? { website: input.website } : {}),
           ...(input.isActive !== undefined
             ? { isActive: input.isActive }

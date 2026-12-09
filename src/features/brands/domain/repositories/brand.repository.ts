@@ -1,10 +1,11 @@
-﻿import type { BrandEntity } from "../entities/brand.entity";
+import type { BrandEntity } from "../entities/brand.entity";
 
 export type CreateBrandInput = {
   name: string;
   slug: string;
   description?: string | null;
   logo?: string | null;
+  mediaId?: string | null;
   website?: string | null;
   isActive?: boolean;
   categoryIds?: string[];
