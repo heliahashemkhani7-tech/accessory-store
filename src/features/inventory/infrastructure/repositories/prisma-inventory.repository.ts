@@ -10,6 +10,7 @@ import type {
 } from "../../domain/repositories/inventory.repository";
 
 import {
+  InventoryNotFoundError,
   InsufficientReservedStockError,
   InsufficientStockError,
   InvalidInventoryAdjustmentError,
@@ -56,7 +57,7 @@ async function getInventory(variantId: string) {
   });
 
   if (!inventory) {
-    throw new Error("Inventory record could not be loaded.");
+    throw new InventoryNotFoundError(variantId);
   }
 
   return toInventoryEntity(inventory);

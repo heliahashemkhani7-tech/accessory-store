@@ -19,5 +19,5 @@ export const PATCH = withApiHandler(async (request: NextRequest, context: RouteC
     threshold: body.threshold,
   });
 
-  return successResponse(inventory, "Low stock threshold updated successfully.");
+  return successResponse(inventory, "حد هشدار موجودی با موفقیت به‌روزرسانی شد.");
 });
