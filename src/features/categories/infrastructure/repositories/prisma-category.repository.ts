@@ -12,6 +12,7 @@ function toEntity(category: {
   slug: string;
   description: string | null;
   image: string | null;
+  mediaId: string | null;
   parentId: string | null;
   isActive: boolean;
   sortOrder: number;
@@ -68,6 +69,7 @@ export class PrismaCategoryRepository implements CategoryRepository {
         slug: input.slug,
         description: input.description ?? null,
         image: input.image ?? null,
+        mediaId: input.mediaId ?? null,
         parentId: input.parentId ?? null,
         isActive: input.isActive ?? true,
         sortOrder: input.sortOrder ?? 0,
@@ -86,6 +88,7 @@ export class PrismaCategoryRepository implements CategoryRepository {
           ? { description: input.description }
           : {}),
         ...(input.image !== undefined ? { image: input.image } : {}),
+        ...(input.mediaId !== undefined ? { mediaId: input.mediaId } : {}),
         ...(input.parentId !== undefined ? { parentId: input.parentId } : {}),
         ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
         ...(input.sortOrder !== undefined

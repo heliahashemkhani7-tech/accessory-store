@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 
 import { blogModule } from "@/features/blog/blog.module";
 import {
@@ -21,7 +21,7 @@ export const GET = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid blog query parameters.",
+      message: "پارامترهای جستجوی مطالب وبلاگ معتبر نیستند.",
       statusCode: 400,
     });
   }
@@ -37,7 +37,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid post data.",
+      message: "اطلاعات مطلب واردشده معتبر نیست.",
       statusCode: 400,
     });
   }
@@ -47,5 +47,5 @@ export const POST = withApiHandler(async (request: NextRequest) => {
     ...validation.data,
   });
 
-  return successResponse(post, "Post created successfully.", 201);
+  return successResponse(post, "مطلب با موفقیت ایجاد شد.", 201);
 });

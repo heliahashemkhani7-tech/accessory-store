@@ -48,3 +48,14 @@ export class ProductImagePrimaryRequiredError extends AppError {
     this.name = "ProductImagePrimaryRequiredError";
   }
 }
+export class ProductImageAlreadyAttachedError extends AppError {
+  constructor() {
+    super({
+      code: ERROR_CODES.CONFLICT,
+      message: "This media file is already attached to another product.",
+      statusCode: 409,
+    });
+
+    this.name = "ProductImageAlreadyAttachedError";
+  }
+}

@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 
 import { blogModule } from "@/features/blog/blog.module";
 import { adminCommentListQuerySchema } from "@/features/blog/presentation/schemas/blog.schema";
@@ -18,7 +18,7 @@ export const GET = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid comment query parameters.",
+      message: "پارامترهای جستجوی دیدگاه‌ها معتبر نیستند.",
       statusCode: 400,
     });
   }

@@ -5,7 +5,7 @@ export class InventoryNotFoundError extends AppError {
   constructor(variantId: string) {
     super({
       code: ERROR_CODES.NOT_FOUND,
-      message: `Inventory for variant "${variantId}" was not found.`,
+      message: "رکورد موجودی برای این تنوع محصول یافت نشد.",
       statusCode: 404,
     });
     this.name = "InventoryNotFoundError";
@@ -16,7 +16,7 @@ export class InventoryVariantNotFoundError extends AppError {
   constructor(variantId: string) {
     super({
       code: ERROR_CODES.NOT_FOUND,
-      message: `Product variant "${variantId}" was not found.`,
+      message: "تنوع محصول موردنظر یافت نشد.",
       statusCode: 404,
     });
     this.name = "InventoryVariantNotFoundError";
@@ -27,7 +27,7 @@ export class InsufficientStockError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.CONFLICT,
-      message: "Available stock is insufficient for this operation.",
+      message: "موجودی قابل استفاده برای این عملیات کافی نیست.",
       statusCode: 409,
     });
     this.name = "InsufficientStockError";
@@ -38,7 +38,7 @@ export class InsufficientReservedStockError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.CONFLICT,
-      message: "Reserved stock is insufficient for this operation.",
+      message: "موجودی رزروشده برای این عملیات کافی نیست.",
       statusCode: 409,
     });
     this.name = "InsufficientReservedStockError";
@@ -46,7 +46,7 @@ export class InsufficientReservedStockError extends AppError {
 }
 
 export class InvalidInventoryQuantityError extends AppError {
-  constructor(message = "Inventory quantity must be a positive integer.") {
+  constructor(message = "مقدار موجودی باید یک عدد صحیح مثبت باشد.") {
     super({
       code: ERROR_CODES.VALIDATION_ERROR,
       message,
@@ -60,7 +60,7 @@ export class InvalidInventoryAdjustmentError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.CONFLICT,
-      message: "New stock quantity cannot be lower than reserved quantity.",
+      message: "موجودی جدید نمی‌تواند کمتر از مقدار رزروشده باشد.",
       statusCode: 409,
     });
     this.name = "InvalidInventoryAdjustmentError";

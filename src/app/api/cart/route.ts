@@ -16,5 +16,5 @@ export const DELETE = withApiHandler(async () => {
 
   const cart = await cartModule.clearCart.execute(session.user.id);
 
-  return successResponse(cart, "Cart cleared successfully.");
+  return successResponse(cart, "سبد خرید با موفقیت خالی شد.");
 });

@@ -1,9 +1,10 @@
-﻿import type { BannerEntity } from "../entities/banner.entity";
+import type { BannerEntity } from "../entities/banner.entity";
 
 export type CreateBannerInput = {
   title?: string | null;
   subtitle?: string | null;
   image: string;
+  mediaId: string;
   link?: string | null;
   isActive?: boolean;
   sortOrder?: number;
@@ -11,7 +12,9 @@ export type CreateBannerInput = {
   endsAt?: Date | null;
 };
 
-export type UpdateBannerInput = Partial<CreateBannerInput>;
+export type UpdateBannerInput = Partial<Omit<CreateBannerInput, "mediaId">> & {
+  mediaId?: string | null;
+};
 
 export interface BannerRepository {
   findMany(includeInactive?: boolean): Promise<BannerEntity[]>;

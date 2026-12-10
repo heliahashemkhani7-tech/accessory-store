@@ -20,7 +20,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid order data.",
+      message: "اطلاعات سفارش معتبر نیست.",
       statusCode: 400,
     });
   }
@@ -30,7 +30,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
     ...validation.data,
   });
 
-  return successResponse(order, "Order created successfully.", 201);
+  return successResponse(order, "سفارش با موفقیت ثبت شد.", 201);
 });
 
 export const GET = withApiHandler(async (request: NextRequest) => {
@@ -43,7 +43,7 @@ export const GET = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid order query parameters.",
+      message: "پارامترهای جست‌وجوی سفارش معتبر نیستند.",
       statusCode: 400,
     });
   }

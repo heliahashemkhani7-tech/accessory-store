@@ -27,7 +27,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid address data.",
+      message: "اطلاعات آدرس نامعتبر است.",
       statusCode: 400,
     });
   }
@@ -37,5 +37,5 @@ export const POST = withApiHandler(async (request: NextRequest) => {
     ...validation.data,
   });
 
-  return successResponse(address, "Address created successfully.", 201);
+  return successResponse(address, "آدرس با موفقیت ثبت شد.", 201);
 });

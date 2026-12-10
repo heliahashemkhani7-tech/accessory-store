@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 
 import { blogModule } from "@/features/blog/blog.module";
 import { updatePostSchema } from "@/features/blog/presentation/schemas/blog.schema";
@@ -30,13 +30,13 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid post data.",
+        message: "اطلاعات مطلب واردشده معتبر نیست.",
         statusCode: 400,
       });
     }
 
     const post = await blogModule.updatePost(id, validation.data);
-    return successResponse(post, "Post updated successfully.");
+    return successResponse(post, "مطلب با موفقیت ویرایش شد.");
   },
 );
 
@@ -45,6 +45,6 @@ export const DELETE = withApiHandler(
     await requireAdmin();
     const { id } = await context.params;
     const post = await blogModule.deletePost(id);
-    return successResponse(post, "Post deleted successfully.");
+    return successResponse(post, "مطلب با موفقیت حذف شد.");
   },
 );

@@ -28,7 +28,7 @@ export const GET = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid address ID.",
+        message: "شناسه آدرس نامعتبر است.",
         statusCode: 400,
       });
     }
@@ -54,7 +54,7 @@ export const PATCH = withApiHandler(
     if (!idValidation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid address ID.",
+        message: "شناسه آدرس نامعتبر است.",
         statusCode: 400,
       });
     }
@@ -66,7 +66,7 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid address data.",
+        message: "اطلاعات آدرس نامعتبر است.",
         statusCode: 400,
       });
     }
@@ -77,7 +77,7 @@ export const PATCH = withApiHandler(
       ...validation.data,
     });
 
-    return successResponse(address, "Address updated successfully.");
+    return successResponse(address, "آدرس با موفقیت ویرایش شد.");
   },
 );
 
@@ -93,7 +93,7 @@ export const DELETE = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid address ID.",
+        message: "شناسه آدرس نامعتبر است.",
         statusCode: 400,
       });
     }
@@ -103,6 +103,6 @@ export const DELETE = withApiHandler(
       addressId: validation.data.addressId,
     });
 
-    return successResponse(null, "Address deleted successfully.");
+    return successResponse(null, "آدرس با موفقیت حذف شد.");
   },
 );

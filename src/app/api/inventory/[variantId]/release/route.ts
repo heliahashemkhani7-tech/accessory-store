@@ -19,5 +19,5 @@ export const POST = withApiHandler(async (request: NextRequest, context: RouteCo
     ...body,
   });
 
-  return successResponse(inventory, "Reserved stock released successfully.");
+  return successResponse(inventory, "موجودی رزروشده با موفقیت آزاد شد.");
 });

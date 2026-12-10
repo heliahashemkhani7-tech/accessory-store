@@ -19,5 +19,5 @@ export const POST = withApiHandler(async (request: NextRequest, context: RouteCo
     ...body,
   });
 
-  return successResponse(inventory, "Stock adjusted successfully.");
+  return successResponse(inventory, "موجودی با موفقیت اصلاح شد.");
 });

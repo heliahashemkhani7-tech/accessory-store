@@ -1,3 +1,4 @@
+﻿import Image from "next/image";
 import Link from "next/link";
 
 type ProductCardProps = {
@@ -26,6 +27,27 @@ function formatPrice(price: number) {
 export function ProductCard({ product }: ProductCardProps) {
   return (
     <article className="rounded-2xl border border-brand-line bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-card sm:p-5">
+      <Link
+        href={`/products/${product.slug}`}
+        aria-label={`مشاهده ${product.name}`}
+        className="relative mb-5 block aspect-[4/5] overflow-hidden rounded-xl bg-brand-muted-surface"
+      >
+        {product.image ? (
+          <Image
+            src={product.image.url}
+            alt={product.image.alt}
+            fill
+            unoptimized
+            sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw"
+            className="object-cover transition-transform duration-500 hover:scale-105"
+          />
+        ) : (
+          <span className="flex h-full items-center justify-center text-xs text-brand-muted">
+            تصویر محصول موجود نیست
+          </span>
+        )}
+      </Link>
+
       <div className="mb-5 flex min-h-8 items-center justify-between gap-2">
         {product.hasDiscount ? (
           <span className="rounded-full bg-brand-rose-gold-soft px-3 py-1 text-xs font-medium text-brand-rose-gold">
@@ -36,7 +58,9 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
 
         {!product.inStock ? (
-          <span className="text-xs text-brand-danger">ناموجود</span>
+          <span className="text-xs text-brand-danger">
+            ناموجود
+          </span>
         ) : null}
       </div>
 

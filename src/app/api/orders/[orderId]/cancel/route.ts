@@ -21,7 +21,7 @@ export const POST = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid order ID.",
+        message: "شناسه سفارش معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -31,6 +31,6 @@ export const POST = withApiHandler(
       userId: session.user.id,
     });
 
-    return successResponse(order, "Order cancelled successfully.");
+    return successResponse(order, "سفارش با موفقیت لغو شد.");
   },
 );

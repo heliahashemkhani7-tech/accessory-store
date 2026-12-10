@@ -9,6 +9,16 @@ export class DeleteMediaUseCase {
     private readonly repository: MediaRepository,
   ) {}
 
+  async executeByUrl(url: string) {
+    const media = await this.repository.findByUrl(url);
+
+    if (!media) {
+      return null;
+    }
+
+    return this.execute(media.storageKey);
+  }
+
   async execute(fileId: string) {
     const media = await this.repository.findByStorageKey(fileId);
 
@@ -20,7 +30,7 @@ export class DeleteMediaUseCase {
       });
     }
 
-    const isInUse = await this.repository.isInUse(media.storageKey, media.url);
+    const isInUse = await this.repository.isInUse(media);
 
     if (isInUse) {
       throw new AppError({
@@ -30,7 +40,9 @@ export class DeleteMediaUseCase {
       });
     }
 
+    // Delete the remote file first; keep the Media record if storage cleanup fails.
     await this.storage.delete(fileId);
+
     await this.repository.deleteByStorageKey(fileId);
 
     return media;

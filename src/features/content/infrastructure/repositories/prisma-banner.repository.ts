@@ -1,4 +1,4 @@
-﻿import { prisma } from "@/shared/database/prisma";
+import { prisma } from "@/shared/database/prisma";
 import type {
   BannerRepository,
   CreateBannerInput,
@@ -40,6 +40,7 @@ export class PrismaBannerRepository implements BannerRepository {
         title: input.title ?? null,
         subtitle: input.subtitle ?? null,
         image: input.image,
+        mediaId: input.mediaId,
         link: input.link ?? null,
         isActive: input.isActive ?? true,
         sortOrder: input.sortOrder ?? 0,

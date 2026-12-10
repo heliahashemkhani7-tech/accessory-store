@@ -44,7 +44,7 @@ export async function validateCoupon(
   if (input.lockUsage) {
     await tx.$queryRaw`
       SELECT id
-      FROM Discount
+      FROM "Discount"
       WHERE id = ${coupon.discountId}
       FOR UPDATE
     `;
@@ -81,9 +81,9 @@ export async function validateCoupon(
     // Locking read: sees the latest committed usage rows after the
     // parent Discount row has been locked.
     usages = await tx.$queryRaw<Array<{ userId: string }>>`
-      SELECT userId
-      FROM DiscountUsage
-      WHERE discountId = ${discount.id}
+      SELECT "userId"
+      FROM "DiscountUsage"
+      WHERE "discountId" = ${discount.id}
       FOR UPDATE
     `;
   } else {

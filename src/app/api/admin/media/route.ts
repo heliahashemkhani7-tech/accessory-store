@@ -22,7 +22,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!(file instanceof File)) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "A valid image file is required.",
+      message: "انتخاب یک فایل تصویر معتبر الزامی است.",
       statusCode: 400,
     });
   }
@@ -38,7 +38,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
       message:
-        "Invalid image file. Supported formats: JPEG, PNG, WebP and AVIF. Maximum size: 5 MB.",
+        "فایل تصویر معتبر نیست. فرمت‌های مجاز: JPEG، PNG، WebP و AVIF. حداکثر حجم فایل: ۵ مگابایت.",
       statusCode: 400,
     });
   }
@@ -61,7 +61,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
       message:
-        "The actual file content does not match the declared image type.",
+        "محتوای واقعی فایل با فرمت اعلام‌شده تصویر مطابقت ندارد.",
       statusCode: 400,
     });
   }
@@ -75,7 +75,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
     alt: typeof alt === "string" ? alt : null,
   });
 
-  return successResponse(uploadedMedia, "Media uploaded successfully.", 201);
+  return successResponse(uploadedMedia, "تصویر با موفقیت بارگذاری شد.", 201);
 });
 
 export const DELETE = withApiHandler(async (request: NextRequest) => {
@@ -87,12 +87,12 @@ export const DELETE = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "A valid file ID is required.",
+      message: "شناسه فایل معتبر الزامی است.",
       statusCode: 400,
     });
   }
 
   await mediaModule.delete.execute(validation.data.fileId);
 
-  return successResponse(null, "Media deleted successfully.");
+  return successResponse(null, "تصویر با موفقیت حذف شد.");
 });

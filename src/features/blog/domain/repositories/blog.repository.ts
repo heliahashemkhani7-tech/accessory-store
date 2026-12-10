@@ -19,6 +19,7 @@ export interface CreatePostInput {
   excerpt?: string;
   content: string;
   coverImage?: string;
+  mediaId?: string;
   status: PostStatus;
   tagIds: string[];
 }
@@ -29,6 +30,7 @@ export interface UpdatePostInput {
   excerpt?: string | null;
   content?: string;
   coverImage?: string | null;
+  mediaId?: string | null;
   status?: PostStatus;
   tagIds?: string[];
 }
@@ -60,7 +62,7 @@ export interface ListCommentsInput {
 
 export interface BlogRepository {
   listPosts(input: ListPostsInput, isAdmin: boolean): Promise<unknown>;
-  findPostById(id: string): Promise<unknown>;
+  findPostById(id: string): Promise<PostWithRelations>;
   findPostBySlug(slug: string): Promise<PostWithRelations>;
   createPost(input: CreatePostInput): Promise<unknown>;
   updatePost(id: string, input: UpdatePostInput): Promise<unknown>;

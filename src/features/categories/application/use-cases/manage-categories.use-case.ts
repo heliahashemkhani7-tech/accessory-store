@@ -6,6 +6,10 @@ import type {
   UpdateCategoryInput,
 } from "../../domain/repositories/category.repository";
 
+type MediaVerifier = {
+  executeByUrl(mediaId: string, url: string): Promise<boolean>;
+};
+
 function categoryError(message: string, statusCode: number) {
   return new AppError({
     code: statusCode === 404 ? ERROR_CODES.NOT_FOUND : ERROR_CODES.CONFLICT,
@@ -15,7 +19,10 @@ function categoryError(message: string, statusCode: number) {
 }
 
 export class ManageCategoriesUseCase {
-  constructor(private readonly repository: CategoryRepository) {}
+  constructor(
+    private readonly repository: CategoryRepository,
+    private readonly mediaVerifier: MediaVerifier,
+  ) {}
 
   list(includeInactive = false) {
     return this.repository.findMany(includeInactive);
@@ -27,7 +34,27 @@ export class ManageCategoriesUseCase {
     return category;
   }
 
+  private async validateMedia(mediaId: string, image: string) {
+    const isValid = await this.mediaVerifier.executeByUrl(mediaId, image);
+
+    if (!isValid) {
+      throw categoryError("Category image media is invalid.", 400);
+    }
+  }
+
   async create(input: CreateCategoryInput) {
+    if (input.image && !input.mediaId) {
+      throw categoryError("A valid media ID is required for a category image.", 400);
+    }
+
+    if (input.image && input.mediaId) {
+      await this.validateMedia(input.mediaId, input.image);
+    }
+
+    if (input.mediaId && !input.image) {
+      throw categoryError("A category media ID requires an image URL.", 400);
+    }
+
     if (await this.repository.slugExists(input.slug)) {
       throw categoryError("A category with this slug already exists.", 409);
     }
@@ -90,7 +117,41 @@ export class ManageCategoriesUseCase {
       }
     }
 
-    return this.repository.update(id, input);
+    const image = input.image !== undefined ? input.image : existing.image;
+    let mediaId = input.mediaId;
+
+    if (input.image === null) {
+      mediaId = null;
+    } else if (input.mediaId === undefined && input.image !== undefined) {
+      mediaId = existing.mediaId;
+    }
+
+    if (image !== existing.image && image !== null && !mediaId) {
+      throw categoryError(
+        "A valid media ID is required for a new category image.",
+        400,
+      );
+    }
+
+    if (mediaId === null && image !== null) {
+      throw categoryError(
+        "A category media ID cannot be cleared while its image remains.",
+        400,
+      );
+    }
+
+    if (mediaId) {
+      if (!image) {
+        throw categoryError("A category media ID requires an image URL.", 400);
+      }
+
+      await this.validateMedia(mediaId, image);
+    }
+
+    return this.repository.update(id, {
+      ...input,
+      ...(mediaId !== undefined ? { mediaId } : {}),
+    });
   }
 
   async deactivate(id: string) {

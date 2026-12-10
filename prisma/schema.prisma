@@ -29,8 +29,13 @@ model User {
   postComments           PostComment[]
   notifications          Notification[]
   notificationPreference NotificationPreference?
-  medias                 Media[]
+  medias                 Media[]                 @relation("MediaUploader")
   role                   Role                    @default(CUSTOMER)
+
+  avatarMediaId String?
+  avatarMedia   Media?  @relation("UserAvatar", fields: [avatarMediaId], references: [id], onDelete: Restrict)
+
+  @@index([avatarMediaId])
 }
 
 model Account {
@@ -91,8 +96,12 @@ model Category {
   products        Product[]
   attributes      CategoryAttribute[]
 
+  mediaId String?
+  media   Media?  @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
   @@index([parentId])
   @@index([isActive, sortOrder])
+  @@index([mediaId])
 }
 
 model Brand {
@@ -109,6 +118,11 @@ model Brand {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   products  Product[]
+
+  mediaId String?
+  media   Media?  @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@index([mediaId])
 }
 
 model BrandCategory {
@@ -194,7 +208,11 @@ model ProductImage {
 
   createdAt DateTime @default(now())
 
+  mediaId String?
+  media   Media?  @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
   @@index([productId, sortOrder])
+  @@index([mediaId])
 }
 
 model Attribute {
@@ -688,8 +706,12 @@ model Post {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  mediaId String?
+  media   Media?  @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
   @@index([status, publishedAt])
   @@index([authorId])
+  @@index([mediaId])
 }
 
 model Tag {
@@ -789,9 +811,17 @@ model Media {
   size         Int
   alt          String?
 
-  uploadedBy User? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedBy User? @relation("MediaUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
+
+  productImages ProductImage[]
+  banners       Banner[]
+  categories    Category[]
+  brands        Brand[]
+  posts         Post[]
+  userAvatars   User[]         @relation("UserAvatar")
+  settings      Setting[]
 
   @@index([uploadedById])
 }
@@ -814,7 +844,11 @@ model Banner {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  mediaId String?
+  media   Media?  @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
   @@index([isActive, sortOrder])
+  @@index([mediaId])
 }
 
 model Page {
@@ -875,6 +909,11 @@ model Setting {
   description String? @db.Text
 
   updatedAt DateTime @updatedAt
+
+  mediaId String?
+  media   Media?  @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@index([mediaId])
 }
 
 // ================================

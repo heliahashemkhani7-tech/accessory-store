@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 
 import { cartModule } from "@/features/cart/cart.module";
 import {
@@ -26,7 +26,7 @@ export const PATCH = withApiHandler(
     if (!idValidation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid cart item ID.",
+        message: "شناسه محصول در سبد خرید نامعتبر است.",
         statusCode: 400,
       });
     }
@@ -38,7 +38,7 @@ export const PATCH = withApiHandler(
     if (!bodyValidation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid cart item data.",
+        message: "تعداد واردشده برای محصول نامعتبر است.",
         statusCode: 400,
       });
     }
@@ -49,7 +49,7 @@ export const PATCH = withApiHandler(
       ...bodyValidation.data,
     });
 
-    return successResponse(cart, "Cart item updated successfully.");
+    return successResponse(cart, "تعداد محصول در سبد خرید با موفقیت تغییر کرد.");
   },
 );
 
@@ -63,7 +63,7 @@ export const DELETE = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid cart item ID.",
+        message: "شناسه محصول در سبد خرید نامعتبر است.",
         statusCode: 400,
       });
     }
@@ -73,6 +73,6 @@ export const DELETE = withApiHandler(
       itemId: validation.data.itemId,
     });
 
-    return successResponse(cart, "Cart item removed successfully.");
+    return successResponse(cart, "محصول با موفقیت از سبد خرید حذف شد.");
   },
 );

@@ -15,6 +15,7 @@ import {
   useBanners,
   useCreateBanner,
   useDeleteBanner,
+  useDeleteMedia,
   useUpdateBanner,
   useUploadBannerImage,
   type Banner,
@@ -25,6 +26,7 @@ type FormState = {
   title: string;
   subtitle: string;
   image: string;
+  mediaId: string | null;
   link: string;
   isActive: boolean;
   sortOrder: number;
@@ -32,10 +34,16 @@ type FormState = {
   endsAt: string;
 };
 
+type BannerFieldErrors = {
+  image?: string;
+  endsAt?: string;
+};
+
 const emptyForm: FormState = {
   title: "",
   subtitle: "",
   image: "",
+  mediaId: null,
   link: "/products",
   isActive: true,
   sortOrder: 0,
@@ -57,6 +65,7 @@ function toFormState(banner: Banner): FormState {
     title: banner.title ?? "",
     subtitle: banner.subtitle ?? "",
     image: banner.image,
+    mediaId: banner.mediaId,
     link: banner.link ?? "",
     isActive: banner.isActive,
     sortOrder: banner.sortOrder,
@@ -70,6 +79,7 @@ function toBannerInput(form: FormState): BannerInput {
     title: form.title.trim() || null,
     subtitle: form.subtitle.trim() || null,
     image: form.image,
+    mediaId: form.mediaId,
     link: form.link.trim() || null,
     isActive: form.isActive,
     sortOrder: form.sortOrder,
@@ -83,6 +93,7 @@ export function BannerManagement() {
   const createBanner = useCreateBanner();
   const updateBanner = useUpdateBanner();
   const deleteBanner = useDeleteBanner();
+  const deleteMedia = useDeleteMedia();
   const uploadImage = useUploadBannerImage();
 
   const [selectedBanner, setSelectedBanner] = useState<Banner | null>(null);
@@ -92,6 +103,7 @@ export function BannerManagement() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [formError, setFormError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<BannerFieldErrors>({});
 
   useEffect(() => {
     if (!previewUrl.startsWith("blob:")) return;
@@ -110,6 +122,7 @@ export function BannerManagement() {
     setSelectedFile(null);
     setPreviewUrl("");
     setFormError("");
+    setFieldErrors({});
     setIsDialogOpen(true);
   }
 
@@ -119,6 +132,7 @@ export function BannerManagement() {
     setSelectedFile(null);
     setPreviewUrl(banner.image);
     setFormError("");
+    setFieldErrors({});
     setIsDialogOpen(true);
   }
 
@@ -129,6 +143,7 @@ export function BannerManagement() {
     setSelectedFile(null);
     setPreviewUrl("");
     setFormError("");
+    setFieldErrors({});
   }
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -147,7 +162,11 @@ export function BannerManagement() {
       setSelectedFile(null);
       setPreviewUrl(form.image);
       event.target.value = "";
-      setFormError("فرمت تصویر باید JPEG، PNG، WebP یا AVIF باشد.");
+      setFormError("");
+      setFieldErrors((current) => ({
+        ...current,
+        image: "فرمت تصویر باید JPEG، PNG، WebP یا AVIF باشد.",
+      }));
       return;
     }
 
@@ -155,51 +174,59 @@ export function BannerManagement() {
       setSelectedFile(null);
       setPreviewUrl(form.image);
       event.target.value = "";
-      setFormError("حجم تصویر نباید بیشتر از ۵ مگابایت باشد.");
+      setFormError("");
+      setFieldErrors((current) => ({
+        ...current,
+        image: "حجم تصویر نباید بیشتر از ۵ مگابایت باشد.",
+      }));
       return;
     }
 
     setFormError("");
+    setFieldErrors((current) => ({ ...current, image: undefined }));
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
   }
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError("");
+    setFieldErrors({});
+
+    if (!selectedFile && !form.image) {
+      setFieldErrors({
+        image: "لطفاً تصویر بنر را انتخاب کنید.",
+      });
+      return;
+    }
+
+    if (
+      form.startsAt &&
+      form.endsAt &&
+      new Date(form.endsAt) < new Date(form.startsAt)
+    ) {
+      setFieldErrors({
+        endsAt: "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.",
+      });
+      return;
+    }
+
+    let uploadedFileId: string | null = null;
+    let uploadedMediaId: string | null = null;
 
     try {
-      if (form.startsAt && form.endsAt) {
-        if (new Date(form.endsAt) < new Date(form.startsAt)) {
-          setFormError("تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.");
-          return;
-        }
-      }
-
       let imageUrl = form.image;
 
       if (selectedFile) {
-        try {
-          const uploaded = await uploadImage.mutateAsync(selectedFile);
-          imageUrl = uploaded.url;
-          toast.success("تصویر بنر با موفقیت آپلود شد.");
-        } catch (error) {
-          const message =
-            error instanceof Error ? error.message : "خطا در آپلود تصویر بنر";
-
-          toast.error(message);
-          setFormError(message);
-          return;
-        }
-      }
-
-      if (!imageUrl) {
-        setFormError("لطفاً تصویر بنر را انتخاب کنید.");
-        return;
+        const uploaded = await uploadImage.mutateAsync(selectedFile);
+        imageUrl = uploaded.url;
+        uploadedMediaId = uploaded.mediaId;
+        uploadedFileId = uploaded.fileId;
       }
 
       const input = toBannerInput({
         ...form,
         image: imageUrl,
+        mediaId: uploadedMediaId ?? form.mediaId,
       });
 
       if (selectedBanner) {
@@ -210,15 +237,36 @@ export function BannerManagement() {
 
         toast.success("بنر با موفقیت ویرایش شد.");
       } else {
-        await createBanner.mutateAsync(input);
+        if (!input.mediaId) {
+          throw new Error("A valid media ID is required to create a banner.");
+        }
+
+        await createBanner.mutateAsync({
+          ...input,
+          mediaId: input.mediaId,
+        });
 
         toast.success("بنر با موفقیت ایجاد شد.");
       }
+
+      // The uploaded file is now referenced by the saved banner.
+      uploadedFileId = null;
 
       setIsDialogOpen(false);
       setSelectedFile(null);
       setPreviewUrl("");
     } catch (error) {
+      if (uploadedFileId) {
+        try {
+          await deleteMedia.mutateAsync(uploadedFileId);
+        } catch (cleanupError) {
+          console.error(
+            "Failed to clean up uploaded banner image:",
+            cleanupError,
+          );
+        }
+      }
+
       const message =
         error instanceof Error ? error.message : "خطا در ذخیره بنر";
 
@@ -395,7 +443,7 @@ export function BannerManagement() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form noValidate onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-2">
                 <label htmlFor="banner-image" className="text-sm font-medium">
                   تصویر بنر *
@@ -406,9 +454,16 @@ export function BannerManagement() {
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/avif"
                   onChange={handleFileChange}
-
+                  aria-invalid={Boolean(fieldErrors.image)}
+                  aria-describedby={fieldErrors.image ? "banner-image-error" : undefined}
                   className="block w-full rounded-lg border p-3 text-sm file:ml-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-2"
                 />
+
+                {fieldErrors.image && (
+                  <p id="banner-image-error" role="alert" className="text-sm text-destructive">
+                    {fieldErrors.image}
+                  </p>
+                )}
 
                 <p className="text-xs text-muted-foreground">
                   فرمت‌های مجاز: JPEG، PNG، WebP و AVIF؛ حداکثر ۵ مگابایت
@@ -519,9 +574,13 @@ export function BannerManagement() {
                     id="banner-start"
                     type="datetime-local"
                     value={form.startsAt}
-                    onChange={(event) =>
-                      setForm({ ...form, startsAt: event.target.value })
-                    }
+                    onChange={(event) => {
+                      setForm({ ...form, startsAt: event.target.value });
+                      setFieldErrors((current) => ({
+                        ...current,
+                        endsAt: undefined,
+                      }));
+                    }}
                     className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm"
                   />
                 </div>
@@ -534,11 +593,22 @@ export function BannerManagement() {
                     id="banner-end"
                     type="datetime-local"
                     value={form.endsAt}
-                    onChange={(event) =>
-                      setForm({ ...form, endsAt: event.target.value })
-                    }
+                    onChange={(event) => {
+                      setForm({ ...form, endsAt: event.target.value });
+                      setFieldErrors((current) => ({
+                        ...current,
+                        endsAt: undefined,
+                      }));
+                    }}
+                    aria-invalid={Boolean(fieldErrors.endsAt)}
+                    aria-describedby={fieldErrors.endsAt ? "banner-end-error" : undefined}
                     className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm"
                   />
+                  {fieldErrors.endsAt && (
+                    <p id="banner-end-error" role="alert" className="text-sm text-destructive">
+                      {fieldErrors.endsAt}
+                    </p>
+                  )}
                 </div>
               </div>
 

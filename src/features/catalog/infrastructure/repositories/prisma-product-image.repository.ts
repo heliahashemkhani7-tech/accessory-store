@@ -7,6 +7,7 @@ import type {
 } from "../../domain/repositories/product-image.repository";
 
 import { toProductImageEntity } from "../../presentation/mappers/product-image.mapper";
+import { ProductImageAlreadyAttachedError } from "../../domain/errors/product-image.errors";
 
 export class PrismaProductImageRepository implements ProductImageRepository {
   async productExists(productId: string) {
@@ -26,6 +27,14 @@ export class PrismaProductImageRepository implements ProductImageRepository {
     return image ? toProductImageEntity(image) : null;
   }
 
+  async findByFileId(fileId: string) {
+    const image = await prisma.productImage.findUnique({
+      where: { fileId },
+    });
+
+    return image ? toProductImageEntity(image) : null;
+  }
+
   async findByProductId(productId: string) {
     const images = await prisma.productImage.findMany({
       where: { productId },
@@ -39,35 +48,58 @@ export class PrismaProductImageRepository implements ProductImageRepository {
   }
 
   async create(data: CreateProductImageInput) {
-    return prisma.$transaction(async (transaction) => {
-      const existingPrimary = await transaction.productImage.findFirst({
-        where: {
-          productId: data.productId,
-          isPrimary: true,
-        },
-        select: { id: true },
-      });
-
-      const shouldBePrimary = data.isPrimary ?? !existingPrimary;
-
-      if (shouldBePrimary) {
-        await transaction.productImage.updateMany({
-          where: { productId: data.productId },
-          data: { isPrimary: false },
+    try {
+      return await prisma.$transaction(async (transaction) => {
+        const existingPrimary = await transaction.productImage.findFirst({
+          where: {
+            productId: data.productId,
+            isPrimary: true,
+          },
+          select: { id: true },
         });
+
+        const shouldBePrimary = data.isPrimary ?? !existingPrimary;
+
+        if (shouldBePrimary) {
+          await transaction.productImage.updateMany({
+            where: { productId: data.productId },
+            data: { isPrimary: false },
+          });
+        }
+
+        const image = await transaction.productImage.create({
+          data: {
+            ...data,
+            isPrimary: shouldBePrimary,
+          },
+        });
+
+        return toProductImageEntity(image);
+      });
+    } catch (error) {
+      const isUniqueConstraintError =
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2002";
+
+      if (!isUniqueConstraintError) {
+        throw error;
       }
 
-      const image = await transaction.productImage.create({
-        data: {
-          ...data,
-          isPrimary: shouldBePrimary,
-        },
-      });
+      const existingImage = await this.findByFileId(data.fileId);
 
-      return toProductImageEntity(image);
-    });
+      if (!existingImage) {
+        throw error;
+      }
+
+      if (existingImage.productId !== data.productId) {
+        throw new ProductImageAlreadyAttachedError();
+      }
+
+      return existingImage;
+    }
   }
-
   async update(id: string, data: UpdateProductImageInput) {
     return prisma.$transaction(async (transaction) => {
       const existingImage = await transaction.productImage.findUniqueOrThrow({
@@ -115,6 +147,53 @@ export class PrismaProductImageRepository implements ProductImageRepository {
       }
 
       return toProductImageEntity(image);
+    });
+  }
+
+  async reorder(productId: string, imageId: string, targetImageId: string) {
+    if (imageId === targetImageId) return;
+
+    await prisma.$transaction(async (transaction) => {
+      const images = await transaction.productImage.findMany({
+        where: { productId },
+        orderBy: [
+          { sortOrder: "asc" },
+          { createdAt: "asc" },
+          { id: "asc" },
+        ],
+        select: {
+          id: true,
+          sortOrder: true,
+        },
+      });
+
+      const fromIndex = images.findIndex((image) => image.id === imageId);
+      const toIndex = images.findIndex((image) => image.id === targetImageId);
+
+      if (fromIndex === -1 || toIndex === -1) {
+        throw new Error("Product image not found.");
+      }
+
+      const reordered = [...images];
+      const [movedImage] = reordered.splice(fromIndex, 1);
+      reordered.splice(toIndex, 0, movedImage);
+
+      const maxSortOrder = Math.max(0, ...images.map((image) => image.sortOrder));
+      const temporaryOffset = maxSortOrder + images.length + 1;
+
+      for (let index = 0; index < reordered.length; index++) {
+        await transaction.productImage.update({
+          where: { id: reordered[index].id },
+          data: { sortOrder: temporaryOffset + index },
+        });
+      }
+
+      for (let index = 0; index < reordered.length; index++) {
+        await transaction.productImage.update({
+          where: { id: reordered[index].id },
+          data: { sortOrder: index },
+        });
+      }
     });
   }
 

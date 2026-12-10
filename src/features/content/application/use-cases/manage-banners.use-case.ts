@@ -1,10 +1,14 @@
-﻿import { AppError } from "@/shared/errors/app-error";
+import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 import type {
   BannerRepository,
   CreateBannerInput,
   UpdateBannerInput,
 } from "../../domain/repositories/banner.repository";
+
+type MediaVerifier = {
+  executeByUrl(mediaId: string, url: string): Promise<boolean>;
+};
 
 function bannerError(message: string, statusCode: number) {
   return new AppError({
@@ -16,7 +20,10 @@ function bannerError(message: string, statusCode: number) {
 }
 
 export class ManageBannersUseCase {
-  constructor(private readonly repository: BannerRepository) {}
+  constructor(
+    private readonly repository: BannerRepository,
+    private readonly mediaVerifier: MediaVerifier,
+  ) {}
 
   list(includeInactive = false) {
     return this.repository.findMany(includeInactive);
@@ -41,8 +48,18 @@ export class ManageBannersUseCase {
     }
   }
 
+  private async validateMedia(mediaId: string, image: string) {
+    const isValid = await this.mediaVerifier.executeByUrl(mediaId, image);
+
+    if (!isValid) {
+      throw bannerError("Banner image media is invalid.", 400);
+    }
+  }
+
   async create(input: CreateBannerInput) {
     this.validateDateRange(input.startsAt, input.endsAt);
+    await this.validateMedia(input.mediaId, input.image);
+
     return this.repository.create(input);
   }
 
@@ -55,7 +72,21 @@ export class ManageBannersUseCase {
     const endsAt =
       input.endsAt !== undefined ? input.endsAt : existing.endsAt;
 
+    const image = input.image ?? existing.image;
+
     this.validateDateRange(startsAt, endsAt);
+
+    if (input.mediaId === null && existing.mediaId !== null) {
+      throw bannerError("An existing banner media ID cannot be cleared.", 400);
+    }
+
+    if (image !== existing.image && !input.mediaId) {
+      throw bannerError("A valid media ID is required for a new banner image.", 400);
+    }
+
+    if (input.mediaId !== undefined && input.mediaId !== null) {
+      await this.validateMedia(input.mediaId, image);
+    }
 
     return this.repository.update(id, input);
   }

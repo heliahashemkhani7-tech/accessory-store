@@ -5,7 +5,7 @@ export class CartItemNotFoundError extends AppError {
   constructor(itemId: string) {
     super({
       code: ERROR_CODES.NOT_FOUND,
-      message: `Cart item "${itemId}" was not found.`,
+      message: `آیتم سبد خرید با شناسه "${itemId}" پیدا نشد.`,
       statusCode: 404,
     });
     this.name = "CartItemNotFoundError";
@@ -16,7 +16,7 @@ export class CartVariantNotFoundError extends AppError {
   constructor(variantId: string) {
     super({
       code: ERROR_CODES.NOT_FOUND,
-      message: `Product variant "${variantId}" was not found.`,
+      message: `تنوع محصول با شناسه "${variantId}" پیدا نشد.`,
       statusCode: 404,
     });
     this.name = "CartVariantNotFoundError";
@@ -27,7 +27,7 @@ export class CartVariantUnavailableError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.CONFLICT,
-      message: "This product variant is not available for purchase.",
+      message: "این تنوع محصول در حال حاضر قابل خرید نیست.",
       statusCode: 409,
     });
     this.name = "CartVariantUnavailableError";
@@ -38,7 +38,7 @@ export class InvalidCartQuantityError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Cart quantity must be a positive integer.",
+      message: "تعداد محصول باید یک عدد صحیح و بیشتر از صفر باشد.",
       statusCode: 400,
     });
     this.name = "InvalidCartQuantityError";
@@ -49,7 +49,7 @@ export class InsufficientCartStockError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.CONFLICT,
-      message: "Requested quantity exceeds available stock.",
+      message: "تعداد درخواستی بیشتر از موجودی محصول است.",
       statusCode: 409,
     });
     this.name = "InsufficientCartStockError";

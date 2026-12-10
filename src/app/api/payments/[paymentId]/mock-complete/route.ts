@@ -22,7 +22,7 @@ export const POST = withApiHandler(
     ) {
       throw new AppError({
         code: ERROR_CODES.FORBIDDEN,
-        message: "Mock payments are disabled in production.",
+        message: "پرداخت آزمایشی در محیط عملیاتی غیرفعال است.",
         statusCode: 403,
       });
     }
@@ -35,7 +35,7 @@ export const POST = withApiHandler(
     if (!parsed.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: parsed.error.issues[0]?.message ?? "Invalid payment outcome.",
+        message: parsed.error.issues[0]?.message ?? "نتیجه پرداخت معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -46,6 +46,6 @@ export const POST = withApiHandler(
       outcome: parsed.data.outcome,
     });
 
-    return successResponse(payment, "Mock payment completed successfully.");
+    return successResponse(payment, "پرداخت آزمایشی با موفقیت تکمیل شد.");
   },
 );

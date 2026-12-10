@@ -25,7 +25,7 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid address ID.",
+        message: "شناسه آدرس نامعتبر است.",
         statusCode: 400,
       });
     }
@@ -37,7 +37,7 @@ export const PATCH = withApiHandler(
 
     return successResponse(
       address,
-      "Default address updated successfully.",
+      "آدرس پیش‌فرض با موفقیت تغییر کرد.",
     );
   },
 );

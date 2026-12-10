@@ -22,7 +22,7 @@ export const GET = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid order ID.",
+        message: "شناسه سفارش معتبر نیست.",
         statusCode: 400,
       });
     }

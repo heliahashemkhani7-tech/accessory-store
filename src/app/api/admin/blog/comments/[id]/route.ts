@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 
 import { blogModule } from "@/features/blog/blog.module";
 import {
@@ -25,7 +25,7 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid comment status.",
+        message: "وضعیت دیدگاه معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -35,7 +35,7 @@ export const PATCH = withApiHandler(
       validation.data.status,
     );
 
-    return successResponse(comment, "Comment status updated successfully.");
+    return successResponse(comment, "وضعیت دیدگاه با موفقیت تغییر کرد.");
   },
 );
 
@@ -44,6 +44,6 @@ export const DELETE = withApiHandler(
     await requireAdmin();
     const { id } = await context.params;
     const comment = await blogModule.deleteComment(id);
-    return successResponse(comment, "Comment deleted successfully.");
+    return successResponse(comment, "دیدگاه با موفقیت حذف شد.");
   },
 );

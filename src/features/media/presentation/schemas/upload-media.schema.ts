@@ -9,7 +9,13 @@ export const uploadMediaSchema = z.object({
     "image/avif",
   ]),
   size: z.number().int().positive().max(5 * 1024 * 1024),
-  folder: z.enum(["products", "banners", "content"]).optional(),
+  folder: z.enum([
+    "products",
+    "banners",
+    "content",
+    "categories",
+    "brands",
+  ]).optional(),
 });
 
 export const deleteMediaSchema = z.object({
