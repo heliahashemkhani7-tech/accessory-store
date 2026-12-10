@@ -17,7 +17,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid cart item data.",
+      message: "اطلاعات محصول برای افزودن به سبد خرید نامعتبر است.",
       statusCode: 400,
     });
   }
@@ -27,5 +27,5 @@ export const POST = withApiHandler(async (request: NextRequest) => {
     ...validation.data,
   });
 
-  return successResponse(cart, "Item added to cart successfully.", 201);
+  return successResponse(cart, "محصول با موفقیت به سبد خرید اضافه شد.", 201);
 });
