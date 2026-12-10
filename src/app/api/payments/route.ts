@@ -16,7 +16,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!parsed.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: parsed.error.issues[0]?.message ?? "Invalid payment data.",
+      message: parsed.error.issues[0]?.message ?? "اطلاعات پرداخت معتبر نیست.",
       statusCode: 400,
     });
   }
@@ -26,5 +26,5 @@ export const POST = withApiHandler(async (request: NextRequest) => {
     orderId: parsed.data.orderId,
   });
 
-  return successResponse(payment, "Payment started successfully.", 201);
+  return successResponse(payment, "فرایند پرداخت با موفقیت آغاز شد.", 201);
 });

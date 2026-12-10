@@ -168,7 +168,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
           status: input.outcome,
           ...(input.outcome === "FAILED"
             ? {
-                errorMessage: "Mock payment failed.",
+                errorMessage: "پرداخت آزمایشی ناموفق بود.",
               }
             : {
                 providerTransactionId: randomUUID(),
