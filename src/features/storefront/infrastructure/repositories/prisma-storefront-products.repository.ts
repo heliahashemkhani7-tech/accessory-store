@@ -1,0 +1,311 @@
+import { prisma } from "@/shared/database/prisma";
+import { categoryModule } from "@/features/categories/category.module";
+import type { StorefrontProductFilters } from "../../presentation/schemas/storefront-product.schema";
+
+const EMPTY_RESULT = {
+  items: [],
+  total: 0,
+  page: 1,
+  limit: 12,
+  totalPages: 0,
+};
+
+export class PrismaStorefrontProductsRepository {
+  async findMany(filters: StorefrontProductFilters) {
+    const now = new Date();
+    const categories = await categoryModule.list(false);
+    const activeCategoryIds = categories.map((category) => category.id);
+
+    if (activeCategoryIds.length === 0) {
+      return {
+        ...EMPTY_RESULT,
+        page: filters.page,
+        limit: filters.limit,
+      };
+    }
+
+    let selectedCategoryId: string | undefined;
+
+    if (filters.category) {
+      const selectedCategory = categories.find(
+        (category) => category.slug === filters.category,
+      );
+
+      if (!selectedCategory) {
+        return {
+          ...EMPTY_RESULT,
+          page: filters.page,
+          limit: filters.limit,
+        };
+      }
+
+      selectedCategoryId = selectedCategory.id;
+    }
+
+    const categoryIds = selectedCategoryId
+      ? [selectedCategoryId]
+      : activeCategoryIds;
+
+    const selectedValueIds = filters.attributeValueIds ?? [];
+    const attributeGroups = new Map<string, string[]>();
+
+    if (selectedValueIds.length > 0) {
+      const validValues = await prisma.attributeValue.findMany({
+        where: {
+          id: { in: selectedValueIds },
+          attribute: {
+            categories: {
+              some: {
+                categoryId: { in: categoryIds },
+              },
+            },
+          },
+        },
+        select: {
+          id: true,
+          attributeId: true,
+        },
+      });
+
+      if (validValues.length !== selectedValueIds.length) {
+        return {
+          ...EMPTY_RESULT,
+          page: filters.page,
+          limit: filters.limit,
+        };
+      }
+
+      for (const value of validValues) {
+        const group = attributeGroups.get(value.attributeId) ?? [];
+        group.push(value.id);
+        attributeGroups.set(value.attributeId, group);
+      }
+    }
+
+    const products = await prisma.product.findMany({
+      where: {
+        status: "ACTIVE",
+        categoryId: { in: categoryIds },
+        AND: [
+          ...(filters.search
+            ? [
+                {
+                  OR: [
+                    { name: { contains: filters.search, mode: "insensitive" as const } },
+                    { slug: { contains: filters.search, mode: "insensitive" as const } },
+                  ],
+                },
+              ]
+            : []),
+          filters.brandId
+            ? {
+                brandId: filters.brandId,
+                brand: { is: { isActive: true } },
+              }
+            : {
+                OR: [
+                  { brandId: null },
+                  { brand: { is: { isActive: true } } },
+                ],
+              },
+        ],
+        variants: {
+          some: {
+            isActive: true,
+          },
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        createdAt: true,
+        category: {
+          select: {
+            name: true,
+          },
+        },
+        images: {
+          orderBy: [
+            { isPrimary: "desc" },
+            { sortOrder: "asc" },
+            { createdAt: "asc" },
+          ],
+          take: 1,
+          select: {
+            url: true,
+            thumbnailUrl: true,
+            alt: true,
+          },
+        },
+        variants: {
+          where: {
+            isActive: true,
+          },
+          select: {
+            price: true,
+            compareAtPrice: true,
+            discountPrice: true,
+            discountIsActive: true,
+            discountStartsAt: true,
+            discountEndsAt: true,
+            inventory: {
+              select: {
+                quantity: true,
+                reservedQuantity: true,
+              },
+            },
+            attributes: {
+              select: {
+                attributeValueId: true,
+                attributeValue: {
+                  select: {
+                    attributeId: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const filteredProducts = products.flatMap((product) => {
+      const variants = product.variants.map((variant) => {
+        const hasValidDiscount =
+          variant.discountIsActive &&
+          variant.discountPrice !== null &&
+          variant.discountStartsAt !== null &&
+          variant.discountEndsAt !== null &&
+          variant.discountStartsAt <= now &&
+          variant.discountEndsAt >= now;
+
+        const regularPrice = Number(variant.price);
+        const price = hasValidDiscount
+          ? Number(variant.discountPrice)
+          : regularPrice;
+
+        const availableQuantity = variant.inventory
+          ? Math.max(
+              0,
+              variant.inventory.quantity -
+                variant.inventory.reservedQuantity,
+            )
+          : 0;
+
+        return {
+          price,
+          compareAtPrice: hasValidDiscount
+            ? regularPrice
+            : variant.compareAtPrice !== null
+              ? Number(variant.compareAtPrice)
+              : null,
+          hasDiscount: hasValidDiscount,
+          availableQuantity,
+          attributeValueIds: variant.attributes.map(
+            (attribute) => ({
+              attributeId: attribute.attributeValue.attributeId,
+              valueId: attribute.attributeValueId,
+            }),
+          ),
+        };
+      });
+
+      if (
+        filters.inStock === false &&
+        variants.some((variant) => variant.availableQuantity > 0)
+      ) {
+        return [];
+      }
+
+      const matchingVariants = variants.filter((variant) => {
+        if (
+          filters.minPrice !== undefined &&
+          variant.price < filters.minPrice
+        ) {
+          return false;
+        }
+
+        if (
+          filters.maxPrice !== undefined &&
+          variant.price > filters.maxPrice
+        ) {
+          return false;
+        }
+
+        if (
+          filters.inStock === true &&
+          variant.availableQuantity <= 0
+        ) {
+          return false;
+        }
+
+        for (const [attributeId, valueIds] of attributeGroups) {
+          const hasMatchingValue = variant.attributeValueIds.some(
+            (attribute) =>
+              attribute.attributeId === attributeId &&
+              valueIds.includes(attribute.valueId),
+          );
+
+          if (!hasMatchingValue) return false;
+        }
+
+        return true;
+      });
+
+      if (matchingVariants.length === 0) return [];
+
+      const lowestPriceVariant = matchingVariants.reduce(
+        (lowest, current) =>
+          current.price < lowest.price ? current : lowest,
+      );
+
+      return [
+        {
+          id: product.id,
+          name: product.name,
+          slug: product.slug,
+          categoryName: product.category.name,
+          image: product.images[0]
+            ? {
+                url:
+                  product.images[0].thumbnailUrl ??
+                  product.images[0].url,
+                alt: product.images[0].alt ?? product.name,
+              }
+            : null,
+          price: lowestPriceVariant.price,
+          compareAtPrice: lowestPriceVariant.compareAtPrice,
+          hasDiscount: lowestPriceVariant.hasDiscount,
+          inStock: variants.some(
+            (variant) => variant.availableQuantity > 0,
+          ),
+          createdAt: product.createdAt,
+        },
+      ];
+    });
+
+    if (filters.sortBy === "price_asc") {
+      filteredProducts.sort((a, b) => a.price - b.price);
+    } else if (filters.sortBy === "price_desc") {
+      filteredProducts.sort((a, b) => b.price - a.price);
+    } else {
+      filteredProducts.sort(
+        (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+      );
+    }
+
+    const total = filteredProducts.length;
+    const startIndex = (filters.page - 1) * filters.limit;
+
+    return {
+      items: filteredProducts
+        .slice(startIndex, startIndex + filters.limit)
+        .map(({ createdAt: _createdAt, ...product }) => product),
+      total,
+      page: filters.page,
+      limit: filters.limit,
+      totalPages: Math.ceil(total / filters.limit),
+    };
+  }
+}
