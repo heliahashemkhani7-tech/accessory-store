@@ -37,7 +37,7 @@ export const PATCH = withApiHandler(
 
     return successResponse(
       address,
-      "Default address updated successfully.",
+      "آدرس پیش‌فرض با موفقیت تغییر کرد.",
     );
   },
 );

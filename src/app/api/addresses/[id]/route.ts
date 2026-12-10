@@ -77,7 +77,7 @@ export const PATCH = withApiHandler(
       ...validation.data,
     });
 
-    return successResponse(address, "Address updated successfully.");
+    return successResponse(address, "آدرس با موفقیت ویرایش شد.");
   },
 );
 
@@ -103,6 +103,6 @@ export const DELETE = withApiHandler(
       addressId: validation.data.addressId,
     });
 
-    return successResponse(null, "Address deleted successfully.");
+    return successResponse(null, "آدرس با موفقیت حذف شد.");
   },
 );

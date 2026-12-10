@@ -37,5 +37,5 @@ export const POST = withApiHandler(async (request: NextRequest) => {
     ...validation.data,
   });
 
-  return successResponse(address, "Address created successfully.", 201);
+  return successResponse(address, "آدرس با موفقیت ثبت شد.", 201);
 });
