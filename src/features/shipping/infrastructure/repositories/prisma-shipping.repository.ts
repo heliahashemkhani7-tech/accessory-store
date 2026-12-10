@@ -145,7 +145,7 @@ export class PrismaShippingRepository implements ShippingRepository {
     return prisma.$transaction(async (tx) => {
       await tx.$queryRaw`
         SELECT id
-        FROM \`Order\`
+        FROM "Order"
         WHERE id = ${input.orderId}
         FOR UPDATE
       `;

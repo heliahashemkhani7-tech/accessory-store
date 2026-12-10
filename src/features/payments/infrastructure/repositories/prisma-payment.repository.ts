@@ -25,7 +25,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
     return prisma.$transaction(async (tx) => {
       await tx.$queryRaw`
         SELECT id
-        FROM \`Order\`
+        FROM "Order"
         WHERE id = ${input.orderId}
         FOR UPDATE
       `;
@@ -105,7 +105,7 @@ export class PrismaPaymentRepository implements PaymentRepository {
 
       await tx.$queryRaw`
         SELECT id
-        FROM \`Order\`
+        FROM "Order"
         WHERE id = ${payment.orderId}
         FOR UPDATE
       `;

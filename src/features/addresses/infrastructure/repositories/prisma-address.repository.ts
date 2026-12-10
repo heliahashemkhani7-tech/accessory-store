@@ -18,7 +18,7 @@ async function lockUser(
 ) {
   await tx.$queryRaw<Array<{ id: string }>>`
     SELECT id
-    FROM User
+    FROM "User"
     WHERE id = ${userId}
     FOR UPDATE
   `;

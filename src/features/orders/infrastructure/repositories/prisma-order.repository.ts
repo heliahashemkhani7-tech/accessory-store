@@ -82,10 +82,10 @@ async function reserveInventory(
   orderId: string,
 ) {
   const affected = await tx.$executeRaw`
-    UPDATE Inventory
-    SET reservedQuantity = reservedQuantity + ${quantity}
-    WHERE variantId = ${variantId}
-      AND quantity - reservedQuantity >= ${quantity}
+    UPDATE "Inventory"
+    SET "reservedQuantity" = "reservedQuantity" + ${quantity}
+    WHERE "variantId" = ${variantId}
+      AND quantity - "reservedQuantity" >= ${quantity}
   `;
 
   if (affected !== 1) {
@@ -110,10 +110,10 @@ async function releaseInventory(
   orderId: string,
 ) {
   const affected = await tx.$executeRaw`
-    UPDATE Inventory
-    SET reservedQuantity = reservedQuantity - ${quantity}
-    WHERE variantId = ${variantId}
-      AND reservedQuantity >= ${quantity}
+    UPDATE "Inventory"
+    SET "reservedQuantity" = "reservedQuantity" - ${quantity}
+    WHERE "variantId" = ${variantId}
+      AND "reservedQuantity" >= ${quantity}
   `;
 
   if (affected !== 1) {
@@ -452,7 +452,7 @@ export class PrismaOrderRepository implements OrderRepository {
     return prisma.$transaction(async (tx) => {
       await tx.$queryRaw`
         SELECT id
-        FROM \`Order\`
+        FROM "Order"
         WHERE id = ${input.orderId}
         FOR UPDATE
       `;
