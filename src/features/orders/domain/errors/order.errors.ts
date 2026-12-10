@@ -5,7 +5,7 @@ export class OrderNotFoundError extends AppError {
   constructor(orderId: string) {
     super({
       code: ERROR_CODES.NOT_FOUND,
-      message: `Order "${orderId}" was not found.`,
+      message: `سفارش با شناسه «${orderId}» یافت نشد.`,
       statusCode: 404,
     });
   }
@@ -15,7 +15,7 @@ export class EmptyCartError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Cannot create an order from an empty cart.",
+      message: "امکان ثبت سفارش با سبد خرید خالی وجود ندارد.",
       statusCode: 400,
     });
   }
@@ -25,7 +25,7 @@ export class OrderStockUnavailableError extends AppError {
   constructor(productName: string) {
     super({
       code: ERROR_CODES.CONFLICT,
-      message: `Insufficient stock for "${productName}".`,
+      message: `موجودی محصول «${productName}» برای ثبت سفارش کافی نیست.`,
       statusCode: 409,
     });
   }
@@ -35,7 +35,7 @@ export class InvalidOrderStatusError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.CONFLICT,
-      message: "This order status transition is not allowed.",
+      message: "تغییر وضعیت سفارش مجاز نیست.",
       statusCode: 409,
     });
   }
@@ -45,7 +45,7 @@ export class OrderCancellationNotAllowedError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.CONFLICT,
-      message: "This order cannot be cancelled.",
+      message: "این سفارش در مرحله فعلی قابل لغو نیست.",
       statusCode: 409,
     });
   }

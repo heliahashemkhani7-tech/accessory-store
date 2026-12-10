@@ -564,7 +564,7 @@ export class PrismaOrderRepository implements OrderRepository {
             },
             data: {
               status: "CANCELLED",
-              errorMessage: "Order cancelled by customer.",
+              errorMessage: "سفارش توسط مشتری لغو شد.",
             },
           });
         }
