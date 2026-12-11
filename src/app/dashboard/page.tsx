@@ -4,16 +4,11 @@ import {
   LayoutDashboard,
   Package,
   ShoppingBag,
+  Tags,
   Users,
 } from "lucide-react";
 
 const managementSections = [
-  {
-    title: "مدیریت بنرها",
-    description: "ایجاد، ویرایش، حذف و مدیریت تصاویر بنرهای فروشگاه",
-    href: "/dashboard/banners",
-    icon: ImageIcon,
-  },
   {
     title: "مدیریت محصولات",
     description: "مدیریت محصولات، تنوع‌ها و موجودی فروشگاه",
@@ -31,6 +26,18 @@ const managementSections = [
     description: "مشاهده و مدیریت حساب‌های کاربری",
     href: "/dashboard/users",
     icon: Users,
+  },
+  {
+    title: "مدیریت دسته‌بندی‌ها",
+    description: "ایجاد، ویرایش و مدیریت دسته‌بندی‌های اصلی و زیر‌دسته‌های فروشگاه",
+    href: "/dashboard/categories",
+    icon: Tags,
+  },
+  {
+    title: "مدیریت بنرها",
+    description: "ایجاد، ویرایش، حذف و مدیریت تصاویر بنرهای فروشگاه",
+    href: "/dashboard/banners",
+    icon: ImageIcon,
   },
 ];
 

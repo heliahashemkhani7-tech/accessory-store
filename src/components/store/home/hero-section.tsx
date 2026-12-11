@@ -16,6 +16,7 @@ export function HeroSection({ banner }: HeroSectionProps) {
         backgroundImage: `url("${banner.image}")`,
         backgroundPosition: "center",
         backgroundSize: "cover",
+        backgroundRepeat: "no-repeat",
       }
     : undefined;
 
@@ -23,6 +24,7 @@ export function HeroSection({ banner }: HeroSectionProps) {
     <section className="px-4 pt-6 sm:px-6 lg:px-8 lg:pt-10">
       <div
         dir="rtl"
+        style={imageStyle}
         className="relative mx-auto flex min-h-[360px] max-w-[var(--content-max-width)] flex-col overflow-hidden rounded-[2rem] border border-brand-line bg-brand-ivory sm:rounded-[2.5rem] lg:min-h-[460px] lg:flex-row lg:items-center"
       >
         <div className="relative z-10 w-full px-7 py-12 text-right sm:px-12 sm:py-16 lg:w-[54%] lg:py-20 lg:pr-16 xl:pr-20">
@@ -51,26 +53,9 @@ export function HeroSection({ banner }: HeroSectionProps) {
         </div>
 
         <div
-          role={banner?.image ? "img" : undefined}
-          aria-label={banner?.title ?? "تصویر بنر اصلی GEMMA"}
-          style={imageStyle}
-          className={`relative min-h-[230px] w-full bg-brand-ivory sm:min-h-[300px] lg:absolute lg:inset-y-0 lg:left-0 lg:min-h-0 lg:w-[46%] ${
-            banner?.image
-              ? "bg-cover bg-center"
-              : "bg-[radial-gradient(circle_at_center,var(--color-brand-rose-gold)/15,transparent_65%)]"
-          }`}
-        >
-          {banner?.image ? (
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-brand-ivory/70 lg:to-brand-ivory" />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 flex items-center justify-center font-serif text-5xl tracking-[0.2em] text-brand-rose-gold/30 sm:text-7xl"
-            >
-              GEMMA
-            </div>
-          )}
-        </div>
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-brand-ivory/95 via-brand-ivory/75 to-brand-ivory/10"
+        />
 
         <div
           aria-hidden="true"

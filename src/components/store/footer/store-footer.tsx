@@ -5,7 +5,7 @@ const quickLinks = [
   { label: "صفحه اصلی", href: "/" },
   { label: "دسته‌بندی محصولات", href: "/#categories" },
   { label: "تازه‌ترین محصولات", href: "/#new-arrivals" },
-  { label: "داستان GEMMA", href: "/#about" },
+  { label: "درباره ما", href: "/about" },
 ];
 
 const accountLinks = [

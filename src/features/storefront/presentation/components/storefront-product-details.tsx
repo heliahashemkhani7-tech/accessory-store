@@ -1,0 +1,437 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, Minus, Plus, ShoppingBag } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import type { StorefrontProductDetails } from "../hooks/use-storefront-product-details";
+
+type StorefrontProductDetailsProps = {
+  product: StorefrontProductDetails;
+  isAuthenticated: boolean;
+};
+
+const tomanFormatter = new Intl.NumberFormat("fa-IR");
+
+function formatPrice(price: number) {
+  return `${tomanFormatter.format(price)} تومان`;
+}
+
+export function StorefrontProductDetails({
+  product,
+  isAuthenticated,
+}: StorefrontProductDetailsProps) {
+  const [selectedValues, setSelectedValues] = useState<Record<string, string>>(
+    {},
+  );
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const [isAdding, setIsAdding] = useState(false);
+
+  const selectedVariant = useMemo(() => {
+    const selectedEntries = Object.entries(selectedValues);
+
+    if (selectedEntries.length === 0) {
+      return (
+        product.variants.find((variant) => variant.inStock) ??
+        product.variants[0] ??
+        null
+      );
+    }
+
+    return (
+      product.variants.find((variant) =>
+        selectedEntries.every(([attributeId, valueId]) =>
+          variant.attributes.some(
+            (attribute) =>
+              attribute.attributeId === attributeId &&
+              attribute.valueId === valueId,
+          ),
+        ),
+      ) ?? null
+    );
+  }, [product.variants, selectedValues]);
+
+  const images = product.images;
+  const selectedImage = images[selectedImageIndex] ?? images[0] ?? null;
+  const maxQuantity = selectedVariant
+    ? Math.min(100, selectedVariant.availableQuantity)
+    : 0;
+
+  function selectAttributeValue(attributeId: string, valueId: string) {
+    setSelectedValues((current) => ({
+      ...current,
+      [attributeId]: valueId,
+    }));
+    setQuantity(1);
+  }
+
+  function isAttributeValueAvailable(
+    attributeId: string,
+    valueId: string,
+  ) {
+    const otherSelections = Object.entries(selectedValues).filter(
+      ([selectedAttributeId]) => selectedAttributeId !== attributeId,
+    );
+
+    return product.variants.some(
+      (variant) =>
+        variant.inStock &&
+        variant.attributes.some(
+          (attribute) =>
+            attribute.attributeId === attributeId &&
+            attribute.valueId === valueId,
+        ) &&
+        otherSelections.every(([otherAttributeId, otherValueId]) =>
+          variant.attributes.some(
+            (attribute) =>
+              attribute.attributeId === otherAttributeId &&
+              attribute.valueId === otherValueId,
+          ),
+        ),
+    );
+  }
+
+  async function addToCart() {
+    if (!selectedVariant || !selectedVariant.inStock) {
+      toast.error("لطفاً یک تنوع موجود از محصول را انتخاب کنید.");
+      return;
+    }
+
+    if (quantity < 1 || quantity > selectedVariant.availableQuantity) {
+      toast.error("تعداد انتخاب‌شده بیشتر از موجودی محصول است.");
+      return;
+    }
+
+    setIsAdding(true);
+
+    try {
+      const response = await fetch("/api/cart/items", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          variantId: selectedVariant.id,
+          quantity,
+        }),
+      });
+
+      const result = (await response.json()) as {
+        success: boolean;
+        message?: string;
+      };
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "افزودن محصول به سبد خرید انجام نشد.",
+        );
+      }
+
+      toast.success(result.message || "محصول به سبد خرید اضافه شد.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "مشکلی در افزودن محصول به سبد خرید پیش آمد.",
+      );
+    } finally {
+      setIsAdding(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-brand-cream px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <div className="mx-auto max-w-[var(--content-max-width)]">
+        <nav
+          aria-label="مسیر صفحه"
+          className="mb-8 flex flex-wrap items-center gap-2 text-xs text-brand-muted"
+        >
+          <Link href="/" className="transition-colors hover:text-brand-rose-gold">
+            خانه
+          </Link>
+          <ChevronLeft size={14} />
+          <Link
+            href="/products"
+            className="transition-colors hover:text-brand-rose-gold"
+          >
+            محصولات
+          </Link>
+          <ChevronLeft size={14} />
+          <Link
+            href={`/products?category=${encodeURIComponent(product.category.slug)}`}
+            className="transition-colors hover:text-brand-rose-gold"
+          >
+            {product.category.name}
+          </Link>
+          <ChevronLeft size={14} />
+          <span className="text-brand-brown">{product.name}</span>
+        </nav>
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14">
+          <section aria-label="تصاویر محصول" className="min-w-0">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-brand-line bg-brand-ivory">
+              {selectedImage ? (
+                <Image
+                  src={selectedImage.url}
+                  alt={selectedImage.alt}
+                  fill
+                  priority
+                  unoptimized
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              ) : (
+                <div className="flex h-full items-center justify-center text-sm text-brand-muted">
+                  تصویر محصول موجود نیست
+                </div>
+              )}
+
+              {product.variants.some((variant) => variant.hasDiscount) ? (
+                <span className="absolute right-4 top-4 rounded-full bg-brand-rose-gold-soft px-4 py-2 text-xs font-medium text-brand-rose-gold">
+                  دارای تخفیف
+                </span>
+              ) : null}
+            </div>
+
+            {images.length > 1 ? (
+              <div className="mt-4 grid grid-cols-5 gap-3 sm:grid-cols-6">
+                {images.map((image, index) => (
+                  <button
+                    key={image.id}
+                    type="button"
+                    onClick={() => setSelectedImageIndex(index)}
+                    aria-label={`نمایش تصویر ${index + 1}`}
+                    aria-pressed={selectedImageIndex === index}
+                    className={`relative aspect-square overflow-hidden rounded-xl border-2 bg-brand-ivory transition-colors ${
+                      selectedImageIndex === index
+                        ? "border-brand-rose-gold"
+                        : "border-brand-line hover:border-brand-olive"
+                    }`}
+                  >
+                    <Image
+                      src={image.thumbnailUrl || image.url}
+                      alt={image.alt}
+                      fill
+                      unoptimized
+                      sizes="100px"
+                      className="object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </section>
+
+          <section className="min-w-0">
+            <div className="border-b border-brand-line pb-6">
+              <p className="mb-3 text-xs font-medium tracking-[0.2em] text-brand-rose-gold">
+                GEMMA COLLECTION
+              </p>
+
+              {product.brand ? (
+                <p className="mb-2 text-sm text-brand-muted">
+                  {product.brand.name}
+                </p>
+              ) : null}
+
+              <h1 className="text-2xl font-semibold leading-relaxed text-brand-brown sm:text-3xl">
+                {product.name}
+              </h1>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                {selectedVariant ? (
+                  <>
+                    <span className="text-xl font-semibold text-brand-brown">
+                      {formatPrice(selectedVariant.price)}
+                    </span>
+
+                    {selectedVariant.hasDiscount &&
+                    selectedVariant.regularPrice > selectedVariant.price ? (
+                      <span className="text-sm text-brand-muted line-through">
+                        {formatPrice(selectedVariant.regularPrice)}
+                      </span>
+                    ) : null}
+                  </>
+                ) : (
+                  <span className="text-sm text-brand-danger">
+                    این ترکیب از ویژگی‌های محصول موجود نیست.
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {product.description ? (
+              <div className="border-b border-brand-line py-6">
+                <h2 className="mb-3 text-sm font-semibold text-brand-brown">
+                  درباره محصول
+                </h2>
+                <p className="whitespace-pre-line text-sm leading-8 text-brand-muted">
+                  {product.description}
+                </p>
+              </div>
+            ) : null}
+
+            {product.attributes.length > 0 ? (
+              <div className="space-y-6 border-b border-brand-line py-6">
+                {product.attributes.map((attribute) => (
+                  <section key={attribute.id}>
+                    <h2 className="mb-3 text-sm font-semibold text-brand-brown">
+                      {attribute.name}
+                      <span className="mr-2 font-normal text-brand-muted">
+                        {attribute.values.find(
+                          (value) =>
+                            selectedValues[attribute.id] === value.id,
+                        )?.value ?? "را انتخاب کنید"}
+                      </span>
+                    </h2>
+
+                    <div className="flex flex-wrap gap-2">
+                      {attribute.values.map((value) => {
+                        const isSelected =
+                          selectedValues[attribute.id] === value.id;
+                        const isAvailable = isAttributeValueAvailable(
+                          attribute.id,
+                          value.id,
+                        );
+
+                        return (
+                          <button
+                            key={value.id}
+                            type="button"
+                            disabled={!isAvailable}
+                            onClick={() =>
+                              selectAttributeValue(attribute.id, value.id)
+                            }
+                            aria-pressed={isSelected}
+                            className={`min-h-10 rounded-full border px-4 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+                              isSelected
+                                ? "border-brand-olive bg-brand-olive text-brand-ivory"
+                                : "border-brand-line bg-brand-ivory text-brand-brown hover:border-brand-rose-gold"
+                            }`}
+                          >
+                            {value.value}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            ) : null}
+
+            <div className="border-b border-brand-line py-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-sm font-medium text-brand-brown">
+                  وضعیت موجودی
+                </span>
+
+                {selectedVariant?.inStock ? (
+                  <span className="text-sm text-brand-olive">
+                    موجود · {tomanFormatter.format(selectedVariant.availableQuantity)} عدد
+                  </span>
+                ) : (
+                  <span className="text-sm text-brand-danger">
+                    ناموجود
+                  </span>
+                )}
+              </div>
+
+              {selectedVariant?.inStock ? (
+                <div className="mt-6 flex items-center justify-between gap-4">
+                  <span className="text-sm text-brand-muted">تعداد</span>
+
+                  <div className="flex h-11 items-center rounded-full border border-brand-line bg-brand-ivory">
+                    <button
+                      type="button"
+                      disabled={quantity <= 1}
+                      onClick={() =>
+                        setQuantity((current) => Math.max(1, current - 1))
+                      }
+                      aria-label="کاهش تعداد"
+                      className="flex size-10 items-center justify-center text-brand-brown disabled:opacity-35"
+                    >
+                      <Minus size={15} />
+                    </button>
+
+                    <span
+                      aria-live="polite"
+                      className="min-w-8 text-center text-sm font-medium tabular-nums"
+                    >
+                      {tomanFormatter.format(quantity)}
+                    </span>
+
+                    <button
+                      type="button"
+                      disabled={quantity >= maxQuantity}
+                      onClick={() =>
+                        setQuantity((current) =>
+                          Math.min(maxQuantity, current + 1),
+                        )
+                      }
+                      aria-label="افزایش تعداد"
+                      className="flex size-10 items-center justify-center text-brand-brown disabled:opacity-35"
+                    >
+                      <Plus size={15} />
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="pt-6">
+              {isAuthenticated ? (
+                <Button
+                  type="button"
+                  disabled={
+                    isAdding ||
+                    !selectedVariant?.inStock ||
+                    !selectedVariant
+                  }
+                  onClick={addToCart}
+                  className="h-12 w-full rounded-full bg-brand-olive text-brand-ivory hover:bg-brand-olive-hover"
+                >
+                  <ShoppingBag size={18} />
+                  {isAdding ? "در حال افزودن..." : "افزودن به سبد خرید"}
+                </Button>
+              ) : (
+                <Button
+                  render={
+                    <Link
+                      href={`/login?callbackUrl=${encodeURIComponent(`/products/${product.slug}`)}`}
+                    />
+                  }
+                  className="h-12 w-full rounded-full bg-brand-olive text-brand-ivory hover:bg-brand-olive-hover"
+                >
+                  ورود برای افزودن به سبد خرید
+                </Button>
+              )}
+
+              <Link
+                href="/products"
+                className="mt-4 flex items-center justify-center gap-2 text-sm text-brand-muted transition-colors hover:text-brand-rose-gold"
+              >
+                <ChevronRight size={16} />
+                بازگشت به محصولات
+              </Link>
+            </div>
+
+            {product.brand?.description ? (
+              <div className="mt-8 rounded-2xl border border-brand-line bg-brand-ivory p-5">
+                <h2 className="mb-2 text-sm font-semibold text-brand-brown">
+                  درباره برند {product.brand.name}
+                </h2>
+                <p className="text-sm leading-7 text-brand-muted">
+                  {product.brand.description}
+                </p>
+              </div>
+            ) : null}
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

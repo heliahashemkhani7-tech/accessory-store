@@ -20,7 +20,7 @@ export function BrandStorySection() {
           </p>
 
           <Link
-            href="#about"
+            href="/about"
             className="mt-7 inline-flex items-center text-sm font-medium text-brand-olive transition-colors hover:text-brand-rose-gold"
           >
             بیشتر درباره ما

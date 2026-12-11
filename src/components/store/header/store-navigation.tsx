@@ -5,39 +5,92 @@ import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 
-import type { MenuTreeItem } from "@/features/content/domain/entities/menu.entity";
 import type { ApiResponse } from "@/shared/types";
 
-type PublicMenu = {
+type PublicCategory = {
   id: string;
   name: string;
-  location: string;
+  slug: string;
+  parentId: string | null;
   isActive: boolean;
-  items: MenuTreeItem[];
+  sortOrder: number;
 };
 
-async function getHeaderMenu(): Promise<PublicMenu | null> {
-  const response = await fetch("/api/menus/header", {
+type NavigationItem = {
+  id: string;
+  title: string;
+  url: string;
+  children: NavigationItem[];
+};
+
+async function getCategories(): Promise<PublicCategory[]> {
+  const response = await fetch("/api/categories", {
     method: "GET",
     headers: { Accept: "application/json" },
   });
 
-  if (response.status === 404) return null;
-
   if (!response.ok) {
-    throw new Error("دریافت منوی فروشگاه با خطا مواجه شد.");
+    throw new Error("دریافت دسته‌بندی‌ها با خطا مواجه شد.");
   }
 
-  const result: ApiResponse<PublicMenu> = await response.json();
+  const result: ApiResponse<PublicCategory[]> = await response.json();
 
   if (!result.success) {
-    throw new Error("دریافت منوی فروشگاه با خطا مواجه شد.");
+    throw new Error("دریافت دسته‌بندی‌ها با خطا مواجه شد.");
   }
 
   return result.data;
 }
 
-function DesktopMenuItem({ item }: { item: MenuTreeItem }) {
+function buildCategoryTree(
+  categories: PublicCategory[],
+  parentId: string | null = null,
+): NavigationItem[] {
+  return categories
+    .filter((category) => category.parentId === parentId)
+    .sort(
+      (first, second) =>
+        first.sortOrder - second.sortOrder ||
+        first.name.localeCompare(second.name, "fa"),
+    )
+    .map((category) => ({
+      id: category.id,
+      title: category.name,
+      url: `/products?category=${encodeURIComponent(category.slug)}`,
+      children: buildCategoryTree(categories, category.id),
+    }));
+}
+
+function DesktopDropdownItem({ item }: { item: NavigationItem }) {
+  const hasChildren = item.children.length > 0;
+
+  return (
+    <li className="group/sub relative">
+      <Link
+        href={item.url}
+        className="flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm text-brand-brown transition-colors hover:bg-brand-muted-surface hover:text-brand-rose-gold"
+      >
+        <span>{item.title}</span>
+        {hasChildren && (
+          <ChevronDown
+            className="size-3.5 -rotate-90 text-brand-muted"
+            aria-hidden="true"
+          />
+        )}
+      </Link>
+
+      {hasChildren && (
+        <ul className="invisible absolute right-full top-0 z-50 min-w-52 rounded-xl border border-brand-line bg-card p-2 opacity-0 shadow-floating transition-all duration-200 group-hover/sub:visible group-hover/sub:opacity-100 group-focus-within/sub:visible group-focus-within/sub:opacity-100">
+          {item.children.map((child) => (
+            <DesktopDropdownItem key={child.id} item={child} />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+function DesktopMenuItem({ item }: { item: NavigationItem }) {
   const hasChildren = item.children.length > 0;
 
   return (
@@ -55,14 +108,7 @@ function DesktopMenuItem({ item }: { item: MenuTreeItem }) {
       {hasChildren && (
         <ul className="invisible absolute right-0 top-full z-50 min-w-52 translate-y-2 rounded-xl border border-brand-line bg-card p-2 opacity-0 shadow-floating transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
           {item.children.map((child) => (
-            <li key={child.id}>
-              <Link
-                href={child.url}
-                className="block rounded-lg px-4 py-2.5 text-sm text-brand-brown transition-colors hover:bg-brand-muted-surface hover:text-brand-rose-gold"
-              >
-                {child.title}
-              </Link>
-            </li>
+            <DesktopDropdownItem key={child.id} item={child} />
           ))}
         </ul>
       )}
@@ -74,9 +120,10 @@ function MobileMenuItem({
   item,
   onNavigate,
 }: {
-  item: MenuTreeItem;
+  item: NavigationItem;
   onNavigate: () => void;
 }) {
+  const [isOpen, setIsOpen] = useState(false);
   const hasChildren = item.children.length > 0;
 
   if (!hasChildren) {
@@ -84,7 +131,7 @@ function MobileMenuItem({
       <Link
         href={item.url}
         onClick={onNavigate}
-        className="block border-b border-brand-line py-3 text-sm text-brand-brown transition-colors hover:text-brand-rose-gold"
+        className="block rounded-lg px-3 py-2.5 text-sm text-brand-brown transition-colors duration-300 hover:bg-background hover:text-brand-rose-gold"
       >
         {item.title}
       </Link>
@@ -92,47 +139,105 @@ function MobileMenuItem({
   }
 
   return (
-    <details className="border-b border-brand-line group">
-      <summary className="flex cursor-pointer list-none items-center justify-between py-3 text-sm text-brand-brown [&::-webkit-details-marker]:hidden">
-        {item.title}
-        <ChevronDown className="size-4 text-brand-muted transition-transform group-open:rotate-180" aria-hidden="true" />
-      </summary>
+    <div>
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((current) => !current)}
+        className="flex w-full items-center justify-between gap-3 py-3 text-right text-sm font-medium text-brand-brown transition-colors duration-300 hover:text-brand-rose-gold"
+      >
+        <span>{item.title}</span>
+        <ChevronDown
+          className={`size-4 shrink-0 text-brand-muted transition-transform duration-350 ease-in-out ${
+            isOpen ? "rotate-180" : "rotate-0"
+          }`}
+          aria-hidden="true"
+        />
+      </button>
 
-      <div className="pb-3 pr-4">
-        <Link
-          href={item.url}
-          onClick={onNavigate}
-          className="block py-2 text-sm text-brand-muted"
-        >
-          مشاهده همه
-        </Link>
-        {item.children.map((child) => (
-          <MobileMenuItem
-            key={child.id}
-            item={child}
-            onNavigate={onNavigate}
-          />
-        ))}
+      <div
+        aria-hidden={!isOpen}
+        className={`grid transition-[grid-template-rows,opacity] duration-350 ease-in-out ${
+          isOpen
+            ? "grid-rows-[1fr] opacity-100"
+            : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="mb-2 mr-1 px-2 py-2">
+            <Link
+              href={item.url}
+              onClick={onNavigate}
+              tabIndex={isOpen ? 0 : -1}
+              className="mb-1 block rounded-lg px-3 py-2.5 text-xs font-medium text-brand-rose-gold transition-colors duration-300 hover:bg-background"
+            >
+              مشاهده همه
+            </Link>
+
+            <ul className="space-y-0.5 border-r border-brand-line pr-2">
+              {item.children.map((child) => (
+                <li key={child.id}>
+                  <MobileMenuItem
+                    item={child}
+                    onNavigate={onNavigate}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
-    </details>
+    </div>
   );
 }
 
 export function StoreNavigation() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const { data: menu, isError, isPending } = useQuery({
-    queryKey: ["store-menu", "header"],
-    queryFn: getHeaderMenu,
+  const {
+    data: categories = [],
+    isError: categoriesError,
+    isPending: categoriesPending,
+  } = useQuery({
+    queryKey: ["store-categories", "header"],
+    queryFn: getCategories,
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
 
-  const items = menu?.items ?? [];
+  const items: NavigationItem[] = [
+    {
+      id: "home",
+      title: "خانه",
+      url: "/",
+      children: [],
+    },
+    {
+      id: "shop",
+      title: "فروشگاه",
+      url: "/products",
+      children: buildCategoryTree(categories),
+    },
+    {
+      id: "newest",
+      title: "جدیدترین‌ها",
+      url: "/products?sortBy=newest",
+      children: [],
+    },
+    {
+      id: "about",
+      title: "درباره ما",
+      url: "/about",
+      children: [],
+    },
+  ];
+
+  const isPending = categoriesPending;
+  const isError = categoriesError;
   const closeMobileMenu = () => setIsMobileOpen(false);
 
   return (
-    <div className="border-t border-brand-line">
+    <div>
       <nav aria-label="منوی اصلی فروشگاه" className="hidden md:block">
         <ul className="flex min-h-9 items-center justify-center gap-7 lg:gap-10">
           {items.map((item) => (
@@ -141,14 +246,14 @@ export function StoreNavigation() {
         </ul>
       </nav>
 
-      <div className="md:hidden">
+      <div className="relative md:hidden">
         <button
           type="button"
           aria-label={isMobileOpen ? "بستن منو" : "باز کردن منو"}
           aria-expanded={isMobileOpen}
           aria-controls="gemma-mobile-menu"
           onClick={() => setIsMobileOpen((current) => !current)}
-          className="flex min-h-9 w-full items-center justify-between py-2 text-sm text-brand-brown transition-colors hover:text-brand-rose-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-9 w-full items-center justify-between px-1 py-2 text-sm text-brand-brown transition-colors duration-300 hover:text-brand-rose-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex items-center gap-2">
             {isMobileOpen ? (
@@ -159,45 +264,59 @@ export function StoreNavigation() {
             دسته‌بندی محصولات
           </span>
           <ChevronDown
-            className={`size-4 text-brand-muted transition-transform ${isMobileOpen ? "rotate-180" : ""}`}
+            className={`size-4 text-brand-muted transition-transform duration-450 ease-in-out ${
+              isMobileOpen ? "rotate-180" : "rotate-0"
+            }`}
           />
         </button>
 
-        {isMobileOpen && (
-          <nav
-            id="gemma-mobile-menu"
-            aria-label="منوی موبایل"
-            className="border-t border-brand-line pb-3"
-          >
-            {isPending && (
-              <p className="py-3 text-sm text-brand-muted">در حال دریافت منو...</p>
-            )}
+        <div
+          id="gemma-mobile-menu"
+          aria-hidden={!isMobileOpen}
+          className={`absolute inset-x-0 top-full z-50 grid transition-[grid-template-rows,opacity] duration-450 ease-in-out ${
+            isMobileOpen
+              ? "grid-rows-[1fr] opacity-100"
+              : "grid-rows-[0fr] opacity-0"
+          }`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <nav
+              aria-label="منوی موبایل"
+              inert={!isMobileOpen}
+              className="max-h-[70vh] overflow-y-auto rounded-b-xl border border-t-0 border-brand-line bg-card px-3 pb-3 shadow-floating"
+            >
+              {isPending && (
+                <p className="py-3 text-sm text-brand-muted">
+                  در حال دریافت دسته‌بندی‌ها...
+                </p>
+              )}
 
-            {isError && (
-              <p className="py-3 text-sm text-brand-muted">
-                در حال حاضر منو در دسترس نیست.
-              </p>
-            )}
+              {isError && (
+                <p className="py-3 text-sm text-brand-muted">
+                  در حال حاضر دسته‌بندی‌ها در دسترس نیستند.
+                </p>
+              )}
 
-            {!isPending && !isError && items.length === 0 && (
-              <Link
-                href="/products"
-                onClick={closeMobileMenu}
-                className="block py-3 text-sm text-brand-brown"
-              >
-                مشاهده همه محصولات
-              </Link>
-            )}
+              {!isPending && !isError && items.length === 0 && (
+                <Link
+                  href="/products"
+                  onClick={closeMobileMenu}
+                  className="block py-3 text-sm text-brand-brown"
+                >
+                  مشاهده همه محصولات
+                </Link>
+              )}
 
-            {items.map((item) => (
-              <MobileMenuItem
-                key={item.id}
-                item={item}
-                onNavigate={closeMobileMenu}
-              />
-            ))}
-          </nav>
-        )}
+              {items.map((item) => (
+                <MobileMenuItem
+                  key={item.id}
+                  item={item}
+                  onNavigate={closeMobileMenu}
+                />
+              ))}
+            </nav>
+          </div>
+        </div>
       </div>
     </div>
   );
