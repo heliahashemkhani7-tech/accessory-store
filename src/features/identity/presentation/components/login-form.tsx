@@ -14,7 +14,11 @@ import {
   type LoginInput,
 } from "@/features/identity/presentation/schemas/auth.schema";
 
-export function LoginForm() {
+type LoginFormProps = {
+  callbackUrl: string;
+};
+
+export function LoginForm({ callbackUrl }: LoginFormProps) {
   const router = useRouter();
 
   const {
@@ -35,7 +39,7 @@ export function LoginForm() {
         email: data.email,
         password: data.password,
         redirect: false,
-        callbackUrl: "/",
+        callbackUrl,
       });
 
       if (!result || result.error) {
@@ -45,7 +49,7 @@ export function LoginForm() {
 
       toast.success("با موفقیت وارد حساب کاربری شدید.");
 
-      router.push(result.url || "/");
+      router.push(result.url || callbackUrl);
       router.refresh();
     } catch {
       toast.error("مشکلی پیش آمد. لطفاً دوباره تلاش کنید.");
