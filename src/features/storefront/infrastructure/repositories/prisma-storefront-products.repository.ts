@@ -123,6 +123,17 @@ export class PrismaStorefrontProductsRepository {
         category: {
           select: {
             name: true,
+            attributes: {
+              select: {
+                attribute: {
+                  select: {
+                    id: true,
+                    name: true,
+                    slug: true,
+                  },
+                },
+              },
+            },
           },
         },
         images: {
@@ -143,6 +154,9 @@ export class PrismaStorefrontProductsRepository {
             isActive: true,
           },
           select: {
+            id: true,
+            sku: true,
+            name: true,
             price: true,
             compareAtPrice: true,
             discountPrice: true,
@@ -160,7 +174,16 @@ export class PrismaStorefrontProductsRepository {
                 attributeValueId: true,
                 attributeValue: {
                   select: {
-                    attributeId: true,
+                    id: true,
+                    value: true,
+                    slug: true,
+                    attribute: {
+                      select: {
+                        id: true,
+                        name: true,
+                        slug: true,
+                      },
+                    },
                   },
                 },
               },
@@ -194,7 +217,11 @@ export class PrismaStorefrontProductsRepository {
           : 0;
 
         return {
+          id: variant.id,
+          sku: variant.sku,
+          name: variant.name,
           price,
+          regularPrice,
           compareAtPrice: hasValidDiscount
             ? regularPrice
             : variant.compareAtPrice !== null
@@ -202,9 +229,25 @@ export class PrismaStorefrontProductsRepository {
               : null,
           hasDiscount: hasValidDiscount,
           availableQuantity,
+          attributes: variant.attributes.map((item) => ({
+
+            attributeId: item.attributeValue.attribute.id,
+
+            attributeName: item.attributeValue.attribute.name,
+
+            attributeSlug: item.attributeValue.attribute.slug,
+
+            valueId: item.attributeValue.id,
+
+            value: item.attributeValue.value,
+
+            valueSlug: item.attributeValue.slug,
+
+          })),
+
           attributeValueIds: variant.attributes.map(
             (attribute) => ({
-              attributeId: attribute.attributeValue.attributeId,
+              attributeId: attribute.attributeValue.attribute.id,
               valueId: attribute.attributeValueId,
             }),
           ),
@@ -255,6 +298,72 @@ export class PrismaStorefrontProductsRepository {
 
       if (matchingVariants.length === 0) return [];
 
+      const categoryAttributes = product.category.attributes.map(
+        (item) => item.attribute,
+      );
+
+      const categoryAttributeIds = new Set(
+        categoryAttributes.map((attribute) => attribute.id),
+      );
+
+      const attributeValues = new Map<
+        string,
+        Map<
+          string,
+          {
+            id: string;
+            value: string;
+            slug: string;
+            variantIds: string[];
+          }
+        >
+      >();
+
+      for (const variant of variants) {
+        for (const attribute of variant.attributes) {
+          if (!categoryAttributeIds.has(attribute.attributeId)) {
+            continue;
+          }
+
+          let values = attributeValues.get(attribute.attributeId);
+
+          if (!values) {
+            values = new Map();
+            attributeValues.set(attribute.attributeId, values);
+          }
+
+          const existingValue = values.get(attribute.valueId);
+
+          if (existingValue) {
+            existingValue.variantIds.push(variant.id);
+          } else {
+            values.set(attribute.valueId, {
+              id: attribute.valueId,
+              value: attribute.value,
+              slug: attribute.valueSlug,
+              variantIds: [variant.id],
+            });
+          }
+        }
+      }
+
+      const attributes = categoryAttributes.flatMap((attribute) => {
+        const values = attributeValues.get(attribute.id);
+
+        if (!values || values.size === 0) {
+          return [];
+        }
+
+        return [
+          {
+            id: attribute.id,
+            name: attribute.name,
+            slug: attribute.slug,
+            values: Array.from(values.values()),
+          },
+        ];
+      });
+
       const lowestPriceVariant = matchingVariants.reduce(
         (lowest, current) =>
           current.price < lowest.price ? current : lowest,
@@ -277,6 +386,8 @@ export class PrismaStorefrontProductsRepository {
           price: lowestPriceVariant.price,
           compareAtPrice: lowestPriceVariant.compareAtPrice,
           hasDiscount: lowestPriceVariant.hasDiscount,
+          variants,
+          attributes,
           inStock: variants.some(
             (variant) => variant.availableQuantity > 0,
           ),
