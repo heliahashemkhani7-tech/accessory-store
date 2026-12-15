@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { Prisma } from "@/generated/prisma/client";
 
 import { prisma } from "@/shared/database/prisma";
 
@@ -10,6 +11,7 @@ import type {
 
 import {
   OrderNotPayableError,
+  PaymentInventoryUnavailableError,
   PaymentAlreadyCompletedError,
   PaymentAlreadySuccessfulError,
   PaymentNotFoundError,
@@ -136,6 +138,79 @@ export class PrismaPaymentRepository implements PaymentRepository {
         if (orderUpdate.count !== 1) {
           throw new OrderNotPayableError();
         }
+
+        const orderItems = await tx.orderItem.findMany({
+          where: {
+            orderId: payment.orderId,
+          },
+          select: {
+            variantId: true,
+            quantity: true,
+          },
+        });
+
+        if (orderItems.length === 0) {
+          throw new PaymentInventoryUnavailableError();
+        }
+
+        const quantitiesByVariant = new Map<string, number>();
+
+        for (const item of orderItems) {
+          if (!item.variantId) {
+            throw new PaymentInventoryUnavailableError();
+          }
+
+          const currentQuantity =
+            quantitiesByVariant.get(item.variantId) ?? 0;
+
+          quantitiesByVariant.set(
+            item.variantId,
+            currentQuantity + item.quantity,
+          );
+        }
+
+        const sortedQuantities = [...quantitiesByVariant].sort(
+          ([a], [b]) => a.localeCompare(b),
+        );
+
+        const requestedRows = sortedQuantities.map(
+          ([variantId, quantity]) =>
+            Prisma.sql`(${variantId}::text, ${quantity}::integer)`,
+        );
+
+        const updatedInventories = await tx.$queryRaw<
+          Array<{ id: string; variantId: string }>
+        >(Prisma.sql`
+          WITH requested("variantId", "quantity") AS (
+            VALUES ${Prisma.join(requestedRows)}
+          )
+          UPDATE "Inventory" AS inventory
+          SET
+            quantity = inventory.quantity - requested."quantity",
+            "reservedQuantity" =
+              inventory."reservedQuantity" - requested."quantity"
+          FROM requested
+          WHERE inventory."variantId" = requested."variantId"
+            AND inventory.quantity >= requested."quantity"
+            AND inventory."reservedQuantity" >= requested."quantity"
+          RETURNING
+            inventory.id,
+            inventory."variantId" AS "variantId"
+        `);
+
+        if (updatedInventories.length !== sortedQuantities.length) {
+          throw new PaymentInventoryUnavailableError();
+        }
+
+        await tx.inventoryLog.createMany({
+          data: updatedInventories.map((inventory) => ({
+            inventoryId: inventory.id,
+            type: "DECREASE",
+            quantity: quantitiesByVariant.get(inventory.variantId)!,
+            note: "کسر موجودی بابت پرداخت موفق سفارش",
+            referenceId: payment.orderId,
+          })),
+        });
       }
 
       const paymentUpdate = await tx.payment.updateMany({

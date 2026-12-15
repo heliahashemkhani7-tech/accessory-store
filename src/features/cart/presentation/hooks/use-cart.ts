@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import {
   useMutation,
   useQuery,
@@ -237,9 +237,13 @@ export function useCart(isAuthenticated: boolean, userId?: string) {
     throw new Error("شناسه کاربر برای دریافت سبد خرید الزامی است.");
   }
 
-  const queryKey = isAuthenticated
-    ? [...cartQueryKey, "account", userId]
-    : [...cartQueryKey, "guest"];
+  const queryKey = useMemo(
+    () =>
+      isAuthenticated
+        ? [...cartQueryKey, "account", userId]
+        : [...cartQueryKey, "guest"],
+    [isAuthenticated, userId],
+  );
 
   const cartQuery = useQuery({
     queryKey,

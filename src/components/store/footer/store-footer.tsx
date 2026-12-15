@@ -29,8 +29,8 @@ export function StoreFooter() {
             </Link>
 
             <p className="mt-5 max-w-sm text-sm leading-8 text-muted-foreground">
-              GEMMA همراه شما در انتخاب اکسسوری‌هایی ظریف و ماندگار؛
-              برای زیبایی در جزئیات و ساختن استایلی با امضای شخصی شما.
+              GEMMA همراه شما در انتخاب اکسسوری‌های ظریف و ماندگار؛
+              برای زیبایی در جزئیات و خلق استایلی با امضای شخصی شما.
             </p>
           </div>
 

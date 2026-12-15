@@ -8,6 +8,7 @@ type ThemeProviderProps = ComponentProps<typeof NextThemesProvider>;
 export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
   return (
     <NextThemesProvider
+      scriptProps={typeof window === "undefined" ? undefined : { type: "application/json" }}
       attribute="class"
       defaultTheme="light"
       enableSystem={false}

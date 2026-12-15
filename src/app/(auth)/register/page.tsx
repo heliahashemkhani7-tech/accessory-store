@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 
 import {
   Card,
@@ -10,7 +10,35 @@ import {
 
 import { RegisterForm } from "@/features/identity/presentation/components/register-form";
 
-export default function RegisterPage() {
+type RegisterPageProps = {
+  searchParams: Promise<{ callbackUrl?: string }>;
+};
+
+function getSafeCallbackUrl(callbackUrl?: string) {
+  if (
+    !callbackUrl ||
+    !callbackUrl.startsWith("/") ||
+    callbackUrl.startsWith("//") ||
+    callbackUrl.includes("\\")
+  ) {
+    return "/";
+  }
+
+  try {
+    const url = new URL(callbackUrl, "http://localhost");
+
+    return url.origin === "http://localhost" ? callbackUrl : "/";
+  } catch {
+    return "/";
+  }
+}
+
+export default async function RegisterPage({
+  searchParams,
+}: RegisterPageProps) {
+  const { callbackUrl } = await searchParams;
+  const safeCallbackUrl = getSafeCallbackUrl(callbackUrl);
+
   return (
     <Card dir="rtl" className="w-full max-w-md border-brand-line bg-brand-ivory shadow-sm">
       <CardHeader className="space-y-3 text-center">
@@ -23,12 +51,12 @@ export default function RegisterPage() {
       </CardHeader>
 
       <CardContent className="space-y-6">
-        <RegisterForm />
+        <RegisterForm callbackUrl={safeCallbackUrl} />
 
         <p className="text-center text-sm text-muted-foreground">
           قبلاً در GEMMA ثبت‌نام کرده‌اید؟{" "}
           <Link
-            href="/login"
+            href={`/login?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`}
             className="font-medium text-brand-rose-gold transition-colors hover:underline"
           >
             وارد شوید

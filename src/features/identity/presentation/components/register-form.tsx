@@ -14,7 +14,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function RegisterForm() {
+type RegisterFormProps = {
+  callbackUrl: string;
+};
+
+export function RegisterForm({ callbackUrl }: RegisterFormProps) {
   const router = useRouter();
 
   const {
@@ -48,9 +52,9 @@ export function RegisterForm() {
         return;
       }
 
-      toast.success("حساب کاربری شما با موفقیت ساخته شد.");
+      toast.success("حساب کاربری شما با موفقیت ایجاد شد.");
 
-      router.push("/login");
+      router.push(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
     } catch {
       toast.error("مشکلی پیش آمد. لطفاً دوباره تلاش کنید.");
     }
@@ -62,7 +66,7 @@ export function RegisterForm() {
         <Label htmlFor="name">نام و نام خانوادگی</Label>
         <Input
           id="name"
-          placeholder="نام خود را وارد کنید"
+          placeholder="نام و نام خانوادگی خود را وارد کنید."
           {...register("name")}
           aria-invalid={!!errors.name}
         />
@@ -93,7 +97,7 @@ export function RegisterForm() {
           id="password"
           type="password"
           dir="ltr"
-          placeholder="حداقل ۸ کاراکتر"
+          placeholder="رمز عبور باید حداقل ۸ کاراکتر باشد."
           {...register("password")}
           aria-invalid={!!errors.password}
           className="text-right"

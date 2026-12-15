@@ -43,11 +43,20 @@ export function saveGuestCart(items: GuestCartItem[]) {
 }
 
 export function addGuestCartItem(item: GuestCartItem) {
+  if (!Number.isInteger(item.quantity) || item.quantity < 1) {
+    throw new Error("تعداد محصول باید عدد صحیحی بین ۱ تا ۱۰۰ باشد.");
+  }
+
   const items = getGuestCart();
   const existing = items.find((current) => current.variantId === item.variantId);
+  const nextQuantity = (existing?.quantity ?? 0) + item.quantity;
+
+  if (nextQuantity > 100) {
+    throw new Error("تعداد هر تنوع محصول در سبد خرید نمی‌تواند بیشتر از ۱۰۰ باشد.");
+  }
 
   if (existing) {
-    existing.quantity += item.quantity;
+    existing.quantity = nextQuantity;
   } else {
     items.push(item);
   }
@@ -57,11 +66,13 @@ export function addGuestCartItem(item: GuestCartItem) {
 }
 
 export function updateGuestCartItem(variantId: string, quantity: number) {
-  const items = getGuestCart()
-    .map((item) =>
-      item.variantId === variantId ? { ...item, quantity } : item,
-    )
-    .filter((item) => item.quantity > 0);
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+    throw new Error("تعداد محصول باید عدد صحیحی بین ۱ تا ۱۰۰ باشد.");
+  }
+
+  const items = getGuestCart().map((item) =>
+    item.variantId === variantId ? { ...item, quantity } : item,
+  );
 
   saveGuestCart(items);
   return items;

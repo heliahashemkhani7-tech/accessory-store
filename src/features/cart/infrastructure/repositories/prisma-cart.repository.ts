@@ -1,4 +1,4 @@
-﻿import { prisma } from "@/shared/database/prisma";
+import { prisma } from "@/shared/database/prisma";
 import { Prisma } from "@/generated/prisma/client";
 
 import type {
@@ -13,6 +13,7 @@ import {
   CartVariantNotFoundError,
   CartVariantUnavailableError,
   InsufficientCartStockError,
+  InvalidCartQuantityError,
 } from "../../domain/errors/cart.errors";
 
 import {
@@ -37,13 +38,18 @@ async function getOrCreateCart(
   });
 }
 
-async function getCart(
-  tx: TransactionClient,
-  userId: string,
-) {
-  await getOrCreateCart(tx, userId);
+async function getCart(userId: string) {
+  await prisma.cart.upsert({
+    where: { userId },
+    update: {},
+    create: {
+      user: {
+        connect: { id: userId },
+      },
+    },
+  });
 
-  const cart = await tx.cart.findUnique({
+  const cart = await prisma.cart.findUnique({
     where: { userId },
     include: cartInclude,
   });
@@ -92,11 +98,11 @@ async function getAvailableVariant(
 
 export class PrismaCartRepository implements CartRepository {
   async findByUserId(userId: string) {
-    return prisma.$transaction((tx) => getCart(tx, userId));
+    return getCart(userId);
   }
 
   async addItem(input: AddCartItemInput) {
-    return prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       const cart = await getOrCreateCart(tx, input.userId);
 
       const { availableQuantity } = await getAvailableVariant(
@@ -114,6 +120,10 @@ export class PrismaCartRepository implements CartRepository {
       });
 
       const newQuantity = (existingItem?.quantity ?? 0) + input.quantity;
+
+      if (newQuantity > 100) {
+        throw new InvalidCartQuantityError();
+      }
 
       if (newQuantity > availableQuantity) {
         throw new InsufficientCartStockError();
@@ -135,13 +145,13 @@ export class PrismaCartRepository implements CartRepository {
           quantity: input.quantity,
         },
       });
+    }, { maxWait: 10000, timeout: 15000 });
 
-      return getCart(tx, input.userId);
-    });
+    return this.findByUserId(input.userId);
   }
 
   async updateItem(input: UpdateCartItemInput) {
-    return prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       const cart = await getOrCreateCart(tx, input.userId);
 
       const item = await tx.cartItem.findFirst({
@@ -164,6 +174,10 @@ export class PrismaCartRepository implements CartRepository {
         item.variantId,
       );
 
+      if (input.quantity > 100) {
+        throw new InvalidCartQuantityError();
+      }
+
       if (input.quantity > availableQuantity) {
         throw new InsufficientCartStockError();
       }
@@ -172,13 +186,13 @@ export class PrismaCartRepository implements CartRepository {
         where: { id: item.id },
         data: { quantity: input.quantity },
       });
+    }, { maxWait: 10000, timeout: 15000 });
 
-      return getCart(tx, input.userId);
-    });
+    return this.findByUserId(input.userId);
   }
 
   async removeItem(input: RemoveCartItemInput) {
-    return prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       const cart = await getOrCreateCart(tx, input.userId);
 
       const deleted = await tx.cartItem.deleteMany({
@@ -191,20 +205,20 @@ export class PrismaCartRepository implements CartRepository {
       if (deleted.count === 0) {
         throw new CartItemNotFoundError(input.itemId);
       }
-
-      return getCart(tx, input.userId);
     });
+
+    return this.findByUserId(input.userId);
   }
 
   async clearCart(userId: string) {
-    return prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx) => {
       const cart = await getOrCreateCart(tx, userId);
 
       await tx.cartItem.deleteMany({
         where: { cartId: cart.id },
       });
-
-      return getCart(tx, userId);
     });
+
+    return this.findByUserId(userId);
   }
 }

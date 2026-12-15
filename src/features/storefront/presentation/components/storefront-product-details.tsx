@@ -1,13 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Minus, Plus, ShoppingBag } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, Minus, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import type { StorefrontProductDetails } from "../hooks/use-storefront-product-details";
+import {
+  addGuestCartItem,
+  getGuestWishlist,
+  subscribeToGuestCommerce,
+  toggleGuestWishlistItem,
+} from "@/shared/storage/guest-commerce-storage";
 
 type StorefrontProductDetailsProps = {
   product: StorefrontProductDetails;
@@ -30,6 +36,59 @@ export function StorefrontProductDetails({
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [wishlistItemId, setWishlistItemId] = useState<string | null>(null);
+  const [isWishlistLoading, setIsWishlistLoading] = useState(isAuthenticated);
+  const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      const syncWishlist = () => {
+        setIsFavorite(
+          getGuestWishlist().some((item) => item.productId === product.id),
+        );
+      };
+
+      syncWishlist();
+      setIsWishlistLoading(false);
+      return subscribeToGuestCommerce(syncWishlist);
+    }
+
+    let cancelled = false;
+
+    async function loadWishlist() {
+      try {
+        const response = await fetch("/api/wishlist");
+        const result = (await response.json()) as {
+          success: boolean;
+          data?: {
+            items: { id: string; product: { id: string } }[];
+          };
+        };
+
+        if (!response.ok || !result.success || !result.data) return;
+
+        const item = result.data.items.find(
+          (entry) => entry.product.id === product.id,
+        );
+
+        if (!cancelled) {
+          setWishlistItemId(item?.id ?? null);
+          setIsFavorite(Boolean(item));
+        }
+      } catch {
+        // وضعیت علاقه‌مندی در مراجعه بعدی دوباره دریافت می‌شود.
+      } finally {
+        if (!cancelled) setIsWishlistLoading(false);
+      }
+    }
+
+    void loadWishlist();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, product.id]);
 
   const selectedVariant = useMemo(() => {
     const selectedEntries = Object.entries(selectedValues);
@@ -106,6 +165,20 @@ export function StorefrontProductDetails({
       return;
     }
 
+    if (!isAuthenticated) {
+      try {
+        addGuestCartItem({
+          variantId: selectedVariant.id,
+          productSlug: product.slug,
+          quantity,
+        });
+        toast.success("محصول به سبد خرید اضافه شد.");
+      } catch {
+        toast.error("افزودن محصول به سبد خرید با مشکل مواجه شد.");
+      }
+      return;
+    }
+
     setIsAdding(true);
 
     try {
@@ -127,7 +200,7 @@ export function StorefrontProductDetails({
 
       if (!response.ok || !result.success) {
         throw new Error(
-          result.message || "افزودن محصول به سبد خرید انجام نشد.",
+          result.message || "افزودن محصول به سبد خرید با مشکل مواجه شد.",
         );
       }
 
@@ -143,6 +216,75 @@ export function StorefrontProductDetails({
     }
   }
 
+  async function toggleWishlist() {
+    if (isWishlistLoading || isTogglingWishlist) return;
+
+    setIsTogglingWishlist(true);
+
+    try {
+      if (!isAuthenticated) {
+        const result = toggleGuestWishlistItem({
+          productId: product.id,
+          productSlug: product.slug,
+        });
+
+        setIsFavorite(result.isFavorite);
+        toast.success(
+          result.isFavorite
+            ? "محصول به علاقه‌مندی‌ها اضافه شد."
+            : "محصول از علاقه‌مندی‌ها حذف شد.",
+        );
+        return;
+      }
+
+      const response = await fetch(
+        wishlistItemId
+          ? `/api/wishlist/items/${encodeURIComponent(wishlistItemId)}`
+          : "/api/wishlist/items",
+        {
+          method: wishlistItemId ? "DELETE" : "POST",
+          ...(wishlistItemId
+            ? {}
+            : {
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ productId: product.id }),
+              }),
+        },
+      );
+
+      const result = (await response.json()) as {
+        success: boolean;
+        message?: string;
+        data?: {
+          items: { id: string; product: { id: string } }[];
+        };
+      };
+
+      if (!response.ok || !result.success || !result.data) {
+        throw new Error(result.message || "به‌روزرسانی فهرست علاقه‌مندی‌ها با مشکل مواجه شد.");
+      }
+
+      const item = result.data.items.find(
+        (entry) => entry.product.id === product.id,
+      );
+
+      setWishlistItemId(item?.id ?? null);
+      setIsFavorite(Boolean(item));
+      toast.success(
+        item
+          ? "محصول به علاقه‌مندی‌ها اضافه شد."
+          : "محصول از علاقه‌مندی‌ها حذف شد.",
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "به‌روزرسانی فهرست علاقه‌مندی‌ها با مشکل مواجه شد.",
+      );
+    } finally {
+      setIsTogglingWishlist(false);
+    }
+  }
   return (
     <div className="min-h-screen bg-brand-cream px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
       <div className="mx-auto max-w-[var(--content-max-width)]">
@@ -383,7 +525,7 @@ export function StorefrontProductDetails({
             </div>
 
             <div className="pt-6">
-              {isAuthenticated ? (
+              <div className="flex gap-3">
                 <Button
                   type="button"
                   disabled={
@@ -392,25 +534,36 @@ export function StorefrontProductDetails({
                     !selectedVariant
                   }
                   onClick={addToCart}
-                  className="h-12 w-full rounded-full bg-brand-olive text-brand-ivory hover:bg-brand-olive-hover"
+                  className="h-12 flex-1 rounded-full bg-brand-olive text-brand-ivory hover:bg-brand-olive-hover"
                 >
                   <ShoppingBag size={18} />
                   {isAdding ? "در حال افزودن..." : "افزودن به سبد خرید"}
                 </Button>
-              ) : (
-                <Button
-                  render={
-                    <Link
-                      href={`/login?callbackUrl=${encodeURIComponent(`/products/${product.slug}`)}`}
-                    />
-                  }
-                  className="h-12 w-full rounded-full bg-brand-olive text-brand-ivory hover:bg-brand-olive-hover"
-                >
-                  ورود برای افزودن به سبد خرید
-                </Button>
-              )}
 
-              <Link
+                <Button
+                  type="button"
+                  variant="outline"
+                  aria-label={
+                    isFavorite
+                      ? "حذف از علاقه‌مندی‌ها"
+                      : "افزودن به علاقه‌مندی‌ها"
+                  }
+                  title={
+                    isFavorite
+                      ? "حذف از علاقه‌مندی‌ها"
+                      : "افزودن به علاقه‌مندی‌ها"
+                  }
+                  disabled={isWishlistLoading || isTogglingWishlist}
+                  onClick={toggleWishlist}
+                  className="h-12 w-12 shrink-0 rounded-full border-brand-rose-gold text-brand-rose-gold hover:bg-brand-rose-gold/10"
+                >
+                  <Heart
+                    size={19}
+                    fill={isFavorite ? "currentColor" : "none"}
+                  />
+                </Button>
+              </div>
+<Link
                 href="/products"
                 className="mt-4 flex items-center justify-center gap-2 text-sm text-brand-muted transition-colors hover:text-brand-rose-gold"
               >
