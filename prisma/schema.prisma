@@ -21,6 +21,7 @@ model User {
   sessions               Session[]
   cart                   Cart?
   wishlist               Wishlist?
+  commerceMerges          GuestCommerceMerge[]
   orders                 Order[]
   addresses              Address[]
   discountUsages         DiscountUsage[]
@@ -941,4 +942,19 @@ model ContactMessage {
   updatedAt DateTime @updatedAt
 
   @@index([status, createdAt])
+}
+
+// ================================
+// GUEST COMMERCE MERGE
+// ================================
+
+model GuestCommerceMerge {
+  id          String   @id @default(cuid())
+  operationId String   @unique
+  payloadHash String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

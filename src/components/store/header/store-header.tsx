@@ -1,4 +1,3 @@
-import { auth } from "@/auth";
 import { Search } from "lucide-react";
 
 import { AnnouncementBar } from "./announcement-bar";
@@ -6,9 +5,11 @@ import { BrandLogo } from "./brand-logo";
 import { HeaderActions } from "./header-actions";
 import { StoreNavigation } from "./store-navigation";
 
-export async function StoreHeader() {
-  const session = await auth();
-  const isAuthenticated = Boolean(session?.user);
+type StoreHeaderProps = {
+  isAuthenticated: boolean;
+};
+
+export function StoreHeader({ isAuthenticated }: StoreHeaderProps) {
 
   return (
     <>
@@ -31,7 +32,7 @@ export async function StoreHeader() {
                 <input
                   type="search"
                   name="search"
-                  placeholder="نام محصول یا دسته‌بندی موردنظرت را جست‌وجو کن..."
+                  placeholder="نام محصول یا دسته‌بندی مورد نظرتان را جست‌وجو کنید..."
                   aria-label="جست‌وجوی محصولات"
                   className="min-w-0 flex-1 bg-transparent px-3 text-sm text-foreground outline-none placeholder:text-brand-muted/80"
                 />
