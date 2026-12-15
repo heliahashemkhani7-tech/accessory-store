@@ -290,26 +290,26 @@ export function StorefrontProductCardActions({
     !isRemoving;
 
   return (
-    <div className="mt-4 space-y-3">
+    <div className="mt-1.5 w-full min-w-0 space-y-1">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="text-sm font-semibold text-foreground">
+        <span className="text-xs font-semibold text-foreground">
           {priceFormatter.format(displayedPrice)} تومان
         </span>
 
         {hasDiscount &&
         displayedCompareAtPrice !== null &&
         displayedCompareAtPrice > displayedPrice ? (
-          <span className="text-xs text-brand-muted line-through">
+          <span className="text-[10px] text-brand-muted line-through">
             {priceFormatter.format(displayedCompareAtPrice)} تومان
           </span>
         ) : null}
       </div>
 
       {product.attributes.length > 0 ? (
-        <div className="space-y-2">
+        <div className="space-y-1">
           {product.attributes.map((attribute) => (
-            <div key={attribute.id} className="flex flex-wrap items-center gap-1.5">
-              <span className="w-full text-[11px] text-brand-muted">
+            <div key={attribute.id} className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5">
+              <span className="text-[10px] text-brand-muted">
                 {attribute.name}:
               </span>
 
@@ -329,7 +329,7 @@ export function StorefrontProductCardActions({
                     onClick={() =>
                       selectAttributeValue(attribute.id, value.id)
                     }
-                    className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+                    className={`rounded-full border max-w-full break-words px-2 py-0.5 text-[10px] leading-4 transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
                       selected
                         ? "border-brand-olive bg-brand-olive text-brand-ivory"
                         : "border-brand-line text-foreground hover:border-brand-olive"
@@ -343,8 +343,8 @@ export function StorefrontProductCardActions({
           ))}
         </div>
       ) : product.variants.length > 1 ? (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="w-full text-[11px] text-brand-muted">
+        <div className="flex min-w-0 flex-wrap items-center gap-1">
+          <span className="w-full text-[10px] text-brand-muted">
             انتخاب تنوع:
           </span>
 
@@ -354,7 +354,7 @@ export function StorefrontProductCardActions({
               type="button"
               disabled={variant.availableQuantity <= 0}
               onClick={() => setSelectedVariantId(variant.id)}
-              className={`rounded-full border px-2.5 py-1 text-[11px] transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+              className={`rounded-full border max-w-full break-words px-2 py-0.5 text-[10px] leading-4 transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
                 selectedVariantId === variant.id
                   ? "border-brand-olive bg-brand-olive text-brand-ivory"
                   : "border-brand-line text-foreground hover:border-brand-olive"
@@ -366,9 +366,9 @@ export function StorefrontProductCardActions({
         </div>
       ) : null}
 
-      <div className="flex items-center gap-2">
+      <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_2.25rem] items-center gap-1">
         {cartItem ? (
-          <div className="flex min-h-10 flex-1 items-center justify-between rounded-full border border-brand-olive px-3">
+          <div className="flex min-h-9 min-w-0 items-center justify-between rounded-full border border-brand-olive px-1.5">
             <button
               type="button"
               onClick={increaseQuantity}
@@ -412,16 +412,18 @@ export function StorefrontProductCardActions({
                 quantity: 1,
               });
             }}
-            className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full bg-brand-olive px-3 text-xs font-medium text-brand-ivory transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex min-h-9 w-full min-w-0 items-center justify-center gap-1 overflow-hidden rounded-full bg-brand-olive px-1.5 text-[10px] font-medium leading-4 text-brand-ivory transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <ShoppingBag size={15} />
-            {isAdding
-              ? "در حال افزودن..."
-              : !selectedVariant
-                ? "تنوع را انتخاب کنید"
-                : selectedVariant.availableQuantity <= 0
-                  ? "ناموجود"
-                  : "افزودن به سبد"}
+            <ShoppingBag size={13} className="shrink-0" />
+            <span className="min-w-0 truncate">
+              {isAdding
+                ? "در حال افزودن..."
+                : !selectedVariant
+                  ? "تنوع را انتخاب کنید"
+                  : selectedVariant.availableQuantity <= 0
+                    ? "ناموجود"
+                    : "افزودن به سبد"}
+            </span>
           </button>
         )}
 
@@ -433,7 +435,7 @@ export function StorefrontProductCardActions({
             isFavorite ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"
           }
           aria-pressed={isFavorite}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full border border-brand-line text-brand-rose-gold transition-colors hover:bg-brand-rose-gold-soft disabled:opacity-40"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full border border-brand-line text-brand-rose-gold transition-colors hover:bg-brand-rose-gold-soft disabled:opacity-40"
         >
           <Heart
             size={17}
