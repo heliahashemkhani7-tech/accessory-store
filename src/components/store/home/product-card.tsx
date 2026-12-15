@@ -1,22 +1,35 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 
-type ProductCardProps = {
-  product: {
-    id: string;
-    name: string;
-    slug: string;
-    categoryName: string;
-    image: {
-      url: string;
-      alt: string;
-    } | null;
-    price: number;
-    compareAtPrice: number | null;
-    hasDiscount: boolean;
-    inStock: boolean;
-  };
-};
+import type { StorefrontProduct } from "@/features/storefront/presentation/hooks/use-storefront-products";
+import { StorefrontProductCardActions } from "@/features/storefront/presentation/components/storefront-product-card-actions";
+
+type ProductCardSummary = Pick<
+  StorefrontProduct,
+  | "id"
+  | "name"
+  | "slug"
+  | "categoryName"
+  | "image"
+  | "price"
+  | "compareAtPrice"
+  | "hasDiscount"
+  | "inStock"
+>;
+
+type ProductCardProps =
+  | {
+      product: StorefrontProduct;
+      showActions: true;
+      isAuthenticated: boolean;
+      userId?: string;
+    }
+  | {
+      product: ProductCardSummary;
+      showActions?: false;
+      isAuthenticated?: boolean;
+      userId?: string;
+    };
 
 const tomanFormatter = new Intl.NumberFormat("fa-IR");
 
@@ -24,7 +37,8 @@ function formatPrice(price: number) {
   return `${tomanFormatter.format(price)} تومان`;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard(props: ProductCardProps) {
+  const { product, isAuthenticated = false, userId } = props;
   return (
     <article className="rounded-2xl border border-brand-line bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-card sm:p-5">
       <Link
@@ -58,9 +72,7 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
 
         {!product.inStock ? (
-          <span className="text-xs text-brand-danger">
-            ناموجود
-          </span>
+          <span className="text-xs text-brand-danger">ناموجود</span>
         ) : null}
       </div>
 
@@ -73,25 +85,35 @@ export function ProductCard({ product }: ProductCardProps) {
         {product.name}
       </Link>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="text-sm font-semibold text-foreground">
-          {formatPrice(product.price)}
-        </span>
+      {"showActions" in props && props.showActions ? (
+        <StorefrontProductCardActions
+          product={props.product}
+          isAuthenticated={props.isAuthenticated}
+          userId={props.userId}
+        />
+      ) : (
+        <>
+          <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-sm font-semibold text-foreground">
+              {formatPrice(product.price)}
+            </span>
 
-        {product.compareAtPrice !== null &&
-        product.compareAtPrice > product.price ? (
-          <span className="text-xs text-brand-muted line-through">
-            {formatPrice(product.compareAtPrice)}
-          </span>
-        ) : null}
-      </div>
+            {product.compareAtPrice !== null &&
+            product.compareAtPrice > product.price ? (
+              <span className="text-xs text-brand-muted line-through">
+                {formatPrice(product.compareAtPrice)}
+              </span>
+            ) : null}
+          </div>
 
-      <Link
-        href={`/products/${product.slug}`}
-        className="mt-5 flex min-h-10 items-center justify-center rounded-full border border-brand-line text-xs font-medium text-brand-olive transition-colors hover:border-brand-olive hover:bg-brand-olive hover:text-brand-ivory"
-      >
-        مشاهده محصول
-      </Link>
+          <Link
+            href={`/products/${product.slug}`}
+            className="mt-5 flex min-h-10 items-center justify-center rounded-full border border-brand-line text-xs font-medium text-brand-olive transition-colors hover:border-brand-olive hover:bg-brand-olive hover:text-brand-ivory"
+          >
+            مشاهده محصول
+          </Link>
+        </>
+      )}
     </article>
   );
 }

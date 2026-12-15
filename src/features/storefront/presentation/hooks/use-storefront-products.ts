@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useQuery } from "@tanstack/react-query";
 
@@ -15,6 +15,39 @@ export type StorefrontProduct = {
   compareAtPrice: number | null;
   hasDiscount: boolean;
   inStock: boolean;
+  variants: {
+    id: string;
+    sku: string;
+    name: string | null;
+    price: number;
+    regularPrice: number;
+    compareAtPrice: number | null;
+    hasDiscount: boolean;
+    availableQuantity: number;
+    attributes: {
+      attributeId: string;
+      attributeName: string;
+      attributeSlug: string;
+      valueId: string;
+      value: string;
+      valueSlug: string;
+    }[];
+    attributeValueIds: {
+      attributeId: string;
+      valueId: string;
+    }[];
+  }[];
+  attributes: {
+    id: string;
+    name: string;
+    slug: string;
+    values: {
+      id: string;
+      value: string;
+      slug: string;
+      variantIds: string[];
+    }[];
+  }[];
 };
 
 export type StorefrontProductFilters = {

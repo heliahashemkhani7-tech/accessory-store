@@ -1,16 +1,23 @@
 import type { ReactNode } from "react";
 
+import { auth } from "@/auth";
 import { StoreHeader } from "@/components/store/header/store-header";
 import { StoreFooter } from "@/components/store/footer/store-footer";
+import { GuestCommerceMergeSync } from "@/features/guest-commerce/presentation/components/guest-commerce-merge-sync";
 
 type StoreLayoutProps = {
   children: ReactNode;
 };
 
-export default function StoreLayout({ children }: StoreLayoutProps) {
+export default async function StoreLayout({ children }: StoreLayoutProps) {
+  const session = await auth();
+  const isAuthenticated = Boolean(session?.user);
+
   return (
     <div className="flex min-h-screen flex-col">
-      <StoreHeader />
+      <StoreHeader isAuthenticated={isAuthenticated} />
+
+      {isAuthenticated && <GuestCommerceMergeSync />}
 
       <main className="flex-1">
         {children}

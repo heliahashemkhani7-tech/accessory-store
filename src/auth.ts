@@ -58,17 +58,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.role = user.role;
       }
 
-      if (token.sub) {
-        const dbUser = await prisma.user.findUnique({
-          where: { id: token.sub },
-          select: { role: true },
-        });
-
-        if (dbUser) {
-          token.role = dbUser.role;
-        }
-      }
-
       return token;
     },
 

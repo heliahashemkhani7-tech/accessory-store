@@ -1,7 +1,9 @@
-﻿import { Suspense } from "react";
+import { Suspense } from "react";
+import { auth } from "@/auth";
 import { StorefrontProductsPage } from "@/features/storefront/presentation/components/storefront-products-page";
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const session = await auth();
   return (
     <Suspense
       fallback={
@@ -10,7 +12,10 @@ export default function ProductsPage() {
         </div>
       }
     >
-      <StorefrontProductsPage />
+      <StorefrontProductsPage
+        isAuthenticated={Boolean(session?.user?.id)}
+        userId={session?.user?.id}
+      />
     </Suspense>
   );
 }

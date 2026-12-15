@@ -61,28 +61,44 @@ function buildCategoryTree(
     }));
 }
 
-function DesktopDropdownItem({ item }: { item: NavigationItem }) {
-  const hasChildren = item.children.length > 0;
+function DesktopCategoryLinks({
+  item,
+  depth = 0,
+}: {
+  item: NavigationItem;
+  depth?: number;
+}) {
+  const isRoot = depth === 0;
 
   return (
-    <li className="group/sub relative">
+    <li>
       <Link
         href={item.url}
-        className="flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm text-brand-brown transition-colors hover:bg-brand-muted-surface hover:text-brand-rose-gold"
+        className={
+          isRoot
+            ? "mb-3 inline-flex border-b border-brand-line pb-2 text-sm font-semibold text-brand-brown transition-colors hover:border-brand-rose-gold hover:text-brand-rose-gold"
+            : depth === 1
+              ? "block rounded-md px-2 py-1.5 text-sm text-brand-brown transition-colors hover:bg-brand-muted-surface hover:text-brand-rose-gold"
+              : "block rounded-md px-2 py-1 text-xs text-brand-muted transition-colors hover:bg-brand-muted-surface hover:text-brand-rose-gold"
+        }
       >
-        <span>{item.title}</span>
-        {hasChildren && (
-          <ChevronDown
-            className="size-3.5 -rotate-90 text-brand-muted"
-            aria-hidden="true"
-          />
-        )}
+        {item.title}
       </Link>
 
-      {hasChildren && (
-        <ul className="invisible absolute right-full top-0 z-50 min-w-52 rounded-xl border border-brand-line bg-card p-2 opacity-0 shadow-floating transition-all duration-200 group-hover/sub:visible group-hover/sub:opacity-100 group-focus-within/sub:visible group-focus-within/sub:opacity-100">
+      {item.children.length > 0 && (
+        <ul
+          className={
+            isRoot
+              ? "space-y-1.5"
+              : "mr-3 mt-1 space-y-1 border-r border-brand-line pr-3"
+          }
+        >
           {item.children.map((child) => (
-            <DesktopDropdownItem key={child.id} item={child} />
+            <DesktopCategoryLinks
+              key={child.id}
+              item={child}
+              depth={depth + 1}
+            />
           ))}
         </ul>
       )}
@@ -90,32 +106,92 @@ function DesktopDropdownItem({ item }: { item: NavigationItem }) {
   );
 }
 
-function DesktopMenuItem({ item }: { item: NavigationItem }) {
+function DesktopMenuItem({
+  item,
+  isPending,
+  isError,
+}: {
+  item: NavigationItem;
+  isPending: boolean;
+  isError: boolean;
+}) {
   const hasChildren = item.children.length > 0;
+  const isShop = item.id === "shop";
 
   return (
     <li className="group relative">
       <Link
         href={item.url}
-        className="flex items-center gap-1.5 border-b-2 border-transparent py-3 text-sm text-brand-brown transition-colors hover:border-brand-rose-gold hover:text-brand-rose-gold focus-visible:border-brand-rose-gold focus-visible:outline-none"
+        aria-haspopup={isShop ? "true" : undefined}
+        className="flex items-center gap-1.5 border-b-2 border-transparent py-3 text-sm text-brand-brown transition-colors duration-200 hover:border-brand-rose-gold hover:text-brand-rose-gold focus-visible:border-brand-rose-gold focus-visible:outline-none"
       >
         {item.title}
-        {hasChildren && (
-          <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" aria-hidden="true" />
+        {isShop && (
+          <ChevronDown
+            className="size-3.5 transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180"
+            aria-hidden="true"
+          />
         )}
       </Link>
 
-      {hasChildren && (
-        <ul className="invisible absolute right-0 top-full z-50 min-w-52 translate-y-2 rounded-xl border border-brand-line bg-card p-2 opacity-0 shadow-floating transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-          {item.children.map((child) => (
-            <DesktopDropdownItem key={child.id} item={child} />
-          ))}
-        </ul>
+      {isShop && (
+        <div className="invisible absolute right-1/2 top-full z-50 w-[min(1000px,calc(100vw-2rem))] translate-x-1/2 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+          <div
+            aria-label="دسته‌بندی‌های فروشگاه"
+            className="max-h-[min(70vh,36rem)] overflow-y-auto rounded-2xl border border-brand-line/80 bg-card/95 p-5 shadow-floating backdrop-blur-xl sm:p-7"
+          >
+            <div className="mb-5 flex items-center justify-between gap-4 border-b border-brand-line/70 pb-4">
+              <div>
+                <p className="text-sm font-semibold text-brand-brown">
+                  دسته‌بندی محصولات
+                </p>
+                <p className="mt-1 text-xs text-brand-muted">
+                  دنیای اکسسوری‌های GEMMA را کشف کنید
+                </p>
+              </div>
+
+              <Link
+                href="/products"
+                className="shrink-0 rounded-full border border-brand-line px-3 py-2 text-xs text-brand-brown transition-colors hover:border-brand-rose-gold hover:text-brand-rose-gold"
+              >
+                مشاهده همه محصولات
+              </Link>
+            </div>
+
+            {isPending ? (
+              <p className="py-6 text-center text-sm text-brand-muted">
+                در حال دریافت دسته‌بندی‌ها...
+              </p>
+            ) : isError ? (
+              <p className="py-6 text-center text-sm text-brand-muted">
+                در حال حاضر دسته‌بندی‌ها در دسترس نیستند.
+              </p>
+            ) : hasChildren ? (
+              <ul
+                className="grid items-start gap-x-7 gap-y-6"
+                style={{
+                  gridTemplateColumns:
+                    "repeat(auto-fit, minmax(180px, 1fr))",
+                }}
+              >
+                {item.children.map((category) => (
+                  <DesktopCategoryLinks
+                    key={category.id}
+                    item={category}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="py-6 text-center text-sm text-brand-muted">
+                هنوز دسته‌بندی‌ای ثبت نشده است.
+              </p>
+            )}
+          </div>
+        </div>
       )}
     </li>
   );
 }
-
 function MobileMenuItem({
   item,
   onNavigate,
@@ -241,7 +317,12 @@ export function StoreNavigation() {
       <nav aria-label="منوی اصلی فروشگاه" className="hidden md:block">
         <ul className="flex min-h-9 items-center justify-center gap-7 lg:gap-10">
           {items.map((item) => (
-            <DesktopMenuItem key={item.id} item={item} />
+            <DesktopMenuItem
+              key={item.id}
+              item={item}
+              isPending={isPending}
+              isError={isError}
+            />
           ))}
         </ul>
       </nav>

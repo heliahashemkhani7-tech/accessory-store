@@ -518,6 +518,10 @@ export class PrismaOrderRepository implements OrderRepository {
         },
       });
 
+      const hasSuccessfulPayment = order.payments.some(
+        (payment) => payment.status === "SUCCESS",
+      );
+
       for (const payment of order.payments) {
         if (payment.status === "SUCCESS") {
           const paymentUpdated = await tx.payment.updateMany({
@@ -575,9 +579,25 @@ export class PrismaOrderRepository implements OrderRepository {
           continue;
         }
 
-        await releaseInventory(tx, item.variantId, item.quantity, order.id);
+        if (hasSuccessfulPayment) {
+          await tx.inventory.update({
+            where: { variantId: item.variantId },
+            data: {
+              quantity: { increment: item.quantity },
+              logs: {
+                create: {
+                  type: "INCREASE",
+                  quantity: item.quantity,
+                  note: "بازگشت موجودی بابت لغو سفارش و بازپرداخت",
+                  referenceId: order.id,
+                },
+              },
+            },
+          });
+        } else {
+          await releaseInventory(tx, item.variantId, item.quantity, order.id);
+        }
       }
-
       const result = await tx.order.findUnique({
         where: { id: order.id },
         include: orderListInclude,

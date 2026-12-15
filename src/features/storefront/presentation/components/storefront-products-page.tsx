@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -152,7 +152,7 @@ function FilterPanel({
             min="0"
             value={minimum}
             onChange={(event) => setMinimum(event.target.value)}
-            placeholder="از قیمت"
+            placeholder="حداقل قیمت"
             aria-label="حداقل قیمت"
             className="h-10 w-full rounded-lg border border-brand-line bg-brand-ivory px-3 text-sm outline-none transition-colors focus:border-brand-rose-gold"
           />
@@ -161,7 +161,7 @@ function FilterPanel({
             min="0"
             value={maximum}
             onChange={(event) => setMaximum(event.target.value)}
-            placeholder="تا قیمت"
+            placeholder="حداکثر قیمت"
             aria-label="حداکثر قیمت"
             className="h-10 w-full rounded-lg border border-brand-line bg-brand-ivory px-3 text-sm outline-none transition-colors focus:border-brand-rose-gold"
           />
@@ -277,7 +277,15 @@ function FilterPanel({
   );
 }
 
-export function StorefrontProductsPage() {
+type StorefrontProductsPageProps = {
+  isAuthenticated: boolean;
+  userId?: string;
+};
+
+export function StorefrontProductsPage({
+  isAuthenticated,
+  userId,
+}: StorefrontProductsPageProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -530,14 +538,20 @@ export function StorefrontProductsPage() {
                   onClick={() => productsQuery.refetch()}
                   className="mt-5 rounded-full bg-brand-olive px-6 py-2.5 text-sm text-brand-ivory transition-colors hover:bg-brand-olive-hover"
                 >
-                  تلاش دوباره
+                  تلاش مجدد
                 </button>
               </div>
             ) : result?.items.length ? (
               <>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
                   {result.items.map((product) => (
-                    <ProductCard key={product.id} product={product} />
+                    <ProductCard
+  key={product.id}
+  product={product}
+  showActions
+  isAuthenticated={isAuthenticated}
+  userId={userId}
+/>
                   ))}
                 </div>
 

@@ -1,4 +1,4 @@
-﻿import { AppError } from "@/shared/errors/app-error";
+import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 
 export class CartItemNotFoundError extends AppError {
@@ -38,7 +38,7 @@ export class InvalidCartQuantityError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "تعداد محصول باید یک عدد صحیح و بیشتر از صفر باشد.",
+      message: "تعداد محصول باید عدد صحیحی بین ۱ تا ۱۰۰ باشد.",
       statusCode: 400,
     });
     this.name = "InvalidCartQuantityError";

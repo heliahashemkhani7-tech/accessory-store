@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 
 import {
   Card,
@@ -54,7 +54,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <p className="text-center text-sm text-muted-foreground">
           هنوز در GEMMA حساب کاربری ندارید؟{" "}
           <Link
-            href="/register"
+            href={`/register?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`}
             className="font-medium text-brand-rose-gold transition-colors hover:underline"
           >
             ثبت‌نام کنید

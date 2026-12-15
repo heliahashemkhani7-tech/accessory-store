@@ -10,7 +10,21 @@ export const cartInclude = {
           product: {
             select: {
               name: true,
+              slug: true,
               status: true,
+              images: {
+                take: 1,
+                orderBy: [
+                  { isPrimary: "desc" as const },
+                  { sortOrder: "asc" as const },
+                  { createdAt: "asc" as const },
+                ],
+                select: {
+                  url: true,
+                  thumbnailUrl: true,
+                  alt: true,
+                },
+              },
             },
           },
           inventory: {
@@ -64,11 +78,21 @@ export function toCartEntity(cart: CartWithItems): CartEntity {
       item.variant.product.status === "ACTIVE" &&
       availableQuantity >= item.quantity;
 
+    const productImage = item.variant.product.images[0];
+
     return {
       id: item.id,
       variantId: item.variantId,
       productId: item.variant.productId,
+      productSlug: item.variant.product.slug,
       productName: item.variant.product.name,
+      productImage: productImage
+        ? {
+            url: productImage.url,
+            thumbnailUrl: productImage.thumbnailUrl,
+            alt: productImage.alt ?? item.variant.product.name,
+          }
+        : null,
       variantName: item.variant.name,
       sku: item.variant.sku,
       price,

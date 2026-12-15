@@ -21,6 +21,16 @@ export class OrderNotPayableError extends AppError {
   }
 }
 
+export class PaymentInventoryUnavailableError extends AppError {
+  constructor() {
+    super({
+      code: ERROR_CODES.CONFLICT,
+      message: "موجودی رزروشده سفارش با اقلام آن مطابقت ندارد؛ پرداخت قابل نهایی‌سازی نیست.",
+      statusCode: 409,
+    });
+  }
+}
+
 export class PaymentAlreadyCompletedError extends AppError {
   constructor() {
     super({

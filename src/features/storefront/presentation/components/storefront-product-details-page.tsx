@@ -43,11 +43,11 @@ export function StorefrontProductDetailsPage({
           className="w-full max-w-lg rounded-2xl border border-brand-line bg-brand-ivory px-6 py-12 text-center"
         >
           <h1 className="text-lg font-semibold text-brand-brown">
-            دریافت اطلاعات محصول ممکن نشد
+            دریافت اطلاعات محصول با مشکل مواجه شد.
           </h1>
           <p className="mt-3 text-sm leading-7 text-brand-muted">
             {productQuery.error?.message ||
-              "محصول موردنظر پیدا نشد یا در حال حاضر در دسترس نیست."}
+              "محصول مورد نظر یافت نشد یا در حال حاضر در دسترس نیست."}
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -56,7 +56,7 @@ export function StorefrontProductDetailsPage({
               onClick={() => productQuery.refetch()}
               className="rounded-full bg-brand-olive px-6 py-3 text-sm text-brand-ivory transition-colors hover:bg-brand-olive-hover"
             >
-              تلاش دوباره
+              تلاش مجدد
             </button>
 
             <Link

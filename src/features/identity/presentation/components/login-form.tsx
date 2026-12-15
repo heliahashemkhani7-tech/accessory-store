@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -13,6 +14,10 @@ import {
   loginSchema,
   type LoginInput,
 } from "@/features/identity/presentation/schemas/auth.schema";
+import {
+  completeGuestCommerceMerge,
+  prepareGuestCommerceMerge,
+} from "@/shared/storage/guest-commerce-storage";
 
 type LoginFormProps = {
   callbackUrl: string;
@@ -20,6 +25,7 @@ type LoginFormProps = {
 
 export function LoginForm({ callbackUrl }: LoginFormProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const {
     register,
@@ -47,6 +53,47 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
         return;
       }
 
+      try {
+        const snapshot = prepareGuestCommerceMerge();
+
+        if (snapshot) {
+          const response = await fetch("/api/guest-commerce/merge", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(snapshot),
+          });
+
+          if (!response.ok) {
+            let message = "انتقال اطلاعات مهمان انجام نشد.";
+
+            try {
+              const body = await response.json();
+              if (typeof body.message === "string") {
+                message = body.message;
+              }
+            } catch {
+              // Keep the default message when the response is not JSON.
+            }
+
+            toast.error(
+              `${message} اطلاعات مهمان در این مرورگر حفظ شده‌اند.`,
+            );
+          } else {
+            completeGuestCommerceMerge(snapshot.operationId);
+            toast.success("سبد خرید و علاقه‌مندی‌های مهمان منتقل شدند.");
+          }
+        }
+      } catch {
+        toast.error(
+          "ورود موفق بود، اما انتقال اطلاعات مهمان انجام نشد. اطلاعات مهمان در مرورگر حفظ شده‌اند و می‌توانید بعداً دوباره تلاش کنید.",
+        );
+      }
+
+      await queryClient.invalidateQueries({
+        queryKey: ["cart", "account"],
+      });
       toast.success("با موفقیت وارد حساب کاربری شدید.");
 
       router.push(result.url || callbackUrl);

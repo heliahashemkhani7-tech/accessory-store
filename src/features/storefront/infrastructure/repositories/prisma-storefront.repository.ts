@@ -9,8 +9,7 @@ export class PrismaStorefrontRepository {
   async getHomepageData() {
     const now = new Date();
 
-    const [products, categories, banners] = await Promise.all([
-      prisma.product.findMany({
+    const products = await prisma.product.findMany({
         where: {
           status: "ACTIVE",
           variants: {
@@ -65,10 +64,10 @@ export class PrismaStorefrontRepository {
             },
           },
         },
-      }),
-      categoryModule.list(false),
-      bannerModule.list(false),
-    ]);
+      });
+
+    const categories = await categoryModule.list(false);
+    const banners = await bannerModule.list(false);
 
     const homepageProducts = products.map((product) => {
       const variants = product.variants.map((variant) => {

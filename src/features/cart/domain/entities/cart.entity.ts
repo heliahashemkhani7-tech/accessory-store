@@ -2,7 +2,13 @@ export type CartItemEntity = {
   id: string;
   variantId: string;
   productId: string;
+  productSlug: string;
   productName: string;
+  productImage: {
+    url: string;
+    thumbnailUrl: string | null;
+    alt: string;
+  } | null;
   variantName: string | null;
   sku: string;
   price: number;
