@@ -286,11 +286,11 @@ export function StorefrontProductDetails({
     }
   }
   return (
-    <div className="min-h-screen bg-brand-cream px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <div className="min-h-screen bg-brand-cream px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
       <div className="mx-auto max-w-[var(--content-max-width)]">
         <nav
           aria-label="مسیر صفحه"
-          className="mb-8 flex flex-wrap items-center gap-2 text-xs text-brand-muted"
+          className="mb-6 flex flex-wrap items-center gap-2 text-xs text-brand-muted"
         >
           <Link href="/" className="transition-colors hover:text-brand-rose-gold">
             خانه
@@ -313,9 +313,9 @@ export function StorefrontProductDetails({
           <span className="text-brand-brown">{product.name}</span>
         </nav>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10">
           <section aria-label="تصاویر محصول" className="min-w-0">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-brand-line bg-brand-ivory">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-brand-line bg-brand-ivory shadow-sm">
               {selectedImage ? (
                 <Image
                   src={selectedImage.url}
@@ -340,7 +340,7 @@ export function StorefrontProductDetails({
             </div>
 
             {images.length > 1 ? (
-              <div className="mt-4 grid grid-cols-5 gap-3 sm:grid-cols-6">
+              <div className="mt-4 grid grid-cols-5 gap-2.5 sm:grid-cols-6">
                 {images.map((image, index) => (
                   <button
                     key={image.id}
@@ -368,9 +368,9 @@ export function StorefrontProductDetails({
             ) : null}
           </section>
 
-          <section className="min-w-0">
-            <div className="border-b border-brand-line pb-6">
-              <p className="mb-3 text-xs font-medium tracking-[0.2em] text-brand-rose-gold">
+          <section className="min-w-0 rounded-3xl border border-brand-line bg-white/70 p-5 shadow-sm sm:p-7 lg:p-8">
+            <div className="border-b border-brand-line/70 pb-6">
+              <p className="mb-3 text-[11px] font-semibold tracking-[0.22em] text-brand-rose-gold">
                 GEMMA COLLECTION
               </p>
 
@@ -380,11 +380,11 @@ export function StorefrontProductDetails({
                 </p>
               ) : null}
 
-              <h1 className="text-2xl font-semibold leading-relaxed text-brand-brown sm:text-3xl">
+              <h1 className="text-2xl font-bold leading-relaxed text-brand-brown sm:text-3xl">
                 {product.name}
               </h1>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-brand-rose-gold-soft/40 px-4 py-4">
                 {selectedVariant ? (
                   <>
                     <span className="text-xl font-semibold text-brand-brown">
@@ -407,8 +407,8 @@ export function StorefrontProductDetails({
             </div>
 
             {product.description ? (
-              <div className="border-b border-brand-line py-6">
-                <h2 className="mb-3 text-sm font-semibold text-brand-brown">
+              <div className="mt-5 rounded-2xl border border-brand-line/70 bg-brand-ivory/70 p-5">
+                <h2 className="mb-3 text-sm font-bold text-brand-brown">
                   درباره محصول
                 </h2>
                 <p className="whitespace-pre-line text-sm leading-8 text-brand-muted">
@@ -418,10 +418,10 @@ export function StorefrontProductDetails({
             ) : null}
 
             {product.attributes.length > 0 ? (
-              <div className="space-y-6 border-b border-brand-line py-6">
+              <div className="space-y-6 mt-5 rounded-2xl border border-brand-line/70 bg-brand-ivory/70 p-5">
                 {product.attributes.map((attribute) => (
                   <section key={attribute.id}>
-                    <h2 className="mb-3 text-sm font-semibold text-brand-brown">
+                    <h2 className="mb-3 text-sm font-bold text-brand-brown">
                       {attribute.name}
                       <span className="mr-2 font-normal text-brand-muted">
                         {attribute.values.find(
@@ -449,7 +449,7 @@ export function StorefrontProductDetails({
                               selectAttributeValue(attribute.id, value.id)
                             }
                             aria-pressed={isSelected}
-                            className={`min-h-10 rounded-full border px-4 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+                            className={`min-h-10 rounded-xl border px-4 text-sm transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-35 ${
                               isSelected
                                 ? "border-brand-olive bg-brand-olive text-brand-ivory"
                                 : "border-brand-line bg-brand-ivory text-brand-brown hover:border-brand-rose-gold"
@@ -465,7 +465,7 @@ export function StorefrontProductDetails({
               </div>
             ) : null}
 
-            <div className="border-b border-brand-line py-6">
+            <div className="mt-5 rounded-2xl border border-brand-line/70 bg-brand-ivory/70 p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm font-medium text-brand-brown">
                   وضعیت موجودی
@@ -483,10 +483,10 @@ export function StorefrontProductDetails({
               </div>
 
               {selectedVariant?.inStock ? (
-                <div className="mt-6 flex items-center justify-between gap-4">
+                <div className="mt-4 flex items-center justify-between gap-4 rounded-xl bg-white/80 px-3 py-3">
                   <span className="text-sm text-brand-muted">تعداد</span>
 
-                  <div className="flex h-11 items-center rounded-full border border-brand-line bg-brand-ivory">
+                  <div className="flex h-11 items-center rounded-xl border border-brand-line bg-white">
                     <button
                       type="button"
                       disabled={quantity <= 1}
@@ -524,7 +524,7 @@ export function StorefrontProductDetails({
               ) : null}
             </div>
 
-            <div className="pt-6">
+            <div className="mt-5 rounded-2xl border border-brand-line/70 bg-brand-ivory/70 p-4 sm:p-5">
               <div className="flex gap-3">
                 <Button
                   type="button"
@@ -534,7 +534,7 @@ export function StorefrontProductDetails({
                     !selectedVariant
                   }
                   onClick={addToCart}
-                  className="h-12 flex-1 rounded-full bg-brand-olive text-brand-ivory hover:bg-brand-olive-hover"
+                  className="h-12 flex-1 rounded-xl bg-brand-olive text-brand-ivory shadow-sm transition-all hover:bg-brand-olive-hover"
                 >
                   <ShoppingBag size={18} />
                   {isAdding ? "در حال افزودن..." : "افزودن به سبد خرید"}
@@ -555,7 +555,7 @@ export function StorefrontProductDetails({
                   }
                   disabled={isWishlistLoading || isTogglingWishlist}
                   onClick={toggleWishlist}
-                  className="h-12 w-12 shrink-0 rounded-full border-brand-rose-gold text-brand-rose-gold hover:bg-brand-rose-gold/10"
+                  className="h-12 w-12 shrink-0 rounded-xl border-brand-rose-gold text-brand-rose-gold hover:bg-brand-rose-gold/10"
                 >
                   <Heart
                     size={19}
@@ -573,7 +573,7 @@ export function StorefrontProductDetails({
             </div>
 
             {product.brand?.description ? (
-              <div className="mt-8 rounded-2xl border border-brand-line bg-brand-ivory p-5">
+              <div className="mt-5 rounded-2xl border border-brand-line bg-brand-ivory p-5">
                 <h2 className="mb-2 text-sm font-semibold text-brand-brown">
                   درباره برند {product.brand.name}
                 </h2>

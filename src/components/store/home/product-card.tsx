@@ -1,5 +1,7 @@
+"use client";
+
 import Image from "next/image";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import type { StorefrontProduct } from "@/features/storefront/presentation/hooks/use-storefront-products";
 import { StorefrontProductCardActions } from "@/features/storefront/presentation/components/storefront-product-card-actions";
@@ -38,14 +40,43 @@ function formatPrice(price: number) {
 }
 
 export function ProductCard(props: ProductCardProps) {
+  const router = useRouter();
   const { product, isAuthenticated = false, userId } = props;
+
+  function handleCardClick(event: React.MouseEvent<HTMLElement>) {
+    const target = event.target;
+
+    if (
+      target instanceof Element &&
+      target.closest(
+        "a, button, input, select, textarea, [role='button']",
+      )
+    ) {
+      return;
+    }
+
+    router.push(`/products/${product.slug}`);
+  }
+
+  function handleCardKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    if (event.target !== event.currentTarget) return;
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+      router.push(`/products/${product.slug}`);
+    }
+  }
+
   return (
-    <article className="rounded-2xl border border-brand-line bg-card p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-card sm:p-5">
-      <Link
-        href={`/products/${product.slug}`}
-        aria-label={`مشاهده ${product.name}`}
-        className="relative mb-5 block aspect-[4/5] overflow-hidden rounded-xl bg-brand-muted-surface"
-      >
+    <article
+      role="link"
+      tabIndex={0}
+      aria-label={`مشاهده جزئیات ${product.name}`}
+      onClick={handleCardClick}
+      onKeyDown={handleCardKeyDown}
+      className="min-w-0 cursor-pointer rounded-2xl border border-brand-line bg-card p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-olive sm:p-3 lg:p-4"
+    >
+      <div className="relative mb-3 block aspect-square overflow-hidden rounded-xl bg-brand-muted-surface">
         {product.image ? (
           <Image
             src={product.image.url}
@@ -60,30 +91,28 @@ export function ProductCard(props: ProductCardProps) {
             تصویر محصول موجود نیست
           </span>
         )}
-      </Link>
-
-      <div className="mb-5 flex min-h-8 items-center justify-between gap-2">
-        {product.hasDiscount ? (
-          <span className="rounded-full bg-brand-rose-gold-soft px-3 py-1 text-xs font-medium text-brand-rose-gold">
-            تخفیف
-          </span>
-        ) : (
-          <span />
-        )}
-
-        {!product.inStock ? (
-          <span className="text-xs text-brand-danger">ناموجود</span>
-        ) : null}
       </div>
 
-      <p className="mb-2 text-xs text-brand-muted">{product.categoryName}</p>
+      {product.hasDiscount || !product.inStock ? (
+        <div className="mb-2 flex min-h-5 items-center justify-between gap-2">
+          {product.hasDiscount ? (
+            <span className="rounded-full bg-brand-rose-gold-soft px-2.5 py-0.5 text-[10px] font-medium text-brand-rose-gold">
+              تخفیف
+            </span>
+          ) : null}
+          {!product.inStock ? (
+            <span className="text-[10px] text-brand-danger">ناموجود</span>
+          ) : null}
+        </div>
+      ) : null}
 
-      <Link
-        href={`/products/${product.slug}`}
-        className="line-clamp-2 min-h-12 text-sm font-medium leading-7 text-foreground transition-colors hover:text-brand-rose-gold"
-      >
+      <p className="mb-1 text-[11px] text-brand-muted">
+        {product.categoryName}
+      </p>
+
+      <p className="line-clamp-2 text-[13px] font-medium leading-6 text-foreground transition-colors hover:text-brand-rose-gold">
         {product.name}
-      </Link>
+      </p>
 
       {"showActions" in props && props.showActions ? (
         <StorefrontProductCardActions
@@ -93,25 +122,18 @@ export function ProductCard(props: ProductCardProps) {
         />
       ) : (
         <>
-          <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-sm font-semibold text-foreground">
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-xs font-semibold text-foreground">
               {formatPrice(product.price)}
             </span>
 
             {product.compareAtPrice !== null &&
             product.compareAtPrice > product.price ? (
-              <span className="text-xs text-brand-muted line-through">
+              <span className="text-[10px] text-brand-muted line-through">
                 {formatPrice(product.compareAtPrice)}
               </span>
             ) : null}
           </div>
-
-          <Link
-            href={`/products/${product.slug}`}
-            className="mt-5 flex min-h-10 items-center justify-center rounded-full border border-brand-line text-xs font-medium text-brand-olive transition-colors hover:border-brand-olive hover:bg-brand-olive hover:text-brand-ivory"
-          >
-            مشاهده محصول
-          </Link>
         </>
       )}
     </article>

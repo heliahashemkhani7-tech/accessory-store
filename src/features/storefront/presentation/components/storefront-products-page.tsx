@@ -52,6 +52,55 @@ type FilterPanelProps = {
   onClear: () => void;
 };
 
+function CategoryOptionList({
+  categories,
+  selectedCategory,
+  onCategoryChange,
+  parentId,
+  depth,
+}: {
+  categories: StorefrontCategory[];
+  selectedCategory: string;
+  onCategoryChange: (value: string) => void;
+  parentId: string | null;
+  depth: number;
+}) {
+  const children = categories.filter(
+    (category) => category.parentId === parentId,
+  );
+
+  if (children.length === 0) return null;
+
+  return (
+    <div className="space-y-3">
+      {children.map((category) => (
+        <div key={category.id} className="space-y-3">
+          <label
+            className="flex cursor-pointer items-center gap-2 text-sm"
+            style={{ paddingRight: `${depth * 18}px` }}
+          >
+            <input
+              type="radio"
+              name="category"
+              checked={selectedCategory === category.slug}
+              onChange={() => onCategoryChange(category.slug)}
+              className="accent-brand-olive"
+            />
+            <span className="text-brand-muted">{category.name}</span>
+          </label>
+
+          <CategoryOptionList
+            categories={categories}
+            selectedCategory={selectedCategory}
+            onCategoryChange={onCategoryChange}
+            parentId={category.id}
+            depth={depth + 1}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
 function FilterPanel({
   categories,
   brands,
@@ -124,23 +173,13 @@ function FilterPanel({
             همه دسته‌بندی‌ها
           </label>
 
-          {categories.map((category) => (
-            <label
-              key={category.id}
-              className={`flex cursor-pointer items-center gap-2 text-sm ${
-                category.parentId ? "pr-5" : ""
-              }`}
-            >
-              <input
-                type="radio"
-                name="category"
-                checked={selectedCategory === category.slug}
-                onChange={() => onCategoryChange(category.slug)}
-                className="accent-brand-olive"
-              />
-              <span className="text-brand-muted">{category.name}</span>
-            </label>
-          ))}
+          <CategoryOptionList
+            categories={categories}
+            selectedCategory={selectedCategory}
+            onCategoryChange={onCategoryChange}
+            parentId={null}
+            depth={0}
+          />
         </div>
       </section>
 
@@ -543,7 +582,7 @@ export function StorefrontProductsPage({
               </div>
             ) : result?.items.length ? (
               <>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
+                <div className="grid grid-cols-2 items-start gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
                   {result.items.map((product) => (
                     <ProductCard
   key={product.id}
