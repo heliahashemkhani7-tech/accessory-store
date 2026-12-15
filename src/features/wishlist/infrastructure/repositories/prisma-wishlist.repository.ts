@@ -18,10 +18,10 @@ import {
   toWishlistEntity,
 } from "../../presentation/mappers/wishlist.mapper";
 
-type TransactionClient = Prisma.TransactionClient;
+type WishlistClient = Pick<Prisma.TransactionClient, "wishlist">;
 
 async function getOrCreateWishlist(
-  tx: TransactionClient,
+  tx: WishlistClient,
   userId: string,
 ) {
   return tx.wishlist.upsert({
@@ -36,7 +36,7 @@ async function getOrCreateWishlist(
 }
 
 async function getWishlist(
-  tx: TransactionClient,
+  tx: WishlistClient,
   userId: string,
 ) {
   await getOrCreateWishlist(tx, userId);
@@ -55,7 +55,7 @@ async function getWishlist(
 
 export class PrismaWishlistRepository implements WishlistRepository {
   async findByUserId(userId: string) {
-    return prisma.$transaction((tx) => getWishlist(tx, userId));
+    return getWishlist(prisma, userId);
   }
 
   async addProduct(input: AddWishlistProductInput) {
