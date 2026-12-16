@@ -50,3 +50,47 @@ next-env.d.ts
 /.claude/
 /.cursor/
 /.devin/
+
+# Local backups and temporary snapshots
+*.bak
+*.bak-*
+*.backup
+*.backup-*
+*.backup.*
+/backups/
+/prisma/migration-backups/
+
+# Local database backup dumps
+/backup-accessory_store-mysql-*.sql
+
+# Before-change backup snapshots
+*.before-*
+
+# Local development backups and snapshots
+/temp/
+/.vscode/
+*.media-backup
+
+# Local database and diagnostic scripts
+/scripts/
+check-*.ts
+compare-pool-client.ts
+db-*-test.ts
+pg-*-test.ts
+prisma-*-test.ts
+inspect-*.ts
+inspect-*.cjs
+seed-count-test.ts
+
+# Local test outputs
+*-test.json
+response.json
+variant-*.json
+tsc-output.txt
+tsconfig.tsbuildinfo
+
+# Local database schema snapshot
+/mysql-schema.sql
+
+# Local API response snapshots
+categories.json
