@@ -11,11 +11,12 @@ type StoreLayoutProps = {
 
 export default async function StoreLayout({ children }: StoreLayoutProps) {
   const session = await auth();
-  const isAuthenticated = Boolean(session?.user);
+  const isAuthenticated = Boolean(session?.user?.id);
+  const isAdmin = session?.user?.role === "ADMIN";
 
   return (
     <div className="flex min-h-screen flex-col">
-      <StoreHeader isAuthenticated={isAuthenticated} />
+      <StoreHeader isAuthenticated={isAuthenticated} isAdmin={isAdmin} />
 
       {isAuthenticated && <GuestCommerceMergeSync />}
 

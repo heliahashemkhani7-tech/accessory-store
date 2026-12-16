@@ -7,6 +7,7 @@ import type {
   CreateOrderInput,
   GetOrderInput,
   ListOrdersInput,
+  OrderDetails,
   OrderRepository,
   UpdateOrderStatusInput,
 } from "../../domain/repositories/order.repository";
@@ -51,7 +52,11 @@ function getOrderNumber() {
 
 function getOrderWhere(filters: ListOrdersInput): Prisma.OrderWhereInput {
   return {
-    ...(filters.status ? { status: filters.status } : {}),
+    ...(filters.statuses?.length
+      ? { status: { in: filters.statuses } }
+      : filters.status
+        ? { status: filters.status }
+        : {}),
     ...(filters.search
       ? {
           orderNumber: {
@@ -334,25 +339,99 @@ export class PrismaOrderRepository implements OrderRepository {
       });
 
       return toOrderEntity(order);
+    }, {
+      maxWait: 10_000,
+      timeout: 15_000,
     });
   }
 
-  async findById(input: GetOrderInput) {
+  async findById(input: GetOrderInput): Promise<OrderDetails> {
     const order = await prisma.order.findFirst({
       where: {
         id: input.orderId,
         userId: input.userId,
       },
-      include: orderListInclude,
+      include: {
+        ...orderListInclude,
+        payments: {
+          include: {
+            transactions: {
+              orderBy: { createdAt: "asc" },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+        },
+      },
     });
 
     if (!order) {
       throw notFound();
     }
 
-    return toOrderEntity(order);
+    return {
+      ...toOrderEntity(order),
+      payments: order.payments.map((payment) => ({
+        id: payment.id,
+        amount: payment.amount.toNumber(),
+        status: payment.status,
+        provider: payment.provider,
+        referenceId: payment.referenceId,
+        trackingCode: payment.trackingCode,
+        paidAt: payment.paidAt,
+        createdAt: payment.createdAt,
+        transactions: payment.transactions.map((transaction) => ({
+          id: transaction.id,
+          status: transaction.status,
+          amount: transaction.amount.toNumber(),
+          providerTransactionId: transaction.providerTransactionId,
+          errorMessage: transaction.errorMessage,
+          createdAt: transaction.createdAt,
+        })),
+      })),
+    };
   }
+  async findByIdForAdmin(orderId: string): Promise<OrderDetails> {
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: {
+        ...orderListInclude,
+        payments: {
+          include: {
+            transactions: {
+              orderBy: { createdAt: "asc" },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+        },
+      },
+    });
 
+    if (!order) {
+      throw notFound();
+    }
+
+    return {
+      ...toOrderEntity(order),
+      payments: order.payments.map((payment) => ({
+        id: payment.id,
+        amount: payment.amount.toNumber(),
+        status: payment.status,
+        provider: payment.provider,
+        referenceId: payment.referenceId,
+        trackingCode: payment.trackingCode,
+        paidAt: payment.paidAt,
+        createdAt: payment.createdAt,
+        transactions: payment.transactions.map((transaction) => ({
+          id: transaction.id,
+          status: transaction.status,
+          amount: transaction.amount.toNumber(),
+          providerTransactionId: transaction.providerTransactionId,
+          errorMessage: transaction.errorMessage,
+          createdAt: transaction.createdAt,
+        })),
+      })),
+    };
+  }
   async findManyByUser(
     userId: string,
     filters: ListOrdersInput,
@@ -608,6 +687,9 @@ export class PrismaOrderRepository implements OrderRepository {
       }
 
       return toOrderEntity(result);
+    }, {
+      maxWait: 10_000,
+      timeout: 15_000,
     });
   }
 }

@@ -53,6 +53,15 @@ type GuestProduct = {
     min: number;
     max: number;
   };
+  variants: {
+    id: string;
+    price: number;
+    regularPrice: number;
+    compareAtPrice: number | null;
+    hasDiscount: boolean;
+    availableQuantity: number;
+    inStock: boolean;
+  }[];
   inStock: boolean;
 };
 
@@ -148,6 +157,22 @@ async function fetchGuestProduct(
 
   const product = await readApiResponse<GuestProduct>(response);
 
+  const availableVariants = product.variants.filter(
+    (variant) => variant.inStock,
+  );
+
+  const variants = availableVariants.length
+    ? availableVariants
+    : product.variants;
+
+  const lowestPricedVariant = variants.reduce<
+    (typeof variants)[number] | null
+  >(
+    (lowest, current) =>
+      !lowest || current.price < lowest.price ? current : lowest,
+    null,
+  );
+
   return {
     itemId: item.productId,
     productId: product.id,
@@ -155,11 +180,11 @@ async function fetchGuestProduct(
     slug: product.slug,
     image: product.images[0]?.url ?? null,
     imageAlt: product.images[0]?.alt || product.name,
-    price: product.priceRange?.min ?? null,
-    regularPrice: product.priceRange?.min ?? null,
-    hasDiscount: false,
-    compareAtPrice: null,
-    inStock: product.inStock,
+    price: lowestPricedVariant?.price ?? null,
+    regularPrice: lowestPricedVariant?.regularPrice ?? null,
+    hasDiscount: lowestPricedVariant?.hasDiscount ?? false,
+    compareAtPrice: lowestPricedVariant?.compareAtPrice ?? null,
+    inStock: availableVariants.length > 0,
   };
 }
 

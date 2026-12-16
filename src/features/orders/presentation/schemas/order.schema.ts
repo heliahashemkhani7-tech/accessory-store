@@ -92,7 +92,23 @@ export const orderQuerySchema = z.object({
       { error: "وضعیت فیلتر سفارش معتبر نیست." },
     )
     .optional(),
-  search: z
+  statuses: z
+    .string()
+    .transform((value) => value.split(","))
+    .pipe(
+      z.array(
+        z.enum([
+          "PENDING",
+          "CONFIRMED",
+          "PROCESSING",
+          "SHIPPED",
+          "DELIVERED",
+          "CANCELLED",
+          "REFUNDED",
+        ]),
+      ).min(1).max(7),
+    )
+    .optional(),  search: z
     .string({ error: "عبارت جست‌وجو معتبر نیست." })
     .trim()
     .max(100, { error: "عبارت جست‌وجو نباید بیشتر از ۱۰۰ کاراکتر باشد." })

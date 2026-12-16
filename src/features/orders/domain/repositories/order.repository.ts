@@ -22,10 +22,32 @@ export type GetOrderInput = {
   userId: string;
 };
 
+export type OrderDetails = OrderEntity & {
+  payments: Array<{
+    id: string;
+    amount: number;
+    status: "PENDING" | "SUCCESS" | "FAILED" | "CANCELLED" | "REFUNDED";
+    provider: "MOCK" | "ZARINPAL" | "IDPAY" | "OTHER";
+    referenceId: string | null;
+    trackingCode: string | null;
+    paidAt: Date | null;
+    createdAt: Date;
+    transactions: Array<{
+      id: string;
+      status: "PENDING" | "SUCCESS" | "FAILED" | "CANCELLED" | "REFUNDED";
+      amount: number;
+      providerTransactionId: string | null;
+      errorMessage: string | null;
+      createdAt: Date;
+    }>;
+  }>;
+};
+
 export type ListOrdersInput = {
   page?: number;
   limit?: number;
   status?: OrderStatus;
+  statuses?: OrderStatus[];
   search?: string;
 };
 
@@ -36,7 +58,8 @@ export type UpdateOrderStatusInput = {
 
 export interface OrderRepository {
   create(input: CreateOrderInput): Promise<OrderEntity>;
-  findById(input: GetOrderInput): Promise<OrderEntity>;
+  findById(input: GetOrderInput): Promise<OrderDetails>;
+  findByIdForAdmin(orderId: string): Promise<OrderDetails>;
   findManyByUser(
     userId: string,
     filters: ListOrdersInput,

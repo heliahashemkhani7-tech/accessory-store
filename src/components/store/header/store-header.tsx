@@ -7,9 +7,10 @@ import { StoreNavigation } from "./store-navigation";
 
 type StoreHeaderProps = {
   isAuthenticated: boolean;
+  isAdmin: boolean;
 };
 
-export function StoreHeader({ isAuthenticated }: StoreHeaderProps) {
+export function StoreHeader({ isAuthenticated, isAdmin }: StoreHeaderProps) {
 
   return (
     <>
@@ -47,7 +48,7 @@ export function StoreHeader({ isAuthenticated }: StoreHeaderProps) {
             </div>
 
             <div className="col-start-3 row-start-1 flex items-center justify-end">
-              <HeaderActions isAuthenticated={isAuthenticated} />
+              <HeaderActions isAuthenticated={isAuthenticated} isAdmin={isAdmin} />
             </div>
           </div>
 
