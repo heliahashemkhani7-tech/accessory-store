@@ -1,7 +1,8 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
+import { resolveVariantPricing } from "@/shared/utils/variant-pricing";
 import { useCallback, useEffect, useState } from "react";
 
 import {
@@ -30,6 +31,8 @@ type WishlistApiItem = {
       compareAtPrice: number | null;
       discountPrice: number | null;
       discountIsActive: boolean;
+      discountStartsAt: string | null;
+      discountEndsAt: string | null;
       availableQuantity: number;
       isAvailable: boolean;
     }[];
@@ -61,6 +64,8 @@ type WishlistCardItem = {
   image: string | null;
   imageAlt: string;
   price: number | null;
+  regularPrice: number | null;
+  hasDiscount: boolean;
   compareAtPrice: number | null;
   inStock: boolean;
 };
@@ -96,15 +101,26 @@ function mapAccountItem(item: WishlistApiItem): WishlistCardItem {
     ? availableVariants
     : product.variants;
 
-  const prices = variants.map((variant) =>
-    variant.discountIsActive && variant.discountPrice !== null
-      ? variant.discountPrice
-      : variant.price,
+  const pricedVariants = variants.map((variant) =>
+    resolveVariantPricing({
+      price: variant.price,
+      compareAtPrice: variant.compareAtPrice,
+      discountPrice: variant.discountPrice,
+      discountIsActive: variant.discountIsActive,
+      discountStartsAt: variant.discountStartsAt
+        ? new Date(variant.discountStartsAt)
+        : null,
+      discountEndsAt: variant.discountEndsAt
+        ? new Date(variant.discountEndsAt)
+        : null,
+    }),
   );
 
-  const regularPrices = variants
-    .map((variant) => variant.compareAtPrice ?? variant.price)
-    .filter((price) => price > (Math.min(...prices) || 0));
+  const lowestPricedVariant = pricedVariants.length
+    ? pricedVariants.reduce((lowest, current) =>
+        current.price < lowest.price ? current : lowest,
+      )
+    : null;
 
   return {
     itemId: item.id,
@@ -113,10 +129,10 @@ function mapAccountItem(item: WishlistApiItem): WishlistCardItem {
     slug: product.slug,
     image: product.images[0]?.url ?? null,
     imageAlt: product.images[0]?.alt || product.name,
-    price: prices.length ? Math.min(...prices) : null,
-    compareAtPrice: regularPrices.length
-      ? Math.min(...regularPrices)
-      : null,
+    price: lowestPricedVariant?.price ?? null,
+    regularPrice: lowestPricedVariant?.regularPrice ?? null,
+    hasDiscount: lowestPricedVariant?.hasDiscount ?? false,
+    compareAtPrice: lowestPricedVariant?.compareAtPrice ?? null,
     inStock: availableVariants.length > 0,
   };
 }
@@ -140,6 +156,8 @@ async function fetchGuestProduct(
     image: product.images[0]?.url ?? null,
     imageAlt: product.images[0]?.alt || product.name,
     price: product.priceRange?.min ?? null,
+    regularPrice: product.priceRange?.min ?? null,
+    hasDiscount: false,
     compareAtPrice: null,
     inStock: product.inStock,
   };
@@ -399,16 +417,20 @@ export function WishlistPage({
 
                   <div className="mt-3 min-h-12">
                     {item.price !== null ? (
-                      <>
+                      item.hasDiscount ? (
+                        <>
+                          <p className="text-xs text-brand-muted line-through">
+                            {formatPrice(item.regularPrice ?? item.price)}
+                          </p>
+                          <p className="mt-1 text-sm font-semibold text-brand-olive">
+                            {formatPrice(item.price)}
+                          </p>
+                        </>
+                      ) : (
                         <p className="text-sm font-semibold text-brand-olive">
                           {formatPrice(item.price)}
                         </p>
-                        {item.compareAtPrice !== null && (
-                          <p className="mt-1 text-xs text-brand-muted line-through">
-                            {formatPrice(item.compareAtPrice)}
-                          </p>
-                        )}
-                      </>
+                      )
                     ) : (
                       <p className="text-xs text-brand-muted">
                         قیمت در صفحه محصول

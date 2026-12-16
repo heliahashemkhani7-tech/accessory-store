@@ -114,6 +114,11 @@ export function StorefrontProductDetails({
     );
   }, [product.variants, selectedValues]);
 
+  const hasSelectedVariantDiscount = Boolean(
+    selectedVariant?.hasDiscount &&
+    selectedVariant.regularPrice > selectedVariant.price,
+  );
+
   const images = product.images;
   const selectedImage = images[selectedImageIndex] ?? images[0] ?? null;
   const maxQuantity = selectedVariant
@@ -332,7 +337,7 @@ export function StorefrontProductDetails({
                 </div>
               )}
 
-              {product.variants.some((variant) => variant.hasDiscount) ? (
+              {hasSelectedVariantDiscount ? (
                 <span className="absolute right-4 top-4 rounded-full bg-brand-rose-gold-soft px-4 py-2 text-xs font-medium text-brand-rose-gold">
                   دارای تخفیف
                 </span>

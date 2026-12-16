@@ -1,4 +1,5 @@
 import { prisma } from "@/shared/database/prisma";
+import { resolveVariantPricing } from "@/shared/utils/variant-pricing";
 import { categoryModule } from "@/features/categories/category.module";
 import { bannerModule } from "@/features/content/banner.module";
 
@@ -71,18 +72,24 @@ export class PrismaStorefrontRepository {
 
     const homepageProducts = products.map((product) => {
       const variants = product.variants.map((variant) => {
-        const hasValidDiscount =
-          variant.discountIsActive &&
-          variant.discountPrice !== null &&
-          variant.discountStartsAt !== null &&
-          variant.discountEndsAt !== null &&
-          variant.discountStartsAt <= now &&
-          variant.discountEndsAt >= now;
-
         const regularPrice = Number(variant.price);
-        const effectivePrice = hasValidDiscount
-          ? Number(variant.discountPrice)
-          : regularPrice;
+        const pricing = resolveVariantPricing(
+          {
+            price: regularPrice,
+            compareAtPrice:
+              variant.compareAtPrice === null
+                ? null
+                : Number(variant.compareAtPrice),
+            discountPrice:
+              variant.discountPrice === null
+                ? null
+                : Number(variant.discountPrice),
+            discountIsActive: variant.discountIsActive,
+            discountStartsAt: variant.discountStartsAt,
+            discountEndsAt: variant.discountEndsAt,
+          },
+          now,
+        );
 
         const availableQuantity = variant.inventory
           ? Math.max(
@@ -93,13 +100,9 @@ export class PrismaStorefrontRepository {
           : 0;
 
         return {
-          price: effectivePrice,
-          compareAtPrice: hasValidDiscount
-            ? regularPrice
-            : variant.compareAtPrice !== null
-              ? Number(variant.compareAtPrice)
-              : null,
-          hasDiscount: hasValidDiscount,
+          price: pricing.price,
+          compareAtPrice: pricing.compareAtPrice,
+          hasDiscount: pricing.hasDiscount,
           availableQuantity,
         };
       });

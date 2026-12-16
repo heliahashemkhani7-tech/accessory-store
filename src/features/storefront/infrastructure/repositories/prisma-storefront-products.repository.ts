@@ -1,4 +1,5 @@
 import { prisma } from "@/shared/database/prisma";
+import { resolveVariantPricing } from "@/shared/utils/variant-pricing";
 import { categoryModule } from "@/features/categories/category.module";
 import type { StorefrontProductFilters } from "../../presentation/schemas/storefront-product.schema";
 
@@ -195,18 +196,24 @@ export class PrismaStorefrontProductsRepository {
 
     const filteredProducts = products.flatMap((product) => {
       const variants = product.variants.map((variant) => {
-        const hasValidDiscount =
-          variant.discountIsActive &&
-          variant.discountPrice !== null &&
-          variant.discountStartsAt !== null &&
-          variant.discountEndsAt !== null &&
-          variant.discountStartsAt <= now &&
-          variant.discountEndsAt >= now;
-
         const regularPrice = Number(variant.price);
-        const price = hasValidDiscount
-          ? Number(variant.discountPrice)
-          : regularPrice;
+        const pricing = resolveVariantPricing(
+          {
+            price: regularPrice,
+            compareAtPrice:
+              variant.compareAtPrice === null
+                ? null
+                : Number(variant.compareAtPrice),
+            discountPrice:
+              variant.discountPrice === null
+                ? null
+                : Number(variant.discountPrice),
+            discountIsActive: variant.discountIsActive,
+            discountStartsAt: variant.discountStartsAt,
+            discountEndsAt: variant.discountEndsAt,
+          },
+          now,
+        );
 
         const availableQuantity = variant.inventory
           ? Math.max(
@@ -220,14 +227,10 @@ export class PrismaStorefrontProductsRepository {
           id: variant.id,
           sku: variant.sku,
           name: variant.name,
-          price,
-          regularPrice,
-          compareAtPrice: hasValidDiscount
-            ? regularPrice
-            : variant.compareAtPrice !== null
-              ? Number(variant.compareAtPrice)
-              : null,
-          hasDiscount: hasValidDiscount,
+          price: pricing.price,
+          regularPrice: pricing.regularPrice,
+          compareAtPrice: pricing.compareAtPrice,
+          hasDiscount: pricing.hasDiscount,
           availableQuantity,
           attributes: variant.attributes.map((item) => ({
 
@@ -364,7 +367,16 @@ export class PrismaStorefrontProductsRepository {
         ];
       });
 
-      const lowestPriceVariant = matchingVariants.reduce(
+      const availableMatchingVariants = matchingVariants.filter(
+        (variant) => variant.availableQuantity > 0,
+      );
+
+      const variantsForDisplay =
+        availableMatchingVariants.length > 0
+          ? availableMatchingVariants
+          : matchingVariants;
+
+      const lowestPriceVariant = variantsForDisplay.reduce(
         (lowest, current) =>
           current.price < lowest.price ? current : lowest,
       );

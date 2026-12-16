@@ -1,4 +1,5 @@
 import { prisma } from "@/shared/database/prisma";
+import { resolveVariantPricing } from "@/shared/utils/variant-pricing";
 import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 
@@ -134,18 +135,24 @@ export class PrismaStorefrontProductDetailsRepository {
     const now = new Date();
 
     const variants = product.variants.map((variant) => {
-      const hasValidDiscount =
-        variant.discountIsActive &&
-        variant.discountPrice !== null &&
-        variant.discountStartsAt !== null &&
-        variant.discountEndsAt !== null &&
-        variant.discountStartsAt <= now &&
-        variant.discountEndsAt >= now;
-
       const regularPrice = Number(variant.price);
-      const price = hasValidDiscount
-        ? Number(variant.discountPrice)
-        : regularPrice;
+      const pricing = resolveVariantPricing(
+        {
+          price: regularPrice,
+          compareAtPrice:
+            variant.compareAtPrice === null
+              ? null
+              : Number(variant.compareAtPrice),
+          discountPrice:
+            variant.discountPrice === null
+              ? null
+              : Number(variant.discountPrice),
+          discountIsActive: variant.discountIsActive,
+          discountStartsAt: variant.discountStartsAt,
+          discountEndsAt: variant.discountEndsAt,
+        },
+        now,
+      );
 
       const availableQuantity = variant.inventory
         ? Math.max(
@@ -159,20 +166,12 @@ export class PrismaStorefrontProductDetailsRepository {
         id: variant.id,
         sku: variant.sku,
         name: variant.name,
-        price,
-        regularPrice,
-        compareAtPrice: hasValidDiscount
-          ? regularPrice
-          : variant.compareAtPrice !== null
-            ? Number(variant.compareAtPrice)
-            : null,
-        hasDiscount: hasValidDiscount,
-        discountStartsAt: hasValidDiscount
-          ? variant.discountStartsAt
-          : null,
-        discountEndsAt: hasValidDiscount
-          ? variant.discountEndsAt
-          : null,
+        price: pricing.price,
+        regularPrice: pricing.regularPrice,
+        compareAtPrice: pricing.compareAtPrice,
+        hasDiscount: pricing.hasDiscount,
+        discountStartsAt: pricing.hasDiscount ? variant.discountStartsAt : null,
+        discountEndsAt: pricing.hasDiscount ? variant.discountEndsAt : null,
         availableQuantity,
         inStock: availableQuantity > 0,
         attributes: variant.attributes.map((item) => ({
