@@ -9,6 +9,7 @@ import { withApiHandler } from "@/shared/http/api-handler";
 
 export const GET = withApiHandler(async () => {
   await requireAdmin();
+  await bannerModule.syncScheduledStatuses();
   return successResponse(await bannerModule.list(true));
 });
 
@@ -20,12 +21,13 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid banner data.",
+      message: "اطلاعات واردشده برای بنر معتبر نیست.",
       statusCode: 400,
     });
   }
 
   const banner = await bannerModule.create(validation.data);
 
-  return successResponse(banner, "Banner created successfully.", 201);
+  return successResponse(banner, "بنر با موفقیت ایجاد شد.", 201);
 });
+

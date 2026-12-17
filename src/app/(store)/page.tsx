@@ -1,4 +1,4 @@
-import { storefrontModule } from "@/features/storefront/storefront.module";
+﻿import { storefrontModule } from "@/features/storefront/storefront.module";
 
 import { HeroSection } from "@/components/store/home/hero-section";
 import { CategorySection } from "@/components/store/home/category-section";
@@ -6,7 +6,7 @@ import { NewArrivalsSection } from "@/components/store/home/new-arrivals-section
 import { PromotionalBannersSection } from "@/components/store/home/promotional-banners-section";
 import { BrandStorySection } from "@/components/store/home/brand-story-section";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const { products, categories, banners } =

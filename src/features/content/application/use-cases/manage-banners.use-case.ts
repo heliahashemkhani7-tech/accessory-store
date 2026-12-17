@@ -1,4 +1,4 @@
-import { AppError } from "@/shared/errors/app-error";
+﻿import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 import type {
   BannerRepository,
@@ -25,6 +25,10 @@ export class ManageBannersUseCase {
     private readonly mediaVerifier: MediaVerifier,
   ) {}
 
+  syncScheduledStatuses(now = new Date()) {
+    return this.repository.syncScheduledStatuses(now);
+  }
+
   list(includeInactive = false) {
     return this.repository.findMany(includeInactive);
   }
@@ -33,7 +37,7 @@ export class ManageBannersUseCase {
     const banner = await this.repository.findById(id);
 
     if (!banner) {
-      throw bannerError("Banner was not found.", 404);
+      throw bannerError("بنر موردنظر پیدا نشد.", 404);
     }
 
     return banner;
@@ -42,7 +46,7 @@ export class ManageBannersUseCase {
   private validateDateRange(startsAt?: Date | null, endsAt?: Date | null) {
     if (startsAt && endsAt && endsAt < startsAt) {
       throw bannerError(
-        "The banner end date cannot be earlier than its start date.",
+        "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.",
         400,
       );
     }
@@ -52,7 +56,7 @@ export class ManageBannersUseCase {
     const isValid = await this.mediaVerifier.executeByUrl(mediaId, image);
 
     if (!isValid) {
-      throw bannerError("Banner image media is invalid.", 400);
+      throw bannerError("تصویر انتخاب‌شده معتبر نیست.", 400);
     }
   }
 
@@ -77,11 +81,11 @@ export class ManageBannersUseCase {
     this.validateDateRange(startsAt, endsAt);
 
     if (input.mediaId === null && existing.mediaId !== null) {
-      throw bannerError("An existing banner media ID cannot be cleared.", 400);
+      throw bannerError("شناسه رسانه بنر موجود قابل حذف نیست.", 400);
     }
 
     if (image !== existing.image && !input.mediaId) {
-      throw bannerError("A valid media ID is required for a new banner image.", 400);
+      throw bannerError("برای تصویر جدید، شناسه رسانه معتبر الزامی است.", 400);
     }
 
     if (input.mediaId !== undefined && input.mediaId !== null) {
@@ -96,3 +100,4 @@ export class ManageBannersUseCase {
     return this.repository.delete(id);
   }
 }
+
