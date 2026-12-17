@@ -1,4 +1,4 @@
-import { prisma } from "@/shared/database/prisma";
+﻿import { prisma } from "@/shared/database/prisma";
 import type {
   BannerRepository,
   CreateBannerInput,
@@ -28,6 +28,55 @@ export class PrismaBannerRepository implements BannerRepository {
     });
   }
 
+
+  async syncScheduledStatuses(now = new Date()): Promise<number> {
+    const scheduledCondition = {
+      OR: [
+        { startsAt: { not: null } },
+        { endsAt: { not: null } },
+      ],
+    };
+
+    const activated = await prisma.banner.updateMany({
+      where: {
+        isActive: false,
+        AND: [
+          scheduledCondition,
+          {
+            OR: [
+              { startsAt: null },
+              { startsAt: { lte: now } },
+            ],
+          },
+          {
+            OR: [
+              { endsAt: null },
+              { endsAt: { gt: now } },
+            ],
+          },
+        ],
+      },
+      data: { isActive: true },
+    });
+
+    const deactivated = await prisma.banner.updateMany({
+      where: {
+        isActive: true,
+        AND: [
+          scheduledCondition,
+          {
+            OR: [
+              { startsAt: { gt: now } },
+              { endsAt: { lte: now } },
+            ],
+          },
+        ],
+      },
+      data: { isActive: false },
+    });
+
+    return activated.count + deactivated.count;
+  }
   async findById(id: string): Promise<BannerEntity | null> {
     return prisma.banner.findUnique({
       where: { id },
@@ -66,3 +115,4 @@ export class PrismaBannerRepository implements BannerRepository {
     });
   }
 }
+

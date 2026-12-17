@@ -1,4 +1,4 @@
-import type { BannerEntity } from "../entities/banner.entity";
+﻿import type { BannerEntity } from "../entities/banner.entity";
 
 export type CreateBannerInput = {
   title?: string | null;
@@ -19,7 +19,9 @@ export type UpdateBannerInput = Partial<Omit<CreateBannerInput, "mediaId">> & {
 export interface BannerRepository {
   findMany(includeInactive?: boolean): Promise<BannerEntity[]>;
   findById(id: string): Promise<BannerEntity | null>;
+  syncScheduledStatuses(now?: Date): Promise<number>;
   create(input: CreateBannerInput): Promise<BannerEntity>;
   update(id: string, input: UpdateBannerInput): Promise<BannerEntity>;
   delete(id: string): Promise<BannerEntity>;
 }
+

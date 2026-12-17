@@ -30,7 +30,7 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid banner data.",
+        message: "اطلاعات واردشده برای بنر معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -42,7 +42,7 @@ export const PATCH = withApiHandler(
       await cleanupBannerImage(existingBanner.image);
     }
 
-    return successResponse(banner, "Banner updated successfully.");
+    return successResponse(banner, "بنر با موفقیت ویرایش شد.");
   },
 );
 
@@ -57,6 +57,6 @@ export const DELETE = withApiHandler(
 
     await cleanupBannerImage(existingBanner.image);
 
-    return successResponse(banner, "Banner deleted successfully.");
+    return successResponse(banner, "بنر با موفقیت حذف شد.");
   },
 );

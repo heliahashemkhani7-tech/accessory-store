@@ -1,9 +1,9 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 
 const bannerFields = z.object({
   title: z.string().trim().max(120).nullable().optional(),
   subtitle: z.string().trim().max(250).nullable().optional(),
-  image: z.string().trim().min(1, "این فیلد اجباری است.").url("آدرس تصویر معتبر نیست."),
+  image: z.string().trim().min(1, "تصویر بنر الزامی است.").url("آدرس تصویر معتبر نیست."),
   mediaId: z.string().trim().min(1).nullable().optional(),
   link: z.string().trim().max(2048).nullable().optional(),
   isActive: z.boolean().optional(),

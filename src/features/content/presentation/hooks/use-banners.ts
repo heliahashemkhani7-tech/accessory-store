@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   useMutation,
@@ -51,7 +51,7 @@ async function request<T>(
   const result = (await response.json()) as ApiResponse<T>;
 
   if (!response.ok || !result.success) {
-    throw new Error(result.message || "خطا در ارتباط با سرور");
+    throw new Error(result.message || "ارتباط با سرور با مشکل مواجه شد.");
   }
 
   return result.data;
