@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { auth } from "@/auth";
 import {
   ImageIcon,
   LayoutDashboard,
@@ -29,7 +30,8 @@ const managementSections = [
   },
   {
     title: "مدیریت دسته‌بندی‌ها",
-    description: "ایجاد، ویرایش و مدیریت دسته‌بندی‌های اصلی و زیر‌دسته‌های فروشگاه",
+    description:
+      "ایجاد، ویرایش و مدیریت دسته‌بندی‌های اصلی و زیر‌دسته‌های فروشگاه",
     href: "/dashboard/categories",
     icon: Tags,
   },
@@ -41,7 +43,11 @@ const managementSections = [
   },
 ];
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const session = await auth();
+  const isReza =
+    session?.user?.email?.toLowerCase() === "thisisrezaaghaee@gmail.com";
+
   return (
     <div className="space-y-8">
       <div>
@@ -53,7 +59,9 @@ export default function DashboardPage() {
         <h1 className="text-2xl font-semibold">پنل مدیریت GEMMA</h1>
 
         <p className="mt-2 text-sm text-muted-foreground">
-          به بخش مدیریت فروشگاه خوش آمدید.
+          {isReza
+            ? "آقا رضا! خوش اومدین به فروشگاه خودتون رئیس😎، می‌گفتین گاوی گوسفندی چیزی سر ببریم براتون "
+            : "به بخش مدیریت فروشگاه خوش آمدید."}
         </p>
       </div>
 
