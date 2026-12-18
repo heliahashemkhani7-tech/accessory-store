@@ -3,6 +3,14 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   useCategories,
   useCreateCategory,
   useDeactivateCategory,
@@ -52,7 +60,9 @@ function getDescendantIds(
 
 function getErrorMessage(error: unknown) {
   const message =
-    error instanceof Error ? error.message : "خطایی هنگام ذخیره اطلاعات رخ داد.";
+    error instanceof Error
+      ? error.message
+      : "خطایی هنگام ذخیره اطلاعات رخ داد.";
 
   const messages: Record<string, string> = {
     "A category with this slug already exists.":
@@ -60,8 +70,7 @@ function getErrorMessage(error: unknown) {
     "Category hierarchy cannot exceed three levels.":
       "عمق دسته‌بندی نمی‌تواند بیشتر از سه سطح باشد.",
     "Parent category was not found.": "دسته والد انتخاب‌شده معتبر نیست.",
-    "A category cannot be its own parent.":
-      "یک دسته نمی‌تواند والد خودش باشد.",
+    "A category cannot be its own parent.": "یک دسته نمی‌تواند والد خودش باشد.",
     "This parent would create a category cycle.":
       "این انتخاب باعث ایجاد چرخه در ساختار دسته‌بندی می‌شود.",
   };
@@ -85,8 +94,7 @@ function CategoryRow({
   const children = categories
     .filter((item) => item.parentId === category.id)
     .sort(
-      (a, b) =>
-        a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, "fa"),
+      (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, "fa"),
     );
 
   return (
@@ -104,7 +112,10 @@ function CategoryRow({
 
           <div className="min-w-0">
             <p className="font-medium">{category.name}</p>
-            <p dir="ltr" className="mt-1 text-right text-xs text-muted-foreground">
+            <p
+              dir="ltr"
+              className="mt-1 text-right text-xs text-muted-foreground"
+            >
               {category.slug}
             </p>
           </div>
@@ -180,7 +191,9 @@ export function CategoryManagement() {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
-  const [deactivateTarget, setDeactivateTarget] = useState<Category | null>(null);
+  const [deactivateTarget, setDeactivateTarget] = useState<Category | null>(
+    null,
+  );
   const [form, setForm] = useState<CategoryForm>(emptyForm);
   const [formError, setFormError] = useState("");
 
@@ -307,7 +320,7 @@ export function CategoryManagement() {
     : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 ">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">مدیریت دسته‌بندی‌ها</h1>
@@ -386,16 +399,24 @@ export function CategoryManagement() {
       </div>
 
       {dialogOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="category-dialog-title"
-            className="my-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border bg-background p-6 shadow-xl"
+        <Dialog
+          open={dialogOpen}
+          onOpenChange={(open) => {
+            if (!open && !isSaving) setDialogOpen(false);
+          }}
+        >
+          <DialogContent
+            dir="rtl"
+            className="max-h-[90vh] overflow-y-auto sm:max-w-lg overflow-hidden"
           >
-            <h2 id="category-dialog-title" className="mb-5 text-lg font-semibold">
-              {editingCategory ? "ویرایش دسته‌بندی" : "ایجاد دسته‌بندی جدید"}
-            </h2>
+            <DialogHeader className="text-right">
+              <DialogTitle>
+                {editingCategory ? "ویرایش دسته‌بندی" : "ایجاد دسته‌بندی جدید"}
+              </DialogTitle>
+              <DialogDescription>
+                اطلاعات دسته‌بندی را وارد یا ویرایش کنید.
+              </DialogDescription>
+            </DialogHeader>
 
             <form noValidate onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
@@ -435,7 +456,10 @@ export function CategoryManagement() {
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="category-description" className="text-sm font-medium">
+                <label
+                  htmlFor="category-description"
+                  className="text-sm font-medium"
+                >
                   توضیحات
                 </label>
                 <textarea
@@ -451,7 +475,10 @@ export function CategoryManagement() {
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="category-parent" className="text-sm font-medium">
+                <label
+                  htmlFor="category-parent"
+                  className="text-sm font-medium"
+                >
                   دسته والد
                 </label>
                 <select
@@ -477,7 +504,10 @@ export function CategoryManagement() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <label htmlFor="category-order" className="text-sm font-medium">
+                  <label
+                    htmlFor="category-order"
+                    className="text-sm font-medium"
+                  >
                     ترتیب نمایش
                   </label>
                   <input
@@ -540,36 +570,37 @@ export function CategoryManagement() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </DialogContent>
+        </Dialog>
       )}
 
       {deactivateTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="deactivate-category-title"
-            className="w-full max-w-md rounded-xl border bg-background p-6 shadow-xl"
-          >
-            <h2 id="deactivate-category-title" className="text-lg font-semibold">
-              غیرفعال‌سازی دسته‌بندی
-            </h2>
-
-            <p className="mt-3 text-sm leading-7 text-muted-foreground">
-              آیا از غیرفعال‌سازی «{deactivateTarget.name}» اطمینان دارید؟
-              این عملیات دسته را حذف نمی‌کند.
-            </p>
+        <Dialog
+          open={Boolean(deactivateTarget)}
+          onOpenChange={(open) => {
+            if (!open && !deactivateCategory.isPending) {
+              setDeactivateTarget(null);
+            }
+          }}
+        >
+          <DialogContent dir="rtl" className="sm:max-w-md">
+            <DialogHeader className="text-right">
+              <DialogTitle>غیرفعال‌سازی دسته‌بندی</DialogTitle>
+              <DialogDescription>
+                آیا از غیرفعال‌سازی «{deactivateTarget.name}» اطمینان دارید؟ این
+                عملیات دسته را حذف نمی‌کند.
+              </DialogDescription>
+            </DialogHeader>
 
             {descendantCount > 0 && (
-              <p className="mt-3 rounded-lg bg-destructive/10 p-3 text-sm leading-7 text-destructive">
-                این دسته {descendantCount} زیر‌دسته در سطوح پایین‌تر دارد.
-                با غیرفعال‌شدن والد، این زیر‌دسته‌ها نیز در فروشگاه نمایش داده
+              <p className="rounded-lg bg-destructive/10 p-3 text-sm leading-7 text-destructive">
+                این دسته {descendantCount} زیر‌دسته در سطوح پایین‌تر دارد. با
+                غیرفعال‌شدن والد، این زیر‌دسته‌ها نیز در فروشگاه نمایش داده
                 نخواهند شد؛ هرچند وضعیت ثبت‌شده آن‌ها تغییر نمی‌کند.
               </p>
             )}
 
-            <div className="mt-6 flex justify-end gap-3 border-t pt-4">
+            <DialogFooter className="flex-row justify-start">
               <button
                 type="button"
                 onClick={() => setDeactivateTarget(null)}
@@ -589,10 +620,32 @@ export function CategoryManagement() {
                   ? "در حال انجام..."
                   : "تأیید غیرفعال‌سازی"}
               </button>
-            </div>
-          </div>
-        </div>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
+
+      <div className="mt-6 flex justify-end gap-3 border-t pt-4">
+        <button
+          type="button"
+          onClick={() => setDeactivateTarget(null)}
+          disabled={deactivateCategory.isPending}
+          className="rounded-lg border px-4 py-2.5 text-sm"
+        >
+          انصراف
+        </button>
+
+        <button
+          type="button"
+          onClick={handleDeactivate}
+          disabled={deactivateCategory.isPending}
+          className="rounded-lg bg-destructive px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {deactivateCategory.isPending
+            ? "در حال انجام..."
+            : "تأیید غیرفعال‌سازی"}
+        </button>
+      </div>
     </div>
   );
 }

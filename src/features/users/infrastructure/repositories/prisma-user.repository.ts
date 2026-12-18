@@ -2,6 +2,7 @@ import { prisma } from "@/shared/database/prisma";
 import type {
   UserDetails,
   UserListItem,
+  UserProfile,
   UserRole,
 } from "../../domain/entities/user.entity";
 import type {
@@ -166,4 +167,34 @@ export class PrismaUserRepository implements UserRepository {
 
     return updatedUser;
   }
-}
+
+  async findProfileById(id: string): Promise<UserProfile | null> {
+    const user = await prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        image: true,
+        role: true,
+        createdAt: true,
+      },
+    });
+
+    return user;
+  }
+
+  async updateProfileName(id: string, name: string): Promise<UserProfile> {
+    return prisma.user.update({
+      where: { id },
+      data: { name },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        image: true,
+        role: true,
+        createdAt: true,
+      },
+    });
+  }}

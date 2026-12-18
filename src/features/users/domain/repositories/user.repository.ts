@@ -25,4 +25,6 @@ export interface UserRepository {
   findRoleById(id: string): Promise<UserRole | null>;
   countAdmins(): Promise<number>;
   updateRole(id: string, role: UserRole): Promise<UserDetails>;
+  findProfileById(id: string): Promise<import("../entities/user.entity").UserProfile | null>;
+  updateProfileName(id: string, name: string): Promise<import("../entities/user.entity").UserProfile>;
 }

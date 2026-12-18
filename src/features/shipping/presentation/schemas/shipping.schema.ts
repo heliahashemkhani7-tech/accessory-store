@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 
 export const createShippingMethodSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -31,4 +31,6 @@ export const updateShipmentSchema = z.object({
   ]),
   trackingCode: z.string().trim().max(100).optional().nullable(),
   note: z.string().trim().max(2000).optional().nullable(),
+  reason: z.string().trim().max(500).optional().nullable(),
 });
+

@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+﻿import { NextRequest } from "next/server";
 
 import { shippingModule } from "@/features/shipping/shipping.module";
 import {
@@ -53,7 +53,7 @@ export const POST = withApiHandler(
 
 export const PATCH = withApiHandler(
   async (request: NextRequest, context: RouteContext) => {
-    await requireAdmin();
+    const session = await requireAdmin();
 
     const { orderId } = await context.params;
 
@@ -80,8 +80,10 @@ export const PATCH = withApiHandler(
     const shipment = await shippingModule.updateShipment({
       orderId,
       ...validation.data,
+      changedById: session.user.id,
     });
 
     return successResponse(shipment, "Shipment updated successfully.");
   },
 );
+

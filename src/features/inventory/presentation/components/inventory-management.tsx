@@ -1,6 +1,14 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 
 import {
@@ -194,103 +202,121 @@ export function InventoryManagement({ variantId }: Props) {
         )}
       </div>
 
-      {operation && (
-        <div
-          className="space-y-3 rounded-lg border bg-background p-4"
-          onKeyDown={(event) => {
-            if (
-              event.key === "Enter" &&
-              event.target instanceof HTMLInputElement
-            ) {
-              event.preventDefault();
-              event.stopPropagation();
-              void handleSubmit();
-            }
-          }}
+      <Dialog
+        open={Boolean(operation)}
+        onOpenChange={(open) => {
+          if (!open) closeOperation();
+        }}
+      >
+        <DialogContent
+          dir="rtl"
+          className="max-h-[90vh] overflow-y-auto sm:max-w-lg"
         >
-          <h5 className="font-semibold">
-            {operation === "initial"
-              ? "ثبت موجودی اولیه"
-              : operation === "increase"
-                ? "افزایش موجودی"
-                : operation === "decrease"
-                  ? "کاهش موجودی"
-                  : "تنظیم حداقل موجودی هشدار"}
-          </h5>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor={`inventory-quantity-${variantId}`}
-              className="text-sm"
-            >
+          <DialogHeader>
+            <DialogTitle>
               {operation === "initial"
-                ? "تعداد موجودی اولیه"
+                ? "ثبت موجودی اولیه"
                 : operation === "increase"
-                  ? "تعداد برای افزایش"
+                  ? "افزایش موجودی"
                   : operation === "decrease"
-                    ? "تعداد برای کاهش"
-                    : "حداقل تعداد هشدار"}
-            </label>
-            <input
-              id={`inventory-quantity-${variantId}`}
-              type="number"
-              min={operation === "initial" || operation === "threshold" ? 0 : 1}
-              step="1"
-              value={quantity}
-              onChange={(event) => {
-                setQuantity(event.target.value);
-                setFormError("");
-              }}
-              className="h-10 w-full rounded-md border px-3 text-sm"
-            />
-          </div>
+                    ? "کاهش موجودی"
+                    : "تنظیم حداقل موجودی هشدار"}
+            </DialogTitle>
+            <DialogDescription>
+              مقدار موردنظر و توضیحات عملیات را وارد کنید.
+            </DialogDescription>
+          </DialogHeader>
 
-          {operation !== "threshold" && (
-            <div className="space-y-1.5">
-              <label
-                htmlFor={`inventory-note-${variantId}`}
-                className="text-sm"
-              >
-                توضیحات عملیات
-              </label>
-              <textarea
-                id={`inventory-note-${variantId}`}
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-                maxLength={2000}
-                rows={2}
-                className="w-full rounded-md border bg-background p-3 text-sm"
-                placeholder="توضیحات اختیاری..."
-              />
+          {operation && (
+            <div
+              className="space-y-4"
+              onKeyDown={(event) => {
+                if (
+                  event.key === "Enter" &&
+                  event.target instanceof HTMLInputElement
+                ) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  void handleSubmit();
+                }
+              }}
+            >
+              <div className="space-y-1.5">
+                <label
+                  htmlFor={`inventory-quantity-${variantId}`}
+                  className="text-sm font-medium"
+                >
+                  {operation === "initial"
+                    ? "تعداد موجودی اولیه"
+                    : operation === "increase"
+                      ? "تعداد برای افزایش"
+                      : operation === "decrease"
+                        ? "تعداد برای کاهش"
+                        : "حداقل تعداد هشدار"}
+                </label>
+                <input
+                  id={`inventory-quantity-${variantId}`}
+                  type="number"
+                  min={operation === "initial" || operation === "threshold" ? 0 : 1}
+                  step="1"
+                  value={quantity}
+                  onChange={(event) => {
+                    setQuantity(event.target.value);
+                    setFormError("");
+                  }}
+                  className="h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none transition focus:border-primary"
+                />
+              </div>
+
+              {operation !== "threshold" && (
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor={`inventory-note-${variantId}`}
+                    className="text-sm font-medium"
+                  >
+                    توضیحات عملیات
+                  </label>
+                  <textarea
+                    id={`inventory-note-${variantId}`}
+                    value={note}
+                    onChange={(event) => setNote(event.target.value)}
+                    maxLength={2000}
+                    rows={3}
+                    className="w-full rounded-lg border bg-background p-3 text-sm outline-none transition focus:border-primary"
+                    placeholder="توضیحات اختیاری..."
+                  />
+                </div>
+              )}
+
+              {formError && (
+                <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+                  {formError}
+                </p>
+              )}
+
+              <div className="flex justify-end gap-2 border-t pt-4">
+                <button
+                  type="button"
+                  disabled={isSaving}
+                  onClick={closeOperation}
+                  className="rounded-lg border px-4 py-2 text-sm transition hover:bg-muted disabled:opacity-50"
+                >
+                  انصراف
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleSubmit()}
+                  disabled={isSaving}
+                  className="rounded-lg bg-primary px-5 py-2 text-sm text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
+                >
+                  {isSaving ? "در حال ثبت..." : "ثبت عملیات"}
+                </button>
+              </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
 
-          {formError && (
-            <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              {formError}
-            </p>
-          )}
-
-          <div className="flex justify-end gap-2 border-t pt-3">
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={closeOperation}
-              className="rounded-md border px-4 py-2 text-sm disabled:opacity-50"
-            >
-              انصراف
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleSubmit()}
-              disabled={isSaving}
-              className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
-            >
-              {isSaving ? "در حال ثبت..." : "ثبت عملیات"}
-            </button>
-          </div>
-        </div>
-      )}
       {!inventory ? (
         <div className="space-y-3 rounded-lg border border-dashed p-4 text-center">
           <p className="text-sm text-muted-foreground">
@@ -419,3 +445,4 @@ export function InventoryManagement({ variantId }: Props) {
     </section>
   );
 }
+

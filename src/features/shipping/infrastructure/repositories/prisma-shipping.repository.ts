@@ -1,4 +1,4 @@
-import { prisma } from "@/shared/database/prisma";
+﻿import { prisma } from "@/shared/database/prisma";
 import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 
@@ -208,84 +208,157 @@ export class PrismaShippingRepository implements ShippingRepository {
     });
   }
   async updateShipment(input: UpdateShipmentInput) {
-    return prisma.$transaction(async (tx) => {
-      const shipment = await tx.shipment.findFirst({
-        where: { orderId: input.orderId },
-      });
-
-      if (!shipment) {
-        throw notFound("Shipment was not found.");
-      }
-
-      if (
-        !allowedShipmentTransitions[shipment.status].includes(input.status)
-      ) {
-        throw conflict(
-          `Shipment status cannot change from ${shipment.status} to ${input.status}.`,
-        );
-      }
-
-      if (input.status === "SHIPPED" && !(
-        input.trackingCode?.trim() || shipment.trackingCode?.trim()
-      )) {
-        throw conflict("A tracking code is required before shipping.");
-      }
-
-      const now = new Date();
-
-      const shipmentUpdated = await tx.shipment.updateMany({
-        where: {
-          id: shipment.id,
-          status: shipment.status,
-        },
-        data: {
-          status: input.status,
-          ...(input.trackingCode !== undefined
-            ? { trackingCode: input.trackingCode }
-            : {}),
-          ...(input.note !== undefined ? { note: input.note } : {}),
-          ...(input.status === "SHIPPED" ? { shippedAt: now } : {}),
-          ...(input.status === "DELIVERED" ? { deliveredAt: now } : {}),
-        },
-      });
-
-      if (shipmentUpdated.count !== 1) {
-        throw conflict("Shipment status was changed by another request.");
-      }
-
-      const updatedShipment = await tx.shipment.findUnique({
-        where: { id: shipment.id },
-        include: shipmentInclude,
-      });
-
-      if (!updatedShipment) {
-        throw notFound("Shipment was not found.");
-      }
-
-      if (input.status === "SHIPPED" || input.status === "DELIVERED") {
-        const orderStatus =
-          input.status === "SHIPPED" ? "SHIPPED" : "DELIVERED";
-
-        const expectedStatus =
-          input.status === "SHIPPED" ? "PROCESSING" : "SHIPPED";
-
-        const orderUpdated = await tx.order.updateMany({
-          where: {
-            id: input.orderId,
-            status: expectedStatus,
-          },
-          data: { status: orderStatus },
+    return prisma.$transaction(
+      async (tx) => {
+        const shipment = await tx.shipment.findFirst({
+          where: { orderId: input.orderId },
         });
 
-        if (orderUpdated.count !== 1) {
-          throw conflict("Order status does not match the shipment transition.");
+        if (!shipment) {
+          throw notFound("Shipment was not found.");
         }
-      }
 
-      return toShipmentEntity(updatedShipment);
-    });
+        const statusChanged = input.status !== shipment.status;
+
+        if (
+          statusChanged &&
+          !allowedShipmentTransitions[shipment.status].includes(input.status)
+        ) {
+          throw conflict(
+            `Shipment status cannot change from ${shipment.status} to ${input.status}.`,
+          );
+        }
+
+        const terminalStatuses = [
+          "DELIVERED",
+          "RETURNED",
+          "CANCELLED",
+        ] as const;
+
+        const currentStatusIsFinal = terminalStatuses.includes(
+          shipment.status as (typeof terminalStatuses)[number],
+        );
+
+        const requestedTrackingCode =
+          input.trackingCode === undefined
+            ? undefined
+            : input.trackingCode?.trim() || null;
+
+        const trackingCodeChanged =
+          requestedTrackingCode !== undefined &&
+          requestedTrackingCode !== shipment.trackingCode;
+
+        if (
+          trackingCodeChanged &&
+          (currentStatusIsFinal ||
+            (statusChanged &&
+              terminalStatuses.includes(
+                input.status as (typeof terminalStatuses)[number],
+              )))
+        ) {
+          throw conflict(
+            "امکان تغییر کد رهگیری این مرسوله وجود ندارد؛ وضعیت مرسوله نهایی شده است.",
+          );
+        }
+
+        if (trackingCodeChanged && !requestedTrackingCode) {
+          throw conflict("کد رهگیری ثبت‌شده را نمی‌توان خالی کرد.");
+        }
+
+        if (
+          input.status === "SHIPPED" &&
+          !(
+            requestedTrackingCode?.trim() ||
+            shipment.trackingCode?.trim()
+          )
+        ) {
+          throw conflict("A tracking code is required before shipping.");
+        }
+
+        const now = new Date();
+
+        const shipmentUpdated = await tx.shipment.updateMany({
+          where: {
+            id: shipment.id,
+            status: shipment.status,
+            trackingCode: shipment.trackingCode,
+          },
+          data: {
+            ...(statusChanged ? { status: input.status } : {}),
+            ...(trackingCodeChanged
+              ? { trackingCode: requestedTrackingCode }
+              : {}),
+            ...(input.note !== undefined ? { note: input.note } : {}),
+            ...(statusChanged && input.status === "SHIPPED"
+              ? { shippedAt: now }
+              : {}),
+            ...(statusChanged && input.status === "DELIVERED"
+              ? { deliveredAt: now }
+              : {}),
+          },
+        });
+
+        if (shipmentUpdated.count !== 1) {
+          throw conflict("Shipment was changed by another request.");
+        }
+
+        if (trackingCodeChanged && requestedTrackingCode) {
+          await tx.shipmentTrackingHistory.create({
+            data: {
+              shipmentId: shipment.id,
+              changedById: input.changedById,
+              oldTrackingCode: shipment.trackingCode || "ثبت نشده",
+              newTrackingCode: requestedTrackingCode,
+              reason:
+                input.reason?.trim() ||
+                "به‌روزرسانی کد رهگیری توسط مدیر",
+            },
+          });
+        }
+
+        if (
+          statusChanged &&
+          (input.status === "SHIPPED" ||
+            input.status === "DELIVERED")
+        ) {
+          const orderStatus =
+            input.status === "SHIPPED" ? "SHIPPED" : "DELIVERED";
+
+          const expectedStatus =
+            input.status === "SHIPPED" ? "PROCESSING" : "SHIPPED";
+
+          const orderUpdated = await tx.order.updateMany({
+            where: {
+              id: input.orderId,
+              status: expectedStatus,
+            },
+            data: { status: orderStatus },
+          });
+
+          if (orderUpdated.count !== 1) {
+            throw conflict(
+              "Order status does not match the shipment transition.",
+            );
+          }
+        }
+
+        const updatedShipment = await tx.shipment.findUnique({
+          where: { id: shipment.id },
+          include: shipmentInclude,
+        });
+
+        if (!updatedShipment) {
+          throw notFound("Shipment was not found.");
+        }
+
+        return toShipmentEntity(updatedShipment);
+      },
+      {
+        maxWait: 10000,
+        timeout: 20000,
+      },
+    );
   }
-
   async findShipment(orderId: string): Promise<ShipmentEntity | null> {
     const shipment = await prisma.shipment.findFirst({
       where: { orderId },
@@ -299,3 +372,4 @@ export class PrismaShippingRepository implements ShippingRepository {
     return toShipmentEntity(shipment);
   }
 }
+

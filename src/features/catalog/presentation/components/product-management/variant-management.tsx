@@ -1,6 +1,13 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { InventoryManagement } from "../../../../inventory/presentation/components/inventory-management";
@@ -94,6 +101,7 @@ export function VariantManagement({
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formError, setFormError] = useState("");
   const [expandedVariantId, setExpandedVariantId] = useState<string | null>(null);
+  const [inventoryVariantId, setInventoryVariantId] = useState<string | null>(null);
 
   const availableAttributes = attributes.filter((attribute) =>
     attribute.categoryIds.includes(categoryId),
@@ -426,7 +434,15 @@ export function VariantManagement({
                 </div>
               )}
 
-              <InventoryManagement variantId={variant.id} />
+              <div className="mt-4 flex justify-start">
+                <button
+                  type="button"
+                  onClick={() => setInventoryVariantId(variant.id)}
+                  className="rounded-lg border px-4 py-2 text-sm transition hover:bg-muted"
+                >
+                  مدیریت موجودی
+                </button>
+              </div>
 
               <div className="flex justify-end gap-2 border-t pt-3">
                 <button
@@ -454,9 +470,46 @@ export function VariantManagement({
         </div>
       )}
 
-      {isFormOpen && (
-        <div className="rounded-lg border bg-muted/20 p-4">
-          <div
+      <Dialog
+        open={Boolean(inventoryVariantId)}
+        onOpenChange={(open) => {
+          if (!open) setInventoryVariantId(null);
+        }}
+      >
+        <DialogContent
+          dir="rtl"
+          className="max-h-[90vh] overflow-y-auto sm:max-w-4xl"
+        >
+          <DialogHeader>
+            <DialogTitle>مدیریت موجودی واریانت</DialogTitle>
+            <DialogDescription>
+              مشاهده موجودی، ثبت عملیات و بررسی تاریخچه تغییرات
+            </DialogDescription>
+          </DialogHeader>
+
+          {inventoryVariantId && (
+            <InventoryManagement variantId={inventoryVariantId} />
+          )}
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={isFormOpen}
+        onOpenChange={(open) => {
+          if (!open) closeForm();
+        }}
+      >
+        <DialogContent
+          dir="rtl"
+          className="max-h-[90vh] overflow-y-auto sm:max-w-3xl"
+        >
+          <DialogHeader>
+            <DialogTitle>
+              {editingVariant ? "ویرایش واریانت" : "افزودن واریانت جدید"}
+            </DialogTitle>
+            <DialogDescription>
+              اطلاعات، قیمت و ویژگی‌های این واریانت را وارد کنید.
+            </DialogDescription>
+          </DialogHeader>          <div
             className="space-y-4"
             onKeyDown={(event) => {
               if (
@@ -469,10 +522,6 @@ export function VariantManagement({
               }
             }}
           >
-            <h4 className="font-semibold">
-              {editingVariant ? "ویرایش واریانت" : "افزودن واریانت جدید"}
-            </h4>
-
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label htmlFor="variant-sku" className="text-sm font-medium">
@@ -678,8 +727,11 @@ export function VariantManagement({
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
+
+
+

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -13,6 +13,13 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 import { useAdminOrder } from "../hooks/use-admin-order";
 import {
@@ -101,6 +108,7 @@ export function AdminOrderDetails({
   const [shippingMethodId, setShippingMethodId] = useState("");
   const [trackingCode, setTrackingCode] = useState("");
   const [shipmentNote, setShipmentNote] = useState("");
+  const [shipmentDialogOpen, setShipmentDialogOpen] = useState(false);
 
   const {
     data: order,
@@ -180,6 +188,7 @@ export function AdminOrderDetails({
         onSuccess: () => {
           setTrackingCode("");
           setShipmentNote("");
+          setShipmentDialogOpen(false);
         },
       },
     );
@@ -190,6 +199,15 @@ export function AdminOrderDetails({
       status,
       trackingCode: trackingCode.trim() || undefined,
       note: shipmentNote.trim() || undefined,
+    });
+  }
+
+  function handleTrackingCodeUpdate() {
+    if (!shipment || !trackingCode.trim()) return;
+
+    updateShipmentMutation.mutate({
+      status: shipment.status,
+      trackingCode: trackingCode.trim(),
     });
   }
 
@@ -484,13 +502,38 @@ export function AdminOrderDetails({
         {!shipment && (
           <>
             {canCreateShipment ? (
-              <form
-                onSubmit={handleCreateShipment}
-                className="space-y-4"
-              >
+              <>
                 <p className="text-sm text-[#8A7B78]">
                   برای این سفارش هنوز مرسوله‌ای ثبت نشده است.
                 </p>
+                <Button
+                  type="button"
+                  onClick={() => setShipmentDialogOpen(true)}
+                  className="bg-[#A66F72] text-white hover:bg-[#925D61]"
+                >
+                  ایجاد مرسوله
+                </Button>
+                <Dialog
+                  open={shipmentDialogOpen}
+                  onOpenChange={(open) => {
+                    if (!open && createShipmentMutation.isPending) return;
+                    setShipmentDialogOpen(open);
+                  }}
+                >
+                  <DialogContent
+                    dir="rtl"
+                    className="max-h-[90vh] overflow-y-auto sm:max-w-lg"
+                  >
+                    <DialogHeader>
+                      <DialogTitle>ایجاد مرسوله</DialogTitle>
+                      <DialogDescription>
+                        روش ارسال و اطلاعات مرسوله را وارد کنید.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <form
+                      onSubmit={handleCreateShipment}
+                      className="space-y-4"
+                    >
 
                 <div className="space-y-2">
                   <label
@@ -570,7 +613,10 @@ export function AdminOrderDetails({
                     ? "در حال ایجاد..."
                     : "ایجاد مرسوله"}
                 </Button>
-              </form>
+                    </form>
+    </DialogContent>
+  </Dialog>
+</>
             ) : (
               <p className="text-sm text-[#8A7B78]">
                 ایجاد مرسوله پس از انتقال سفارش به وضعیت «در حال آماده‌سازی» امکان‌پذیر است.
@@ -635,7 +681,7 @@ export function AdminOrderDetails({
                   </label>
                   <input
                     id="shipment-tracking-code"
-                    value={trackingCode}
+                    value={trackingCode || shipment.trackingCode || ""}
                     onChange={(event) =>
                       setTrackingCode(event.target.value)
                     }
@@ -666,6 +712,21 @@ export function AdminOrderDetails({
                 </div>
 
                 <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={
+                      updateShipmentMutation.isPending ||
+                      !trackingCode.trim() ||
+                      trackingCode.trim() === (shipment.trackingCode || "")
+                    }
+                    onClick={handleTrackingCodeUpdate}
+                  >
+                    {updateShipmentMutation.isPending
+                      ? "در حال ثبت..."
+                      : "ثبت کد رهگیری"}
+                  </Button>
+
                   {nextShipmentStatuses.map((status) => (
                     <Button
                       key={status}
@@ -714,3 +775,4 @@ export function AdminOrderDetails({
     </div>
   );
 }
+
