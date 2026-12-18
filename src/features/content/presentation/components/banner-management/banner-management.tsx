@@ -420,28 +420,23 @@ export function BannerManagement() {
         )}
       </div>
 
-      {isDialogOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="banner-dialog-title"
-            className="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border bg-background p-6 shadow-xl"
+            {isDialogOpen && (
+        <Dialog
+          open={isDialogOpen}
+          onOpenChange={(open) => {
+            if (!open) closeDialog();
+          }}
+        >
+          <DialogContent
+            dir="rtl"
+            className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"
           >
-            <div className="mb-6 flex items-center justify-between">
-              <h2 id="banner-dialog-title" className="text-lg font-semibold">
-                {selectedBanner ? "ویرایش بنر" : "افزودن بنر جدید"}
-              </h2>
-
-              <button
-                type="button"
-                onClick={closeDialog}
-                disabled={isSaving || isUploading}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                بستن
-              </button>
-            </div>
+            <DialogHeader className="text-right">
+              <DialogTitle>{selectedBanner ? "ویرایش بنر" : "افزودن بنر جدید"}</DialogTitle>
+              <DialogDescription>
+                اطلاعات و تنظیمات نمایش بنر را وارد یا ویرایش کنید.
+              </DialogDescription>
+            </DialogHeader>
 
             <form noValidate onSubmit={handleSubmit} className="space-y-5">
               <div className="space-y-2">
@@ -643,8 +638,8 @@ export function BannerManagement() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+          </DialogContent>
+        </Dialog>
       )}
 
       <Dialog
@@ -655,7 +650,7 @@ export function BannerManagement() {
           }
         }}
       >
-        <DialogContent showCloseButton={false} dir="rtl">
+        <DialogContent dir="rtl">
           <DialogHeader className="text-right">
             <DialogTitle>حذف بنر</DialogTitle>
             <DialogDescription>

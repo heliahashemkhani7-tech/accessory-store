@@ -7,6 +7,7 @@ import {
   ArrowRight,
   CalendarDays,
   CheckCircle2,
+  Copy,
   Clock3,
   MapPin,
   Package,
@@ -88,6 +89,16 @@ export function MyOrderDetailsPageContent({
 }) {
   const queryClient = useQueryClient();
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [trackingCodeCopyStatus, setTrackingCodeCopyStatus] = useState<"idle" | "copied" | "error">("idle");
+
+  async function handleCopyTrackingCode(trackingCode: string) {
+    try {
+      await navigator.clipboard.writeText(trackingCode);
+      setTrackingCodeCopyStatus("copied");
+    } catch {
+      setTrackingCodeCopyStatus("error");
+    }
+  }
 
   const { data: order, isLoading, isError, error, refetch } =
     useOrderDetails(orderId);
@@ -480,11 +491,31 @@ export function MyOrderDetailsPageContent({
               </div>
             )}
 
-            <div className="flex justify-between gap-3">
+            <div className="flex items-center justify-between gap-3">
               <span className="text-[#8A7B78]">کد رهگیری</span>
-              <span className="font-medium text-[#393130]">
-                {shipment.trackingCode ?? "هنوز ثبت نشده"}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-[#393130]">
+                  {shipment.trackingCode ?? "هنوز ثبت نشده"}
+                </span>
+                {shipment.trackingCode && (
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyTrackingCode(shipment.trackingCode ?? "")}
+                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-[#9A6B5A] transition hover:bg-[#F7F1EE]"
+                  >
+                    {trackingCodeCopyStatus === "copied" ? (
+                      <CheckCircle2 className="size-3.5" />
+                    ) : (
+                      <Copy className="size-3.5" />
+                    )}
+                    {trackingCodeCopyStatus === "copied"
+                      ? "کپی شد"
+                      : trackingCodeCopyStatus === "error"
+                        ? "کپی ناموفق"
+                        : "کپی"}
+                  </button>
+                )}
+              </div>
             </div>
 
             {shipment.shippedAt && (

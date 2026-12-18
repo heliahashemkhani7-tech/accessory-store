@@ -17,21 +17,22 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  accounts               Account[]
-  sessions               Session[]
-  cart                   Cart?
-  wishlist               Wishlist?
+  accounts                Account[]
+  sessions                Session[]
+  cart                    Cart?
+  wishlist                Wishlist?
   commerceMerges          GuestCommerceMerge[]
-  orders                 Order[]
-  addresses              Address[]
-  discountUsages         DiscountUsage[]
-  reviews                Review[]
-  posts                  Post[]
-  postComments           PostComment[]
-  notifications          Notification[]
-  notificationPreference NotificationPreference?
-  medias                 Media[]                 @relation("MediaUploader")
-  role                   Role                    @default(CUSTOMER)
+  orders                  Order[]
+  shipmentTrackingChanges ShipmentTrackingHistory[]
+  addresses               Address[]
+  discountUsages          DiscountUsage[]
+  reviews                 Review[]
+  posts                   Post[]
+  postComments            PostComment[]
+  notifications           Notification[]
+  notificationPreference  NotificationPreference?
+  medias                  Media[]                   @relation("MediaUploader")
+  role                    Role                      @default(CUSTOMER)
 
   avatarMediaId String?
   avatarMedia   Media?  @relation("UserAvatar", fields: [avatarMediaId], references: [id], onDelete: Restrict)
@@ -564,12 +565,31 @@ model Shipment {
   order          Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
   shippingMethod ShippingMethod? @relation(fields: [shippingMethodId], references: [id], onDelete: SetNull)
 
+  trackingHistory ShipmentTrackingHistory[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([orderId])
   @@index([status])
   @@index([trackingCode])
+}
+
+model ShipmentTrackingHistory {
+  id              String  @id @default(cuid())
+  shipmentId      String
+  changedById     String
+  oldTrackingCode String?
+  newTrackingCode String
+  reason          String  @db.Text
+
+  shipment  Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  changedBy User     @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@index([shipmentId, createdAt])
+  @@index([changedById])
 }
 
 // ================================

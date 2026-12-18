@@ -29,3 +29,12 @@ export type UserDetails = {
     createdAt: Date;
   }[];
 };
+
+export type UserProfile = {
+  id: string;
+  name: string | null;
+  email: string;
+  image: string | null;
+  role: UserRole;
+  createdAt: Date;
+};

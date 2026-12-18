@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
@@ -65,13 +65,12 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2"
+                className="absolute end-3 top-3 z-10 size-8 rounded-full border border-border/70 bg-background text-muted-foreground shadow-sm transition-all hover:bg-muted hover:text-foreground"
                 size="icon-sm"
               />
             }
           >
-            <XIcon
-            />
+            <XIcon className="size-4" strokeWidth={1.8} />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}
@@ -109,10 +108,20 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>
-          Close
-        </DialogPrimitive.Close>
-      )}
+          <DialogPrimitive.Close
+            data-slot="dialog-close"
+            render={
+              <Button
+                variant="ghost"
+                className="absolute end-3 top-3 z-10 size-8 rounded-full border border-border/70 bg-background text-muted-foreground shadow-sm transition-all hover:bg-muted hover:text-foreground"
+                size="icon-sm"
+              />
+            }
+          >
+            <XIcon className="size-4" strokeWidth={1.8} />
+            <span className="sr-only">Close</span>
+          </DialogPrimitive.Close>
+        )}
     </div>
   )
 }
@@ -158,3 +167,5 @@ export {
   DialogTitle,
   DialogTrigger,
 }
+
+

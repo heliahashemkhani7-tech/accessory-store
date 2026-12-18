@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   useMutation,
@@ -105,7 +105,7 @@ async function createAdminShipment(
 }
 
 async function updateAdminShipment(
-  input: UpdateShipmentInput,
+  input: Omit<UpdateShipmentInput, "orderId" | "changedById"> & { orderId: string },
 ): Promise<ShipmentApiData> {
   const { orderId, ...body } = input;
 
@@ -162,7 +162,7 @@ export function useUpdateAdminShipment(orderId: string) {
 
   return useMutation({
     mutationFn: (
-      input: Omit<UpdateShipmentInput, "orderId">,
+      input: Omit<UpdateShipmentInput, "orderId" | "changedById">,
     ) => updateAdminShipment({ orderId, ...input }),
     onSuccess: invalidate,
   });

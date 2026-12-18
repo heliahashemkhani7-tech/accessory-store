@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   ShipmentEntity,
   ShipmentStatus,
   ShippingMethodEntity,
@@ -31,6 +31,8 @@ export type UpdateShipmentInput = {
   status: ShipmentStatus;
   trackingCode?: string | null;
   note?: string | null;
+  reason?: string | null;
+  changedById: string;
 };
 
 export interface ShippingRepository {
@@ -41,3 +43,4 @@ export interface ShippingRepository {
   updateShipment(input: UpdateShipmentInput): Promise<ShipmentEntity>;
   findShipment(orderId: string): Promise<ShipmentEntity | null>;
 }
+
