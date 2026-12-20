@@ -1,4 +1,4 @@
-﻿import { prisma } from "@/shared/database/prisma";
+import { prisma } from "@/shared/database/prisma";
 import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 
@@ -58,7 +58,7 @@ async function ensureTagsExist(tagIds: string[]): Promise<void> {
   if (uniqueTagIds.length !== tagIds.length) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Duplicate tag IDs are not allowed.",
+      message: "شناسه برچسب‌ها نباید تکراری باشند.",
       statusCode: 400,
     });
   }
@@ -74,7 +74,7 @@ async function ensureTagsExist(tagIds: string[]): Promise<void> {
   if (count !== uniqueTagIds.length) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "One or more selected tags do not exist.",
+      message: "یک یا چند مورد از برچسب‌های انتخاب‌شده وجود ندارند.",
       statusCode: 400,
     });
   }

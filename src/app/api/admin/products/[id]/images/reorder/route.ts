@@ -23,7 +23,7 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid product image reorder information.",
+        message: "اطلاعات مرتب‌سازی تصاویر محصول معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -32,6 +32,6 @@ export const PATCH = withApiHandler(
 
     await productImageModule.reorder.execute(id, imageId, targetImageId);
 
-    return successResponse(null, "Product images reordered successfully.");
+    return successResponse(null, "ترتیب تصاویر محصول با موفقیت تغییر کرد.");
   },
 );

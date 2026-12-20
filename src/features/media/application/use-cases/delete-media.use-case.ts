@@ -25,7 +25,7 @@ export class DeleteMediaUseCase {
     if (!media) {
       throw new AppError({
         code: ERROR_CODES.NOT_FOUND,
-        message: "Media not found.",
+        message: "رسانه موردنظر پیدا نشد.",
         statusCode: 404,
       });
     }
@@ -35,7 +35,7 @@ export class DeleteMediaUseCase {
     if (isInUse) {
       throw new AppError({
         code: ERROR_CODES.CONFLICT,
-        message: "This media is currently in use and cannot be deleted.",
+        message: "این رسانه در حال استفاده است و امکان حذف آن وجود ندارد.",
         statusCode: 409,
       });
     }

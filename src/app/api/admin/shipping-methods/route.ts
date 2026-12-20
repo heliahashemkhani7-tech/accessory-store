@@ -27,12 +27,12 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid shipping method data.",
+      message: "اطلاعات روش ارسال معتبر نیست.",
       statusCode: 400,
     });
   }
 
   const method = await shippingModule.createMethod(validation.data);
 
-  return successResponse(method, "Shipping method created successfully.");
+  return successResponse(method, "روش ارسال با موفقیت ایجاد شد.");
 });

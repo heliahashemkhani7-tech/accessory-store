@@ -20,7 +20,7 @@ export const GET = withApiHandler(
     if (!z.string().trim().min(1).safeParse(id).success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid page ID.",
+        message: "شناسه صفحه معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -37,7 +37,7 @@ export const PATCH = withApiHandler(
     if (!z.string().trim().min(1).safeParse(id).success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid page ID.",
+        message: "شناسه صفحه معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -47,14 +47,14 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid page data.",
+        message: "اطلاعات صفحه معتبر نیست.",
         statusCode: 400,
       });
     }
 
     const page = await pageModule.update(id, validation.data);
 
-    return successResponse(page, "Page updated successfully.");
+    return successResponse(page, "صفحه با موفقیت ویرایش شد.");
   },
 );
 
@@ -66,13 +66,13 @@ export const DELETE = withApiHandler(
     if (!z.string().trim().min(1).safeParse(id).success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid page ID.",
+        message: "شناسه صفحه معتبر نیست.",
         statusCode: 400,
       });
     }
 
     const page = await pageModule.delete(id);
 
-    return successResponse(page, "Page deleted successfully.");
+    return successResponse(page, "صفحه با موفقیت حذف شد.");
   },
 );

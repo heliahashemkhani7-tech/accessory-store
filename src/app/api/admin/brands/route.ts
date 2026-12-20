@@ -1,4 +1,4 @@
-﻿import { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 import { brandModule } from "@/features/brands/brand.module";
 import { createBrandSchema } from "@/features/brands/presentation/schemas/brand.schema";
 import { requireAdmin } from "@/shared/auth/authorization";
@@ -20,12 +20,12 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid brand data.",
+      message: "اطلاعات برند معتبر نیست.",
       statusCode: 400,
     });
   }
 
   const brand = await brandModule.create(validation.data);
 
-  return successResponse(brand, "Brand created successfully.", 201);
+  return successResponse(brand, "برند با موفقیت ایجاد شد.", 201);
 });

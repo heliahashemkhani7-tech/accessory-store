@@ -27,7 +27,7 @@ export class ManagePagesUseCase {
     const page = await this.repository.findById(id);
 
     if (!page) {
-      throw pageError("Page was not found.", 404);
+      throw pageError("صفحه موردنظر پیدا نشد.", 404);
     }
 
     return page;
@@ -37,7 +37,7 @@ export class ManagePagesUseCase {
     const page = await this.repository.findBySlug(slug);
 
     if (!page || !page.isPublished) {
-      throw pageError("Page was not found.", 404);
+      throw pageError("صفحه موردنظر پیدا نشد.", 404);
     }
 
     return page;
@@ -48,7 +48,7 @@ export class ManagePagesUseCase {
 
     if (existing && existing.id !== excludeId) {
       throw pageError(
-        "A page with this slug already exists.",
+        "صفحه‌ای با این شناسه متنی از قبل وجود دارد.",
         409,
         ERROR_CODES.CONFLICT,
       );

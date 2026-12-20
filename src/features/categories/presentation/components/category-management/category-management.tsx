@@ -75,7 +75,7 @@ function getErrorMessage(error: unknown) {
       "این انتخاب باعث ایجاد چرخه در ساختار دسته‌بندی می‌شود.",
   };
 
-  return messages[message] ?? message;
+  return messages[message] ?? "عملیات با مشکل مواجه شد.";
 }
 
 function CategoryRow({

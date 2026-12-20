@@ -19,7 +19,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid wishlist product data.",
+      message: "اطلاعات محصول برای افزودن به علاقه‌مندی‌ها معتبر نیست.",
       statusCode: 400,
     });
   }
@@ -31,7 +31,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
 
   return successResponse(
     wishlist,
-    "Product added to wishlist successfully.",
+    "محصول با موفقیت به علاقه‌مندی‌ها اضافه شد.",
     201,
   );
 });

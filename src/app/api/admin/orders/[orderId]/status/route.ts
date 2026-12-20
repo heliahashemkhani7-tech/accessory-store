@@ -27,7 +27,7 @@ export const PATCH = withApiHandler(
     if (!idValidation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid order ID.",
+        message: "شناسه سفارش معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -39,7 +39,7 @@ export const PATCH = withApiHandler(
     if (!bodyValidation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid order status.",
+        message: "وضعیت سفارش معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -49,6 +49,6 @@ export const PATCH = withApiHandler(
       status: bodyValidation.data.status,
     });
 
-    return successResponse(order, "Order status updated successfully.");
+    return successResponse(order, "وضعیت سفارش با موفقیت ویرایش شد.");
   },
 );

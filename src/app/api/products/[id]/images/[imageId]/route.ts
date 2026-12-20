@@ -48,7 +48,7 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid product image update information.",
+        message: "اطلاعات ویرایش تصویر محصول معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -59,7 +59,7 @@ export const PATCH = withApiHandler(
       validation.data,
     );
 
-    return successResponse(image, "Product image updated successfully.");
+    return successResponse(image, "تصویر محصول با موفقیت ویرایش شد.");
   },
 );
 
@@ -73,6 +73,6 @@ export const DELETE = withApiHandler(
 
     await productImageModule.delete.execute(id, imageId);
 
-    return successResponse(null, "Product image deleted successfully.");
+    return successResponse(null, "تصویر محصول با موفقیت حذف شد.");
   },
 );

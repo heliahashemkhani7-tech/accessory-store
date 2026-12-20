@@ -1,4 +1,4 @@
-﻿import { prisma } from "@/shared/database/prisma";
+import { prisma } from "@/shared/database/prisma";
 import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 
@@ -15,7 +15,7 @@ import type {
   ShippingMethodEntity,
 } from "../../domain/entities/shipping.entity";
 
-function notFound(message = "Shipping information was not found.") {
+function notFound(message = "اطلاعات ارسال موردنظر پیدا نشد.") {
   return new AppError({
     code: ERROR_CODES.NOT_FOUND,
     message,
@@ -119,7 +119,7 @@ export class PrismaShippingRepository implements ShippingRepository {
     });
 
     if (!existing) {
-      throw notFound("Shipping method was not found.");
+      throw notFound("روش ارسال موردنظر پیدا نشد.");
     }
 
     const method = await prisma.shippingMethod.update({
@@ -155,11 +155,11 @@ export class PrismaShippingRepository implements ShippingRepository {
       });
 
       if (!order) {
-        throw notFound("Order was not found.");
+        throw notFound("سفارش موردنظر پیدا نشد.");
       }
 
       if (order.status !== "PROCESSING") {
-        throw conflict("A shipment can only be created for an order in PROCESSING status.");
+        throw conflict("فقط برای سفارش در حال پردازش می‌توان مرسوله ایجاد کرد.");
       }
 
       const existing = await tx.shipment.findFirst({
@@ -167,7 +167,7 @@ export class PrismaShippingRepository implements ShippingRepository {
       });
 
       if (existing) {
-        throw conflict("A shipment already exists for this order.");
+        throw conflict("برای این سفارش قبلاً مرسوله ایجاد شده است.");
       }
 
       if (
@@ -175,14 +175,14 @@ export class PrismaShippingRepository implements ShippingRepository {
         input.shippingMethodId &&
         order.shippingMethodId !== input.shippingMethodId
       ) {
-        throw conflict("Shipment must use the shipping method selected at checkout.");
+        throw conflict("مرسوله باید با روش ارسال انتخاب‌شده هنگام ثبت سفارش مطابقت داشته باشد.");
       }
 
       const selectedMethodId =
         order.shippingMethodId ?? input.shippingMethodId ?? null;
 
       if (!selectedMethodId) {
-        throw conflict("This order does not have a shipping method.");
+        throw conflict("برای این سفارش روش ارسالی ثبت نشده است.");
       }
 
       const method = await tx.shippingMethod.findUnique({
@@ -190,7 +190,7 @@ export class PrismaShippingRepository implements ShippingRepository {
       });
 
       if (!method) {
-        throw conflict("The selected shipping method no longer exists.");
+        throw conflict("روش ارسال انتخاب‌شده دیگر وجود ندارد.");
       }
 
       const shipment = await tx.shipment.create({
@@ -215,7 +215,7 @@ export class PrismaShippingRepository implements ShippingRepository {
         });
 
         if (!shipment) {
-          throw notFound("Shipment was not found.");
+          throw notFound("مرسوله موردنظر پیدا نشد.");
         }
 
         const statusChanged = input.status !== shipment.status;
@@ -272,7 +272,7 @@ export class PrismaShippingRepository implements ShippingRepository {
             shipment.trackingCode?.trim()
           )
         ) {
-          throw conflict("A tracking code is required before shipping.");
+          throw conflict("پیش از ارسال مرسوله، ثبت کد رهگیری الزامی است.");
         }
 
         const now = new Date();
@@ -299,7 +299,7 @@ export class PrismaShippingRepository implements ShippingRepository {
         });
 
         if (shipmentUpdated.count !== 1) {
-          throw conflict("Shipment was changed by another request.");
+          throw conflict("این مرسوله هم‌زمان توسط درخواست دیگری تغییر کرده است.");
         }
 
         if (trackingCodeChanged && requestedTrackingCode) {
@@ -337,7 +337,7 @@ export class PrismaShippingRepository implements ShippingRepository {
 
           if (orderUpdated.count !== 1) {
             throw conflict(
-              "Order status does not match the shipment transition.",
+              "وضعیت سفارش با تغییر وضعیت مرسوله مطابقت ندارد.",
             );
           }
         }
@@ -348,7 +348,7 @@ export class PrismaShippingRepository implements ShippingRepository {
         });
 
         if (!updatedShipment) {
-          throw notFound("Shipment was not found.");
+          throw notFound("مرسوله موردنظر پیدا نشد.");
         }
 
         return toShipmentEntity(updatedShipment);

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -57,7 +57,7 @@ function getErrorMessage(error: unknown) {
     "Brand was not found.": "برند موردنظر پیدا نشد.",
   };
 
-  return messages[message] ?? message;
+  return messages[message] ?? "عملیات با مشکل مواجه شد.";
 }
 
 export function BrandManagement() {

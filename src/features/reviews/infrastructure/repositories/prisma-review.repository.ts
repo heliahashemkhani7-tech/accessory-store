@@ -57,7 +57,7 @@ export class PrismaReviewRepository implements ReviewRepository {
     if (!product) {
       throw new AppError({
         code: ERROR_CODES.NOT_FOUND,
-        message: "Active product not found.",
+        message: "محصول فعال موردنظر پیدا نشد.",
         statusCode: 404,
       });
     }
@@ -83,7 +83,7 @@ export class PrismaReviewRepository implements ReviewRepository {
       if (!orderItem || orderItem.order.userId !== input.userId) {
         throw new AppError({
           code: ERROR_CODES.NOT_FOUND,
-          message: "Order item not found.",
+          message: "قلم سفارش موردنظر پیدا نشد.",
           statusCode: 404,
         });
       }
@@ -91,7 +91,7 @@ export class PrismaReviewRepository implements ReviewRepository {
       if (orderItem.productId !== input.productId) {
         throw new AppError({
           code: ERROR_CODES.CONFLICT,
-          message: "Order item does not belong to this product.",
+          message: "قلم سفارش انتخاب‌شده متعلق به این محصول نیست.",
           statusCode: 409,
         });
       }
@@ -99,7 +99,7 @@ export class PrismaReviewRepository implements ReviewRepository {
       if (orderItem.order.status !== "DELIVERED") {
         throw new AppError({
           code: ERROR_CODES.CONFLICT,
-          message: "Only delivered orders can receive verified reviews.",
+          message: "ثبت دیدگاه تأییدشده فقط برای سفارش‌های تحویل‌شده امکان‌پذیر است.",
           statusCode: 409,
         });
       }
@@ -107,7 +107,7 @@ export class PrismaReviewRepository implements ReviewRepository {
       if (orderItem.review) {
         throw new AppError({
           code: ERROR_CODES.CONFLICT,
-          message: "A review already exists for this order item.",
+          message: "برای این قلم سفارش، قبلاً دیدگاه ثبت شده است.",
           statusCode: 409,
         });
       }
@@ -132,7 +132,7 @@ export class PrismaReviewRepository implements ReviewRepository {
       if (isPrismaErrorCode(error, "P2002")) {
         throw new AppError({
           code: ERROR_CODES.CONFLICT,
-          message: "A review already exists for this order item.",
+          message: "برای این قلم سفارش، قبلاً دیدگاه ثبت شده است.",
           statusCode: 409,
         });
       }
@@ -259,7 +259,7 @@ export class PrismaReviewRepository implements ReviewRepository {
       if (isPrismaErrorCode(error, "P2025")) {
         throw new AppError({
           code: ERROR_CODES.NOT_FOUND,
-          message: "Review not found.",
+          message: "دیدگاه موردنظر پیدا نشد.",
           statusCode: 404,
         });
       }
@@ -277,7 +277,7 @@ export class PrismaReviewRepository implements ReviewRepository {
       if (isPrismaErrorCode(error, "P2025")) {
         throw new AppError({
           code: ERROR_CODES.NOT_FOUND,
-          message: "Review not found.",
+          message: "دیدگاه موردنظر پیدا نشد.",
           statusCode: 404,
         });
       }

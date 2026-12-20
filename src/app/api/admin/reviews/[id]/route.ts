@@ -24,7 +24,7 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid review status.",
+        message: "وضعیت دیدگاه معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -34,7 +34,7 @@ export const PATCH = withApiHandler(
       validation.data.status,
     );
 
-    return successResponse(review, "Review status updated successfully.");
+    return successResponse(review, "وضعیت دیدگاه با موفقیت ویرایش شد.");
   },
 );
 
@@ -45,6 +45,6 @@ export const DELETE = withApiHandler(
     const { id } = await context.params;
     const review = await reviewsModule.delete(id);
 
-    return successResponse(review, "Review deleted successfully.");
+    return successResponse(review, "دیدگاه با موفقیت حذف شد.");
   },
 );

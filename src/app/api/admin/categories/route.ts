@@ -1,4 +1,4 @@
-﻿import { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 import { categoryModule } from "@/features/categories/category.module";
 import { createCategorySchema } from "@/features/categories/presentation/schemas/category.schema";
 import { requireAdmin } from "@/shared/auth/authorization";
@@ -19,11 +19,11 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid category data.",
+      message: "اطلاعات دسته‌بندی معتبر نیست.",
       statusCode: 400,
     });
   }
 
   const category = await categoryModule.create(validation.data);
-  return successResponse(category, "Category created successfully.", 201);
+  return successResponse(category, "دسته‌بندی با موفقیت ایجاد شد.", 201);
 });

@@ -20,12 +20,12 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid page data.",
+      message: "اطلاعات صفحه معتبر نیست.",
       statusCode: 400,
     });
   }
 
   const page = await pageModule.create(validation.data);
 
-  return successResponse(page, "Page created successfully.", 201);
+  return successResponse(page, "صفحه با موفقیت ایجاد شد.", 201);
 });

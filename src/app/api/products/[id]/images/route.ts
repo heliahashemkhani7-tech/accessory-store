@@ -44,7 +44,7 @@ export const POST = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid product image information.",
+        message: "اطلاعات تصویر محصول معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -54,6 +54,6 @@ export const POST = withApiHandler(
       validation.data,
     );
 
-    return successResponse(image, "Product image added successfully.", 201);
+    return successResponse(image, "تصویر محصول با موفقیت اضافه شد.", 201);
   },
 );

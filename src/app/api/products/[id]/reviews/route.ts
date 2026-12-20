@@ -27,7 +27,7 @@ export const GET = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid review query parameters.",
+        message: "پارامترهای جست‌وجوی دیدگاه معتبر نیستند.",
         statusCode: 400,
       });
     }
@@ -54,7 +54,7 @@ export const POST = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid review data.",
+        message: "اطلاعات دیدگاه معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -67,7 +67,7 @@ export const POST = withApiHandler(
 
     return successResponse(
       { id: review.id, status: review.status },
-      "Review submitted and awaiting approval.",
+      "دیدگاه شما ثبت شد و در انتظار تأیید است.",
       201,
     );
   },

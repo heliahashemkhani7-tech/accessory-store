@@ -1,4 +1,4 @@
-﻿import { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 
 import { shippingModule } from "@/features/shipping/shipping.module";
 import {
@@ -25,7 +25,7 @@ export const POST = withApiHandler(
     if (!orderId?.trim()) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid order ID.",
+        message: "شناسه سفارش معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -37,7 +37,7 @@ export const POST = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid shipment data.",
+        message: "اطلاعات مرسوله معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -47,7 +47,7 @@ export const POST = withApiHandler(
       ...validation.data,
     });
 
-    return successResponse(shipment, "Shipment created successfully.");
+    return successResponse(shipment, "مرسوله با موفقیت ایجاد شد.");
   },
 );
 
@@ -60,7 +60,7 @@ export const PATCH = withApiHandler(
     if (!orderId?.trim()) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid order ID.",
+        message: "شناسه سفارش معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -72,7 +72,7 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid shipment data.",
+        message: "اطلاعات مرسوله معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -83,7 +83,7 @@ export const PATCH = withApiHandler(
       changedById: session.user.id,
     });
 
-    return successResponse(shipment, "Shipment updated successfully.");
+    return successResponse(shipment, "مرسوله با موفقیت ویرایش شد.");
   },
 );
 

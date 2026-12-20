@@ -21,7 +21,7 @@ export const DELETE = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid wishlist item ID.",
+        message: "شناسه محصول در علاقه‌مندی‌ها معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -33,7 +33,7 @@ export const DELETE = withApiHandler(
 
     return successResponse(
       wishlist,
-      "Wishlist item removed successfully.",
+      "محصول با موفقیت از علاقه‌مندی‌ها حذف شد.",
     );
   },
 );

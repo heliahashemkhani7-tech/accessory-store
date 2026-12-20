@@ -1,4 +1,4 @@
-﻿import { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 import { attributeModule } from "@/features/attributes/attribute.module";
 import { createAttributeSchema } from "@/features/attributes/presentation/schemas/attribute.schema";
 import { requireAdmin } from "@/shared/auth/authorization";
@@ -20,14 +20,14 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid attribute data.",
+      message: "اطلاعات ویژگی معتبر نیست.",
       statusCode: 400,
     });
   }
 
   return successResponse(
     await attributeModule.create(validation.data),
-    "Attribute created successfully.",
+    "ویژگی با موفقیت ایجاد شد.",
     201,
   );
 });

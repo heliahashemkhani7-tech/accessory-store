@@ -17,7 +17,7 @@ export const GET = withApiHandler(
     if (!z.string().trim().min(1).safeParse(slug).success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid page slug.",
+        message: "شناسه متنی صفحه معتبر نیست.",
         statusCode: 400,
       });
     }

@@ -18,7 +18,7 @@ export const GET = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid review query parameters.",
+      message: "پارامترهای جست‌وجوی دیدگاه معتبر نیستند.",
       statusCode: 400,
     });
   }

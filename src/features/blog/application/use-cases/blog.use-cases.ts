@@ -102,7 +102,7 @@ export class BlogUseCases {
 
     if (mediaId === null && coverImage !== null) {
       throw blogError(
-        "A post media ID cannot be cleared while its cover image remains.",
+        "تا زمانی که تصویر جلد نوشته وجود دارد، شناسه رسانه آن را نمی‌توان حذف کرد.",
         400,
       );
     }

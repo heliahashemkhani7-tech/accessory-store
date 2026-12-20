@@ -17,7 +17,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid coupon data.",
+      message: "اطلاعات کد تخفیف معتبر نیست.",
       statusCode: 400,
     });
   }
@@ -27,5 +27,5 @@ export const POST = withApiHandler(async (request: NextRequest) => {
     code: validation.data.code,
   });
 
-  return successResponse(result, "Coupon validated successfully.");
+  return successResponse(result, "کد تخفیف با موفقیت بررسی شد.");
 });
