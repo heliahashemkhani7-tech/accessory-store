@@ -301,6 +301,12 @@ export function StoreNavigation() {
       children: [],
     },
     {
+      id: "blog",
+      title: "بلاگ",
+      url: "/blog",
+      children: [],
+    },
+    {
       id: "about",
       title: "درباره ما",
       url: "/about",

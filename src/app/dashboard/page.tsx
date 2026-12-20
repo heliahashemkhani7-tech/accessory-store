@@ -1,7 +1,9 @@
 import Link from "next/link";
 import {
+  BookOpen,
   ImageIcon,
   LayoutDashboard,
+  MessageSquare,
   Package,
   ShoppingBag,
   Tag,
@@ -11,37 +13,46 @@ import {
 
 const managementSections = [
   {
-    title: "┘à╪»█î╪▒█î╪¬ ┘à╪¡╪╡┘ê┘ä╪º╪¬",
-    description: "┘à╪»█î╪▒█î╪¬ ┘à╪¡╪╡┘ê┘ä╪º╪¬╪î ╪¬┘å┘ê╪╣ΓÇî┘ç╪º ┘ê ┘à┘ê╪¼┘ê╪»█î ┘ü╪▒┘ê╪┤┌»╪º┘ç",
+    title: "مدیریت محصولات",
+    description: "مدیریت محصولات، تنوع‌ها و موجودی فروشگاه",
     href: "/dashboard/products",
     icon: Package,
   },
+  {
+    title: "مدیریت مقالات وبلاگ",
+    description: "ایجاد، ویرایش، انتشار و مدیریت مقالات",
+    href: "/dashboard/blog",
+    icon: BookOpen,
+  },
+
+
   {
     title: "مدیریت پیام‌های تماس",
     description: "مشاهده و پیگیری پیام‌های ارسال‌شده از صفحه تماس با ما",
     href: "/dashboard/contact-messages",
     icon: MessageSquare,
-  },  {
-    title: "┘à╪»█î╪▒█î╪¬ ╪│┘ü╪º╪▒╪┤ΓÇî┘ç╪º",
-    description: "┘à╪┤╪º┘ç╪»┘ç ┘ê ┘╛█î┌»█î╪▒█î ╪│┘ü╪º╪▒╪┤ΓÇî┘ç╪º█î ┘à╪┤╪¬╪▒█î╪º┘å",
+  },
+  {
+    title: "مدیریت سفارش‌ها",
+    description: "مشاهده و پیگیری سفارش‌های مشتریان",
     href: "/dashboard/orders",
     icon: ShoppingBag,
   },
   {
-    title: "┘à╪»█î╪▒█î╪¬ ┌⌐╪º╪▒╪¿╪▒╪º┘å",
-    description: "┘à╪┤╪º┘ç╪»┘ç ┘ê ┘à╪»█î╪▒█î╪¬ ╪¡╪│╪º╪¿ΓÇî┘ç╪º█î ┌⌐╪º╪▒╪¿╪▒█î",
+    title: "مدیریت کاربران",
+    description: "مشاهده و مدیریت حساب‌های کاربری",
     href: "/dashboard/users",
     icon: Users,
   },
   {
-    title: "┘à╪»█î╪▒█î╪¬ ╪»╪│╪¬┘çΓÇî╪¿┘å╪»█îΓÇî┘ç╪º",
-    description: "╪º█î╪¼╪º╪»╪î ┘ê█î╪▒╪º█î╪┤ ┘ê ┘à╪»█î╪▒█î╪¬ ╪»╪│╪¬┘çΓÇî╪¿┘å╪»█îΓÇî┘ç╪º█î ╪º╪╡┘ä█î ┘ê ╪▓█î╪▒ΓÇî╪»╪│╪¬┘çΓÇî┘ç╪º█î ┘ü╪▒┘ê╪┤┌»╪º┘ç",
+    title: "مدیریت دسته‌بندی‌ها",
+    description: "ایجاد، ویرایش و مدیریت دسته‌بندی‌های اصلی و زیر‌دسته‌های فروشگاه",
     href: "/dashboard/categories",
     icon: Tags,
   },
   {
-    title: "┘à╪»█î╪▒█î╪¬ ╪¿┘å╪▒┘ç╪º",
-    description: "╪º█î╪¼╪º╪»╪î ┘ê█î╪▒╪º█î╪┤╪î ╪¡╪░┘ü ┘ê ┘à╪»█î╪▒█î╪¬ ╪¬╪╡╪º┘ê█î╪▒ ╪¿┘å╪▒┘ç╪º█î ┘ü╪▒┘ê╪┤┌»╪º┘ç",
+    title: "مدیریت بنرها",
+    description: "ایجاد، ویرایش، حذف و مدیریت تصاویر بنرهای فروشگاه",
     href: "/dashboard/banners",
     icon: ImageIcon,
   },
@@ -54,23 +65,24 @@ const managementSections = [
 ];
 
 export default function DashboardPage() {
+
   return (
     <div className="space-y-8">
       <div>
         <div className="mb-2 flex items-center gap-2 text-muted-foreground">
           <LayoutDashboard className="size-4" />
-          <span className="text-sm">╪»╪º╪┤╪¿┘ê╪▒╪»</span>
+          <span className="text-sm">داشبورد</span>
         </div>
 
-        <h1 className="text-2xl font-semibold">┘╛┘å┘ä ┘à╪»█î╪▒█î╪¬ GEMMA</h1>
+        <h1 className="text-2xl font-semibold">پنل مدیریت GEMMA</h1>
 
         <p className="mt-2 text-sm text-muted-foreground">
-          ╪¿┘ç ╪¿╪«╪┤ ┘à╪»█î╪▒█î╪¬ ┘ü╪▒┘ê╪┤┌»╪º┘ç ╪«┘ê╪┤ ╪ó┘à╪»█î╪».
+          به بخش مدیریت فروشگاه خوش آمدید.
         </p>
       </div>
 
       <section>
-        <h2 className="mb-4 text-lg font-medium">╪¿╪«╪┤ΓÇî┘ç╪º█î ┘à╪»█î╪▒█î╪¬</h2>
+        <h2 className="mb-4 text-lg font-medium">بخش‌های مدیریت</h2>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {managementSections.map((section) => {

@@ -1,6 +1,13 @@
+import Link from "next/link";
 import { auth } from "@/auth";
 import { requireAdmin } from "@/shared/auth/authorization";
 import { redirect } from "next/navigation";
+
+const dashboardNavigation = [
+  { href: "/dashboard", label: "داشبورد" },
+
+
+];
 
 export default async function DashboardLayout({
   children,
@@ -37,6 +44,20 @@ export default async function DashboardLayout({
           </span>
         </div>
       </header>
+
+      <nav className="border-b bg-background">
+        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 sm:px-6">
+          {dashboardNavigation.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="shrink-0 rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
 
       <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
         {children}
