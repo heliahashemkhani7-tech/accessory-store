@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { auth } from "@/auth";
 import {
+  BookOpen,
   ImageIcon,
   LayoutDashboard,
   MessageSquare,
   Package,
   ShoppingBag,
-  Tags,
   Tag,
+  Tags,
   Users,
 } from "lucide-react";
 
@@ -19,11 +19,18 @@ const managementSections = [
     icon: Package,
   },
   {
+    title: "مدیریت مقالات وبلاگ",
+    description: "ایجاد، ویرایش، انتشار و مدیریت مقالات",
+    href: "/dashboard/blog",
+    icon: BookOpen,
+  },
+  {
     title: "مدیریت پیام‌های تماس",
     description: "مشاهده و پیگیری پیام‌های ارسال‌شده از صفحه تماس با ما",
     href: "/dashboard/contact-messages",
     icon: MessageSquare,
-  },  {
+  },
+  {
     title: "مدیریت سفارش‌ها",
     description: "مشاهده و پیگیری سفارش‌های مشتریان",
     href: "/dashboard/orders",
@@ -56,11 +63,7 @@ const managementSections = [
   },
 ];
 
-export default async function DashboardPage() {
-  const session = await auth();
-  const isReza =
-    session?.user?.email?.toLowerCase() === "thisisrezaaghaee@gmail.com";
-
+export default function DashboardPage() {
   return (
     <div className="space-y-8">
       <div>
@@ -72,9 +75,7 @@ export default async function DashboardPage() {
         <h1 className="text-2xl font-semibold">پنل مدیریت GEMMA</h1>
 
         <p className="mt-2 text-sm text-muted-foreground">
-          {isReza
-            ? "آقا رضا! خوش اومدین به فروشگاه خودتون رئیس😎، می‌گفتین گاوی گوسفندی چیزی سر ببریم براتون "
-            : "به بخش مدیریت فروشگاه خوش آمدید."}
+          به بخش مدیریت فروشگاه خوش آمدید.
         </p>
       </div>
 
