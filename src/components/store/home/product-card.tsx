@@ -38,7 +38,7 @@ type ProductCardProps =
 const tomanFormatter = new Intl.NumberFormat("fa-IR");
 
 function formatPrice(price: number) {
-  return `${tomanFormatter.format(price)} ØªÙˆÙ…Ø§Ù†`;
+  return `${tomanFormatter.format(price)} تومان`;
 }
 
 export function ProductCard(props: ProductCardProps) {
@@ -73,7 +73,7 @@ export function ProductCard(props: ProductCardProps) {
     <article
       role="link"
       tabIndex={0}
-      aria-label={`Ù…Ø´Ø§Ù‡Ø¯Ù‡ Ø¬Ø²Ø¦ÛŒØ§Øª ${product.name}`}
+      aria-label={`مشاهده جزئیات ${product.name}`}
       onClick={handleCardClick}
       onKeyDown={handleCardKeyDown}
       className="min-w-0 cursor-pointer rounded-2xl border border-brand-line bg-card p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-olive sm:p-3 lg:p-4"
@@ -90,7 +90,7 @@ export function ProductCard(props: ProductCardProps) {
           />
         ) : (
           <span className="flex h-full items-center justify-center text-xs text-brand-muted">
-            ØªØµÙˆÛŒØ± Ù…Ø­ØµÙˆÙ„ Ù…ÙˆØ¬ÙˆØ¯ Ù†ÛŒØ³Øª
+            تصویر محصول موجود نیست
           </span>
         )}
       </div>
@@ -99,11 +99,11 @@ export function ProductCard(props: ProductCardProps) {
         <div className="mb-2 flex min-h-5 items-center justify-between gap-2">
           {product.hasDiscount ? (
             <span className="rounded-full bg-brand-rose-gold-soft px-2.5 py-0.5 text-[10px] font-medium text-brand-rose-gold">
-              ØªØ®ÙÛŒÙ
+              تخفیف
             </span>
           ) : null}
           {!product.inStock ? (
-            <span className="text-[10px] text-brand-danger">Ù†Ø§Ù…ÙˆØ¬ÙˆØ¯</span>
+            <span className="text-[10px] text-brand-danger">ناموجود</span>
           ) : null}
         </div>
       ) : null}
