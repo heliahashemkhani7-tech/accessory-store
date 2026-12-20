@@ -76,7 +76,7 @@ export function ProductCard(props: ProductCardProps) {
       aria-label={`مشاهده جزئیات ${product.name}`}
       onClick={handleCardClick}
       onKeyDown={handleCardKeyDown}
-      className="min-w-0 cursor-pointer rounded-2xl border border-brand-line bg-card p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-olive sm:p-3 lg:p-4"
+      className="flex h-full min-w-0 flex-col cursor-pointer rounded-2xl border border-brand-line bg-card p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-olive sm:p-3 lg:p-4"
     >
       <div className="relative mb-3 block aspect-square overflow-hidden rounded-xl bg-brand-muted-surface">
         {product.image ? (
