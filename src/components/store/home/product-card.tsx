@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import type { StorefrontProduct } from "@/features/storefront/presentation/hooks/use-storefront-products";
@@ -12,6 +13,7 @@ type ProductCardSummary = Pick<
   | "name"
   | "slug"
   | "categoryName"
+  | "brand"
   | "image"
   | "price"
   | "compareAtPrice"
@@ -36,7 +38,7 @@ type ProductCardProps =
 const tomanFormatter = new Intl.NumberFormat("fa-IR");
 
 function formatPrice(price: number) {
-  return `${tomanFormatter.format(price)} تومان`;
+  return `${tomanFormatter.format(price)} ØªÙˆÙ…Ø§Ù†`;
 }
 
 export function ProductCard(props: ProductCardProps) {
@@ -71,7 +73,7 @@ export function ProductCard(props: ProductCardProps) {
     <article
       role="link"
       tabIndex={0}
-      aria-label={`مشاهده جزئیات ${product.name}`}
+      aria-label={`Ù…Ø´Ø§Ù‡Ø¯Ù‡ Ø¬Ø²Ø¦ÛŒØ§Øª ${product.name}`}
       onClick={handleCardClick}
       onKeyDown={handleCardKeyDown}
       className="min-w-0 cursor-pointer rounded-2xl border border-brand-line bg-card p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-olive sm:p-3 lg:p-4"
@@ -88,7 +90,7 @@ export function ProductCard(props: ProductCardProps) {
           />
         ) : (
           <span className="flex h-full items-center justify-center text-xs text-brand-muted">
-            تصویر محصول موجود نیست
+            ØªØµÙˆÛŒØ± Ù…Ø­ØµÙˆÙ„ Ù…ÙˆØ¬ÙˆØ¯ Ù†ÛŒØ³Øª
           </span>
         )}
       </div>
@@ -97,11 +99,11 @@ export function ProductCard(props: ProductCardProps) {
         <div className="mb-2 flex min-h-5 items-center justify-between gap-2">
           {product.hasDiscount ? (
             <span className="rounded-full bg-brand-rose-gold-soft px-2.5 py-0.5 text-[10px] font-medium text-brand-rose-gold">
-              تخفیف
+              ØªØ®ÙÛŒÙ
             </span>
           ) : null}
           {!product.inStock ? (
-            <span className="text-[10px] text-brand-danger">ناموجود</span>
+            <span className="text-[10px] text-brand-danger">Ù†Ø§Ù…ÙˆØ¬ÙˆØ¯</span>
           ) : null}
         </div>
       ) : null}
@@ -109,6 +111,26 @@ export function ProductCard(props: ProductCardProps) {
       <p className="mb-1 text-[11px] text-brand-muted">
         {product.categoryName}
       </p>
+
+      {product.brand ? (
+        <Link
+          href={`/products?brandId=${encodeURIComponent(product.brand.id)}`}
+          onClick={(event) => event.stopPropagation()}
+          className="mb-2 inline-flex max-w-full items-center gap-1.5 text-[10px] text-brand-rose-gold transition-colors hover:text-brand-brown"
+        >
+          {product.brand.logo ? (
+            <Image
+              src={product.brand.logo}
+              alt=""
+              width={20}
+              height={20}
+              unoptimized
+              className="size-5 rounded-full border border-brand-line object-contain"
+            />
+          ) : null}
+          <span className="truncate">{product.brand.name}</span>
+        </Link>
+      ) : null}
 
       <p className="line-clamp-2 text-[13px] font-medium leading-6 text-foreground transition-colors hover:text-brand-rose-gold">
         {product.name}

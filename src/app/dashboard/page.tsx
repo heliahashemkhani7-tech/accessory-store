@@ -4,40 +4,47 @@ import {
   LayoutDashboard,
   Package,
   ShoppingBag,
+  Tag,
   Tags,
   Users,
 } from "lucide-react";
 
 const managementSections = [
   {
-    title: "مدیریت محصولات",
-    description: "مدیریت محصولات، تنوع‌ها و موجودی فروشگاه",
+    title: "┘à╪»█î╪▒█î╪¬ ┘à╪¡╪╡┘ê┘ä╪º╪¬",
+    description: "┘à╪»█î╪▒█î╪¬ ┘à╪¡╪╡┘ê┘ä╪º╪¬╪î ╪¬┘å┘ê╪╣ΓÇî┘ç╪º ┘ê ┘à┘ê╪¼┘ê╪»█î ┘ü╪▒┘ê╪┤┌»╪º┘ç",
     href: "/dashboard/products",
     icon: Package,
   },
   {
-    title: "مدیریت سفارش‌ها",
-    description: "مشاهده و پیگیری سفارش‌های مشتریان",
+    title: "┘à╪»█î╪▒█î╪¬ ╪│┘ü╪º╪▒╪┤ΓÇî┘ç╪º",
+    description: "┘à╪┤╪º┘ç╪»┘ç ┘ê ┘╛█î┌»█î╪▒█î ╪│┘ü╪º╪▒╪┤ΓÇî┘ç╪º█î ┘à╪┤╪¬╪▒█î╪º┘å",
     href: "/dashboard/orders",
     icon: ShoppingBag,
   },
   {
-    title: "مدیریت کاربران",
-    description: "مشاهده و مدیریت حساب‌های کاربری",
+    title: "┘à╪»█î╪▒█î╪¬ ┌⌐╪º╪▒╪¿╪▒╪º┘å",
+    description: "┘à╪┤╪º┘ç╪»┘ç ┘ê ┘à╪»█î╪▒█î╪¬ ╪¡╪│╪º╪¿ΓÇî┘ç╪º█î ┌⌐╪º╪▒╪¿╪▒█î",
     href: "/dashboard/users",
     icon: Users,
   },
   {
-    title: "مدیریت دسته‌بندی‌ها",
-    description: "ایجاد، ویرایش و مدیریت دسته‌بندی‌های اصلی و زیر‌دسته‌های فروشگاه",
+    title: "┘à╪»█î╪▒█î╪¬ ╪»╪│╪¬┘çΓÇî╪¿┘å╪»█îΓÇî┘ç╪º",
+    description: "╪º█î╪¼╪º╪»╪î ┘ê█î╪▒╪º█î╪┤ ┘ê ┘à╪»█î╪▒█î╪¬ ╪»╪│╪¬┘çΓÇî╪¿┘å╪»█îΓÇî┘ç╪º█î ╪º╪╡┘ä█î ┘ê ╪▓█î╪▒ΓÇî╪»╪│╪¬┘çΓÇî┘ç╪º█î ┘ü╪▒┘ê╪┤┌»╪º┘ç",
     href: "/dashboard/categories",
     icon: Tags,
   },
   {
-    title: "مدیریت بنرها",
-    description: "ایجاد، ویرایش، حذف و مدیریت تصاویر بنرهای فروشگاه",
+    title: "┘à╪»█î╪▒█î╪¬ ╪¿┘å╪▒┘ç╪º",
+    description: "╪º█î╪¼╪º╪»╪î ┘ê█î╪▒╪º█î╪┤╪î ╪¡╪░┘ü ┘ê ┘à╪»█î╪▒█î╪¬ ╪¬╪╡╪º┘ê█î╪▒ ╪¿┘å╪▒┘ç╪º█î ┘ü╪▒┘ê╪┤┌»╪º┘ç",
     href: "/dashboard/banners",
     icon: ImageIcon,
+  },
+  {
+    title: "مدیریت برندها",
+    description: "ایجاد، ویرایش و مدیریت برندهای فروشگاه",
+    href: "/dashboard/brands",
+    icon: Tag,
   },
 ];
 
@@ -47,18 +54,18 @@ export default function DashboardPage() {
       <div>
         <div className="mb-2 flex items-center gap-2 text-muted-foreground">
           <LayoutDashboard className="size-4" />
-          <span className="text-sm">داشبورد</span>
+          <span className="text-sm">╪»╪º╪┤╪¿┘ê╪▒╪»</span>
         </div>
 
-        <h1 className="text-2xl font-semibold">پنل مدیریت GEMMA</h1>
+        <h1 className="text-2xl font-semibold">┘╛┘å┘ä ┘à╪»█î╪▒█î╪¬ GEMMA</h1>
 
         <p className="mt-2 text-sm text-muted-foreground">
-          به بخش مدیریت فروشگاه خوش آمدید.
+          ╪¿┘ç ╪¿╪«╪┤ ┘à╪»█î╪▒█î╪¬ ┘ü╪▒┘ê╪┤┌»╪º┘ç ╪«┘ê╪┤ ╪ó┘à╪»█î╪».
         </p>
       </div>
 
       <section>
-        <h2 className="mb-4 text-lg font-medium">بخش‌های مدیریت</h2>
+        <h2 className="mb-4 text-lg font-medium">╪¿╪«╪┤ΓÇî┘ç╪º█î ┘à╪»█î╪▒█î╪¬</h2>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {managementSections.map((section) => {

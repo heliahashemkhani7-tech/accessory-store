@@ -18,6 +18,10 @@ export class PrismaStorefrontRepository {
               isActive: true,
             },
           },
+          OR: [
+            { brandId: null },
+            { brand: { is: { isActive: true } } },
+          ],
         },
         orderBy: {
           createdAt: "desc",
@@ -30,6 +34,14 @@ export class PrismaStorefrontRepository {
           category: {
             select: {
               name: true,
+            },
+          },
+          brand: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              logo: true,
             },
           },
           images: {
@@ -116,6 +128,7 @@ export class PrismaStorefrontRepository {
         name: product.name,
         slug: product.slug,
         categoryName: product.category.name,
+        brand: product.brand,
         image: product.images[0]
           ? {
               url:
