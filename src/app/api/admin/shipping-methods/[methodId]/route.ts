@@ -25,7 +25,7 @@ export const PATCH = withApiHandler(
     if (!idValidation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid shipping method ID.",
+        message: "شناسه روش ارسال معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -37,7 +37,7 @@ export const PATCH = withApiHandler(
     if (!bodyValidation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid shipping method data.",
+        message: "اطلاعات روش ارسال معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -47,6 +47,6 @@ export const PATCH = withApiHandler(
       ...bodyValidation.data,
     });
 
-    return successResponse(method, "Shipping method updated successfully.");
+    return successResponse(method, "روش ارسال با موفقیت ویرایش شد.");
   },
 );

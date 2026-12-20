@@ -20,5 +20,5 @@ export const DELETE = withApiHandler(async () => {
     session.user.id,
   );
 
-  return successResponse(wishlist, "Wishlist cleared successfully.");
+  return successResponse(wishlist, "فهرست علاقه‌مندی‌ها با موفقیت پاک شد.");
 });

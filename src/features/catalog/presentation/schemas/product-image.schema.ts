@@ -17,14 +17,14 @@ export const updateProductImageSchema = z
     isPrimary: z.boolean().optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
-    message: "At least one field must be provided for update.",
+    message: "برای ویرایش، حداقل یک فیلد باید وارد شود.",
   });
 
 export const reorderProductImagesSchema = z.object({
   imageId: z.string().trim().min(1),
   targetImageId: z.string().trim().min(1),
 }).refine((data) => data.imageId !== data.targetImageId, {
-  message: "The selected images must be different.",
+  message: "تصاویر انتخاب‌شده باید متفاوت باشند.",
 });
 
 export type CreateProductImageSchemaInput = z.infer<

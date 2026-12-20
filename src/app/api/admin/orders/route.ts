@@ -19,7 +19,7 @@ export const GET = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid order query parameters.",
+      message: "پارامترهای جست‌وجوی سفارش معتبر نیستند.",
       statusCode: 400,
     });
   }

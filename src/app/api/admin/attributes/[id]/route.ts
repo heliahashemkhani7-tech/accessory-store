@@ -1,4 +1,4 @@
-﻿import { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 import { z } from "zod";
 import { attributeModule } from "@/features/attributes/attribute.module";
 import { updateAttributeSchema } from "@/features/attributes/presentation/schemas/attribute.schema";
@@ -26,7 +26,7 @@ export const PATCH = withApiHandler(
     if (!z.string().trim().min(1).safeParse(id).success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid attribute ID.",
+        message: "شناسه ویژگی معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -36,14 +36,14 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid attribute data.",
+        message: "اطلاعات ویژگی معتبر نیست.",
         statusCode: 400,
       });
     }
 
     return successResponse(
       await attributeModule.update(id, validation.data),
-      "Attribute updated successfully.",
+      "ویژگی با موفقیت ویرایش شد.",
     );
   },
 );
@@ -53,6 +53,6 @@ export const DELETE = withApiHandler(
     await requireAdmin();
     const { id } = await context.params;
     await attributeModule.delete(id);
-    return successResponse(null, "Attribute deleted successfully.");
+    return successResponse(null, "ویژگی با موفقیت حذف شد.");
   },
 );

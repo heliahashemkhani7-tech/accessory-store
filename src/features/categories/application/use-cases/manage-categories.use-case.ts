@@ -1,4 +1,4 @@
-﻿import { AppError } from "@/shared/errors/app-error";
+import { AppError } from "@/shared/errors/app-error";
 import { ERROR_CODES } from "@/shared/errors/error-codes";
 import type {
   CategoryRepository,
@@ -30,7 +30,7 @@ export class ManageCategoriesUseCase {
 
   async getById(id: string) {
     const category = await this.repository.findById(id);
-    if (!category) throw categoryError("Category was not found.", 404);
+    if (!category) throw categoryError("دسته‌بندی موردنظر پیدا نشد.", 404);
     return category;
   }
 
@@ -38,13 +38,13 @@ export class ManageCategoriesUseCase {
     const isValid = await this.mediaVerifier.executeByUrl(mediaId, image);
 
     if (!isValid) {
-      throw categoryError("Category image media is invalid.", 400);
+      throw categoryError("رسانه انتخاب‌شده برای تصویر دسته‌بندی معتبر نیست.", 400);
     }
   }
 
   async create(input: CreateCategoryInput) {
     if (input.image && !input.mediaId) {
-      throw categoryError("A valid media ID is required for a category image.", 400);
+      throw categoryError("برای تصویر دسته‌بندی، شناسه رسانه معتبر الزامی است.", 400);
     }
 
     if (input.image && input.mediaId) {
@@ -52,21 +52,21 @@ export class ManageCategoriesUseCase {
     }
 
     if (input.mediaId && !input.image) {
-      throw categoryError("A category media ID requires an image URL.", 400);
+      throw categoryError("برای شناسه رسانه دسته‌بندی، نشانی تصویر الزامی است.", 400);
     }
 
     if (await this.repository.slugExists(input.slug)) {
-      throw categoryError("A category with this slug already exists.", 409);
+      throw categoryError("دسته‌بندی دیگری با این نشانی متنی وجود دارد.", 409);
     }
 
     if (input.parentId) {
       const parent = await this.repository.findById(input.parentId);
-      if (!parent) throw categoryError("Parent category was not found.", 404);
+      if (!parent) throw categoryError("دسته‌بندی والد موردنظر پیدا نشد.", 404);
 
       const parentDepth = await this.repository.getParentDepth(input.parentId);
       if (parentDepth >= 3) {
         throw categoryError(
-          "Category hierarchy cannot exceed three levels.",
+          "ساختار دسته‌بندی نمی‌تواند بیشتر از سه سطح داشته باشد.",
           409,
         );
       }
@@ -77,10 +77,10 @@ export class ManageCategoriesUseCase {
 
   async update(id: string, input: UpdateCategoryInput) {
     const existing = await this.repository.findById(id);
-    if (!existing) throw categoryError("Category was not found.", 404);
+    if (!existing) throw categoryError("دسته‌بندی موردنظر پیدا نشد.", 404);
 
     if (input.slug && (await this.repository.slugExists(input.slug, id))) {
-      throw categoryError("A category with this slug already exists.", 409);
+      throw categoryError("دسته‌بندی دیگری با این نشانی متنی وجود دارد.", 409);
     }
 
     if (input.parentId !== undefined) {
@@ -88,17 +88,17 @@ export class ManageCategoriesUseCase {
 
       if (input.parentId !== null) {
         if (input.parentId === id) {
-          throw categoryError("A category cannot be its own parent.", 409);
+          throw categoryError("یک دسته‌بندی نمی‌تواند والد خودش باشد.", 409);
         }
 
         const parent = await this.repository.findById(input.parentId);
         if (!parent) {
-          throw categoryError("Parent category was not found.", 404);
+          throw categoryError("دسته‌بندی والد موردنظر پیدا نشد.", 404);
         }
 
         if (await this.repository.wouldCreateCycle(id, input.parentId)) {
           throw categoryError(
-            "This parent would create a category cycle.",
+            "این انتخاب باعث ایجاد چرخه در ساختار دسته‌بندی می‌شود.",
             409,
           );
         }
@@ -111,7 +111,7 @@ export class ManageCategoriesUseCase {
 
       if (resultingDepth > 3) {
         throw categoryError(
-          "Category hierarchy cannot exceed three levels.",
+          "ساختار دسته‌بندی نمی‌تواند بیشتر از سه سطح داشته باشد.",
           409,
         );
       }
@@ -128,21 +128,21 @@ export class ManageCategoriesUseCase {
 
     if (image !== existing.image && image !== null && !mediaId) {
       throw categoryError(
-        "A valid media ID is required for a new category image.",
+        "برای تصویر جدید دسته‌بندی، شناسه رسانه معتبر الزامی است.",
         400,
       );
     }
 
     if (mediaId === null && image !== null) {
       throw categoryError(
-        "A category media ID cannot be cleared while its image remains.",
+        "تا زمانی که تصویر دسته‌بندی وجود دارد، شناسه رسانه آن را نمی‌توان حذف کرد.",
         400,
       );
     }
 
     if (mediaId) {
       if (!image) {
-        throw categoryError("A category media ID requires an image URL.", 400);
+        throw categoryError("برای شناسه رسانه دسته‌بندی، نشانی تصویر الزامی است.", 400);
       }
 
       await this.validateMedia(mediaId, image);
@@ -156,7 +156,7 @@ export class ManageCategoriesUseCase {
 
   async deactivate(id: string) {
     const existing = await this.repository.findById(id);
-    if (!existing) throw categoryError("Category was not found.", 404);
+    if (!existing) throw categoryError("دسته‌بندی موردنظر پیدا نشد.", 404);
     if (!existing.isActive) return existing;
     return this.repository.deactivate(id);
   }

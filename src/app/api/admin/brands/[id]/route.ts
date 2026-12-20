@@ -1,4 +1,4 @@
-﻿import { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 import { z } from "zod";
 import { brandModule } from "@/features/brands/brand.module";
 import { updateBrandSchema } from "@/features/brands/presentation/schemas/brand.schema";
@@ -29,7 +29,7 @@ export const PATCH = withApiHandler(
     if (!z.string().trim().min(1).safeParse(id).success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid brand ID.",
+        message: "شناسه برند معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -39,14 +39,14 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid brand data.",
+        message: "اطلاعات برند معتبر نیست.",
         statusCode: 400,
       });
     }
 
     const brand = await brandModule.update(id, validation.data);
 
-    return successResponse(brand, "Brand updated successfully.");
+    return successResponse(brand, "برند با موفقیت ویرایش شد.");
   },
 );
 
@@ -57,6 +57,6 @@ export const DELETE = withApiHandler(
 
     const brand = await brandModule.deactivate(id);
 
-    return successResponse(brand, "Brand deactivated successfully.");
+    return successResponse(brand, "برند با موفقیت غیرفعال شد.");
   },
 );

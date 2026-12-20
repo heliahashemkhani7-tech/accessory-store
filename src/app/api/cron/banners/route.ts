@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { bannerModule } from "@/features/content/banner.module";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     request.headers.get("authorization") !== `Bearer ${secret}`
   ) {
     return NextResponse.json(
-      { success: false, message: "Unauthorized" },
+      { success: false, message: "دسترسی غیرمجاز است." },
       { status: 401 },
     );
   }

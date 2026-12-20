@@ -1,4 +1,4 @@
-﻿import { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 import { z } from "zod";
 import { categoryModule } from "@/features/categories/category.module";
 import { updateCategorySchema } from "@/features/categories/presentation/schemas/category.schema";
@@ -23,7 +23,7 @@ export const PATCH = withApiHandler(async (request: NextRequest, context: RouteC
   if (!z.string().trim().min(1).safeParse(id).success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid category ID.",
+      message: "شناسه دسته‌بندی معتبر نیست.",
       statusCode: 400,
     });
   }
@@ -32,14 +32,14 @@ export const PATCH = withApiHandler(async (request: NextRequest, context: RouteC
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid category data.",
+      message: "اطلاعات دسته‌بندی معتبر نیست.",
       statusCode: 400,
     });
   }
 
   return successResponse(
     await categoryModule.update(id, validation.data),
-    "Category updated successfully.",
+    "دسته‌بندی با موفقیت ویرایش شد.",
   );
 });
 
@@ -47,5 +47,5 @@ export const DELETE = withApiHandler(async (_request: NextRequest, context: Rout
   await requireAdmin();
   const { id } = await context.params;
   const category = await categoryModule.deactivate(id);
-  return successResponse(category, "Category deactivated successfully.");
+  return successResponse(category, "دسته‌بندی با موفقیت غیرفعال شد.");
 });

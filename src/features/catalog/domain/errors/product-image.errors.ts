@@ -5,7 +5,7 @@ export class ProductImageNotFoundError extends AppError {
   constructor(id: string) {
     super({
       code: ERROR_CODES.NOT_FOUND,
-      message: `Product image "${id}" was not found.`,
+      message: `تصویر محصول با شناسه «${id}» پیدا نشد.` ,
       statusCode: 404,
     });
 
@@ -17,7 +17,7 @@ export class ProductImageProductNotFoundError extends AppError {
   constructor(id: string) {
     super({
       code: ERROR_CODES.NOT_FOUND,
-      message: `Product "${id}" was not found.`,
+      message: `محصول با شناسه «${id}» پیدا نشد.` ,
       statusCode: 404,
     });
 
@@ -29,7 +29,7 @@ export class ProductImageInvalidMediaFileError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "The selected file is not a valid product image.",
+      message: "فایل انتخاب‌شده تصویر معتبر محصول نیست.",
       statusCode: 400,
     });
 
@@ -41,7 +41,7 @@ export class ProductImagePrimaryRequiredError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "A product must have one primary image.",
+      message: "هر محصول باید یک تصویر اصلی داشته باشد.",
       statusCode: 400,
     });
 
@@ -52,7 +52,7 @@ export class ProductImageAlreadyAttachedError extends AppError {
   constructor() {
     super({
       code: ERROR_CODES.CONFLICT,
-      message: "This media file is already attached to another product.",
+      message: "این فایل رسانه قبلاً به محصول دیگری اختصاص داده شده است.",
       statusCode: 409,
     });
 

@@ -31,7 +31,7 @@ function validateVariant(data: VariantValidationData, ctx: z.RefinementCtx) {
   ) {
     ctx.addIssue({
       code: "custom",
-      message: "Compare-at price cannot be lower than the selling price.",
+      message: "قیمت قبل از تخفیف نمی‌تواند کمتر از قیمت فروش باشد.",
       path: ["compareAtPrice"],
     });
   }
@@ -43,7 +43,7 @@ function validateVariant(data: VariantValidationData, ctx: z.RefinementCtx) {
   ) {
     ctx.addIssue({
       code: "custom",
-      message: "Discount price must be lower than the original price.",
+      message: "قیمت تخفیف‌خورده باید کمتر از قیمت اصلی باشد.",
       path: ["discountPrice"],
     });
   }
@@ -55,7 +55,7 @@ function validateVariant(data: VariantValidationData, ctx: z.RefinementCtx) {
   ) {
     ctx.addIssue({
       code: "custom",
-      message: "Discount end date must be after start date.",
+      message: "تاریخ پایان تخفیف باید بعد از تاریخ شروع باشد.",
       path: ["discountEndsAt"],
     });
   }
@@ -64,7 +64,7 @@ function validateVariant(data: VariantValidationData, ctx: z.RefinementCtx) {
     if (data.discountPrice == null) {
       ctx.addIssue({
         code: "custom",
-        message: "Discount price is required when discount is active.",
+        message: "هنگام فعال بودن تخفیف، وارد کردن قیمت با تخفیف الزامی است.",
         path: ["discountPrice"],
       });
     }
@@ -72,7 +72,7 @@ function validateVariant(data: VariantValidationData, ctx: z.RefinementCtx) {
     if (!data.discountStartsAt) {
       ctx.addIssue({
         code: "custom",
-        message: "Discount start date is required.",
+        message: "وارد کردن تاریخ شروع تخفیف الزامی است.",
         path: ["discountStartsAt"],
       });
     }
@@ -80,7 +80,7 @@ function validateVariant(data: VariantValidationData, ctx: z.RefinementCtx) {
     if (!data.discountEndsAt) {
       ctx.addIssue({
         code: "custom",
-        message: "Discount end date is required.",
+        message: "وارد کردن تاریخ پایان تخفیف الزامی است.",
         path: ["discountEndsAt"],
       });
     }
@@ -92,7 +92,7 @@ function validateVariant(data: VariantValidationData, ctx: z.RefinementCtx) {
     if (new Set(ids).size !== ids.length) {
       ctx.addIssue({
         code: "custom",
-        message: "Duplicate attribute values are not allowed.",
+        message: "مقادیر ویژگی‌ها نباید تکراری باشند.",
         path: ["attributeValueIds"],
       });
     }
@@ -111,7 +111,7 @@ export const updateVariantSchema = variantObjectSchema
     if (Object.keys(data).length === 0) {
       ctx.addIssue({
         code: "custom",
-        message: "At least one field must be provided.",
+        message: "حداقل یک فیلد باید وارد شود.",
       });
     }
 

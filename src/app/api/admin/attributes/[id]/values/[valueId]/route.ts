@@ -1,4 +1,4 @@
-﻿import { NextRequest } from "next/server";
+import { NextRequest } from "next/server";
 import { attributeModule } from "@/features/attributes/attribute.module";
 import { updateAttributeValueSchema } from "@/features/attributes/presentation/schemas/attribute.schema";
 import { requireAdmin } from "@/shared/auth/authorization";
@@ -20,14 +20,14 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid attribute value data.",
+        message: "اطلاعات مقدار ویژگی معتبر نیست.",
         statusCode: 400,
       });
     }
 
     return successResponse(
       await attributeModule.updateValue(id, valueId, validation.data),
-      "Attribute value updated successfully.",
+      "مقدار ویژگی با موفقیت ویرایش شد.",
     );
   },
 );
@@ -37,6 +37,6 @@ export const DELETE = withApiHandler(
     await requireAdmin();
     const { id, valueId } = await context.params;
     await attributeModule.deleteValue(id, valueId);
-    return successResponse(null, "Attribute value deleted successfully.");
+    return successResponse(null, "مقدار ویژگی با موفقیت حذف شد.");
   },
 );
