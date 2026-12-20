@@ -21,7 +21,7 @@ export const GET = withApiHandler(
     if (!z.string().trim().min(1).safeParse(id).success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid contact message ID.",
+        message: "شناسه پیام تماس معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -39,7 +39,7 @@ export const PATCH = withApiHandler(
     if (!z.string().trim().min(1).safeParse(id).success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid contact message ID.",
+        message: "شناسه پیام تماس معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -51,7 +51,7 @@ export const PATCH = withApiHandler(
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid contact message data.",
+        message: "اطلاعات پیام تماس معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -60,7 +60,7 @@ export const PATCH = withApiHandler(
 
     return successResponse(
       contactMessage,
-      "Contact message updated successfully.",
+      "پیام تماس با موفقیت ویرایش شد.",
     );
   },
 );
@@ -74,7 +74,7 @@ export const DELETE = withApiHandler(
     if (!z.string().trim().min(1).safeParse(id).success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid contact message ID.",
+        message: "شناسه پیام تماس معتبر نیست.",
         statusCode: 400,
       });
     }
@@ -83,7 +83,7 @@ export const DELETE = withApiHandler(
 
     return successResponse(
       contactMessage,
-      "Contact message deleted successfully.",
+      "پیام تماس با موفقیت حذف شد.",
     );
   },
 );

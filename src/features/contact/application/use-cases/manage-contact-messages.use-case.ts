@@ -10,7 +10,7 @@ import type { ContactMessageStatus } from "../../domain/entities/contact-message
 function contactMessageNotFound() {
   return new AppError({
     code: ERROR_CODES.NOT_FOUND,
-    message: "Contact message was not found.",
+    message: "پیام تماس موردنظر پیدا نشد.",
     statusCode: 404,
   });
 }

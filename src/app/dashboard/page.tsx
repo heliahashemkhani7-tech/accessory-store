@@ -1,8 +1,9 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { auth } from "@/auth";
 import {
   ImageIcon,
   LayoutDashboard,
+  MessageSquare,
   Package,
   ShoppingBag,
   Tags,
@@ -18,6 +19,11 @@ const managementSections = [
     icon: Package,
   },
   {
+    title: "مدیریت پیام‌های تماس",
+    description: "مشاهده و پیگیری پیام‌های ارسال‌شده از صفحه تماس با ما",
+    href: "/dashboard/contact-messages",
+    icon: MessageSquare,
+  },  {
     title: "مدیریت سفارش‌ها",
     description: "مشاهده و پیگیری سفارش‌های مشتریان",
     href: "/dashboard/orders",

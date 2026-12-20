@@ -19,7 +19,7 @@ export const GET = withApiHandler(async (request: NextRequest) => {
     if (!validation.success) {
       throw new AppError({
         code: ERROR_CODES.VALIDATION_ERROR,
-        message: "Invalid contact message status.",
+        message: "وضعیت پیام تماس معتبر نیست.",
         statusCode: 400,
       });
     }
