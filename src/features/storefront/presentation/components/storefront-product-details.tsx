@@ -23,7 +23,7 @@ type StorefrontProductDetailsProps = {
 const tomanFormatter = new Intl.NumberFormat("fa-IR");
 
 function formatPrice(price: number) {
-  return `${tomanFormatter.format(price)} ØªÙˆÙ…Ø§Ù†`;
+  return `${tomanFormatter.format(price)} تومان`;
 }
 
 export function StorefrontProductDetails({
@@ -77,7 +77,7 @@ export function StorefrontProductDetails({
           setIsFavorite(Boolean(item));
         }
       } catch {
-        // ÙˆØ¶Ø¹ÛŒØª Ø¹Ù„Ø§Ù‚Ù‡â€ŒÙ…Ù†Ø¯ÛŒ Ø¯Ø± Ù…Ø±Ø§Ø¬Ø¹Ù‡ Ø¨Ø¹Ø¯ÛŒ Ø¯ÙˆØ¨Ø§Ø±Ù‡ Ø¯Ø±ÛŒØ§ÙØª Ù…ÛŒâ€ŒØ´ÙˆØ¯.
+        // وضعیت علاقه‌مندی در مراجعه بعدی دوباره دریافت می‌شود.
       } finally {
         if (!cancelled) setIsWishlistLoading(false);
       }
@@ -161,12 +161,12 @@ export function StorefrontProductDetails({
 
   async function addToCart() {
     if (!selectedVariant || !selectedVariant.inStock) {
-      toast.error("Ù„Ø·ÙØ§Ù‹ ÛŒÚ© ØªÙ†ÙˆØ¹ Ù…ÙˆØ¬ÙˆØ¯ Ø§Ø² Ù…Ø­ØµÙˆÙ„ Ø±Ø§ Ø§Ù†ØªØ®Ø§Ø¨ Ú©Ù†ÛŒØ¯.");
+      toast.error("لطفاً یک تنوع موجود از محصول را انتخاب کنید.");
       return;
     }
 
     if (quantity < 1 || quantity > selectedVariant.availableQuantity) {
-      toast.error("ØªØ¹Ø¯Ø§Ø¯ Ø§Ù†ØªØ®Ø§Ø¨â€ŒØ´Ø¯Ù‡ Ø¨ÛŒØ´ØªØ± Ø§Ø² Ù…ÙˆØ¬ÙˆØ¯ÛŒ Ù…Ø­ØµÙˆÙ„ Ø§Ø³Øª.");
+      toast.error("تعداد انتخاب‌شده بیشتر از موجودی محصول است.");
       return;
     }
 
@@ -177,9 +177,9 @@ export function StorefrontProductDetails({
           productSlug: product.slug,
           quantity,
         });
-        toast.success("Ù…Ø­ØµÙˆÙ„ Ø¨Ù‡ Ø³Ø¨Ø¯ Ø®Ø±ÛŒØ¯ Ø§Ø¶Ø§ÙÙ‡ Ø´Ø¯.");
+        toast.success("محصول به سبد خرید اضافه شد.");
       } catch {
-        toast.error("Ø§ÙØ²ÙˆØ¯Ù† Ù…Ø­ØµÙˆÙ„ Ø¨Ù‡ Ø³Ø¨Ø¯ Ø®Ø±ÛŒØ¯ Ø¨Ø§ Ù…Ø´Ú©Ù„ Ù…ÙˆØ§Ø¬Ù‡ Ø´Ø¯.");
+        toast.error("افزودن محصول به سبد خرید با مشکل مواجه شد.");
       }
       return;
     }
@@ -205,16 +205,16 @@ export function StorefrontProductDetails({
 
       if (!response.ok || !result.success) {
         throw new Error(
-          result.message || "Ø§ÙØ²ÙˆØ¯Ù† Ù…Ø­ØµÙˆÙ„ Ø¨Ù‡ Ø³Ø¨Ø¯ Ø®Ø±ÛŒØ¯ Ø¨Ø§ Ù…Ø´Ú©Ù„ Ù…ÙˆØ§Ø¬Ù‡ Ø´Ø¯.",
+          result.message || "افزودن محصول به سبد خرید با مشکل مواجه شد.",
         );
       }
 
-      toast.success(result.message || "Ù…Ø­ØµÙˆÙ„ Ø¨Ù‡ Ø³Ø¨Ø¯ Ø®Ø±ÛŒØ¯ Ø§Ø¶Ø§ÙÙ‡ Ø´Ø¯.");
+      toast.success(result.message || "محصول به سبد خرید اضافه شد.");
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Ù…Ø´Ú©Ù„ÛŒ Ø¯Ø± Ø§ÙØ²ÙˆØ¯Ù† Ù…Ø­ØµÙˆÙ„ Ø¨Ù‡ Ø³Ø¨Ø¯ Ø®Ø±ÛŒØ¯ Ù¾ÛŒØ´ Ø¢Ù…Ø¯.",
+          : "مشکلی در افزودن محصول به سبد خرید پیش آمد.",
       );
     } finally {
       setIsAdding(false);
@@ -236,8 +236,8 @@ export function StorefrontProductDetails({
         setIsFavorite(result.isFavorite);
         toast.success(
           result.isFavorite
-            ? "Ù…Ø­ØµÙˆÙ„ Ø¨Ù‡ Ø¹Ù„Ø§Ù‚Ù‡â€ŒÙ…Ù†Ø¯ÛŒâ€ŒÙ‡Ø§ Ø§Ø¶Ø§ÙÙ‡ Ø´Ø¯."
-            : "Ù…Ø­ØµÙˆÙ„ Ø§Ø² Ø¹Ù„Ø§Ù‚Ù‡â€ŒÙ…Ù†Ø¯ÛŒâ€ŒÙ‡Ø§ Ø­Ø°Ù Ø´Ø¯.",
+            ? "محصول به علاقه‌مندی‌ها اضافه شد."
+            : "محصول از علاقه‌مندی‌ها حذف شد.",
         );
         return;
       }
@@ -266,7 +266,7 @@ export function StorefrontProductDetails({
       };
 
       if (!response.ok || !result.success || !result.data) {
-        throw new Error(result.message || "Ø¨Ù‡â€ŒØ±ÙˆØ²Ø±Ø³Ø§Ù†ÛŒ ÙÙ‡Ø±Ø³Øª Ø¹Ù„Ø§Ù‚Ù‡â€ŒÙ…Ù†Ø¯ÛŒâ€ŒÙ‡Ø§ Ø¨Ø§ Ù…Ø´Ú©Ù„ Ù…ÙˆØ§Ø¬Ù‡ Ø´Ø¯.");
+        throw new Error(result.message || "به‌روزرسانی فهرست علاقه‌مندی‌ها با مشکل مواجه شد.");
       }
 
       const item = result.data.items.find(
@@ -277,14 +277,14 @@ export function StorefrontProductDetails({
       setIsFavorite(Boolean(item));
       toast.success(
         item
-          ? "Ù…Ø­ØµÙˆÙ„ Ø¨Ù‡ Ø¹Ù„Ø§Ù‚Ù‡â€ŒÙ…Ù†Ø¯ÛŒâ€ŒÙ‡Ø§ Ø§Ø¶Ø§ÙÙ‡ Ø´Ø¯."
-          : "Ù…Ø­ØµÙˆÙ„ Ø§Ø² Ø¹Ù„Ø§Ù‚Ù‡â€ŒÙ…Ù†Ø¯ÛŒâ€ŒÙ‡Ø§ Ø­Ø°Ù Ø´Ø¯.",
+          ? "محصول به علاقه‌مندی‌ها اضافه شد."
+          : "محصول از علاقه‌مندی‌ها حذف شد.",
       );
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Ø¨Ù‡â€ŒØ±ÙˆØ²Ø±Ø³Ø§Ù†ÛŒ ÙÙ‡Ø±Ø³Øª Ø¹Ù„Ø§Ù‚Ù‡â€ŒÙ…Ù†Ø¯ÛŒâ€ŒÙ‡Ø§ Ø¨Ø§ Ù…Ø´Ú©Ù„ Ù…ÙˆØ§Ø¬Ù‡ Ø´Ø¯.",
+          : "به‌روزرسانی فهرست علاقه‌مندی‌ها با مشکل مواجه شد.",
       );
     } finally {
       setIsTogglingWishlist(false);
@@ -294,18 +294,18 @@ export function StorefrontProductDetails({
     <div className="min-h-screen bg-brand-cream px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
       <div className="mx-auto max-w-[var(--content-max-width)]">
         <nav
-          aria-label="Ù…Ø³ÛŒØ± ØµÙØ­Ù‡"
+          aria-label="مسیر صفحه"
           className="mb-6 flex flex-wrap items-center gap-2 text-xs text-brand-muted"
         >
           <Link href="/" className="transition-colors hover:text-brand-rose-gold">
-            Ø®Ø§Ù†Ù‡
+            خانه
           </Link>
           <ChevronLeft size={14} />
           <Link
             href="/products"
             className="transition-colors hover:text-brand-rose-gold"
           >
-            Ù…Ø­ØµÙˆÙ„Ø§Øª
+            محصولات
           </Link>
           <ChevronLeft size={14} />
           <Link
@@ -319,7 +319,7 @@ export function StorefrontProductDetails({
         </nav>
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10">
-          <section aria-label="ØªØµØ§ÙˆÛŒØ± Ù…Ø­ØµÙˆÙ„" className="min-w-0">
+          <section aria-label="تصاویر محصول" className="min-w-0">
             <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-brand-line bg-brand-ivory shadow-sm">
               {selectedImage ? (
                 <Image
@@ -333,13 +333,13 @@ export function StorefrontProductDetails({
                 />
               ) : (
                 <div className="flex h-full items-center justify-center text-sm text-brand-muted">
-                  ØªØµÙˆÛŒØ± Ù…Ø­ØµÙˆÙ„ Ù…ÙˆØ¬ÙˆØ¯ Ù†ÛŒØ³Øª
+                  تصویر محصول موجود نیست
                 </div>
               )}
 
               {hasSelectedVariantDiscount ? (
                 <span className="absolute right-4 top-4 rounded-full bg-brand-rose-gold-soft px-4 py-2 text-xs font-medium text-brand-rose-gold">
-                  Ø¯Ø§Ø±Ø§ÛŒ ØªØ®ÙÛŒÙ
+                  دارای تخفیف
                 </span>
               ) : null}
             </div>
@@ -351,7 +351,7 @@ export function StorefrontProductDetails({
                     key={image.id}
                     type="button"
                     onClick={() => setSelectedImageIndex(index)}
-                    aria-label={`Ù†Ù…Ø§ÛŒØ´ ØªØµÙˆÛŒØ± ${index + 1}`}
+                    aria-label={`نمایش تصویر ${index + 1}`}
                     aria-pressed={selectedImageIndex === index}
                     className={`relative aspect-square overflow-hidden rounded-xl border-2 bg-brand-ivory transition-colors ${
                       selectedImageIndex === index
@@ -418,7 +418,7 @@ export function StorefrontProductDetails({
                   </>
                 ) : (
                   <span className="text-sm text-brand-danger">
-                    Ø§ÛŒÙ† ØªØ±Ú©ÛŒØ¨ Ø§Ø² ÙˆÛŒÚ˜Ú¯ÛŒâ€ŒÙ‡Ø§ÛŒ Ù…Ø­ØµÙˆÙ„ Ù…ÙˆØ¬ÙˆØ¯ Ù†ÛŒØ³Øª.
+                    این ترکیب از ویژگی‌های محصول موجود نیست.
                   </span>
                 )}
               </div>
@@ -427,7 +427,7 @@ export function StorefrontProductDetails({
             {product.description ? (
               <div className="mt-5 rounded-2xl border border-brand-line/70 bg-brand-ivory/70 p-5">
                 <h2 className="mb-3 text-sm font-bold text-brand-brown">
-                  Ø¯Ø±Ø¨Ø§Ø±Ù‡ Ù…Ø­ØµÙˆÙ„
+                  درباره محصول
                 </h2>
                 <p className="whitespace-pre-line text-sm leading-8 text-brand-muted">
                   {product.description}
@@ -445,7 +445,7 @@ export function StorefrontProductDetails({
                         {attribute.values.find(
                           (value) =>
                             selectedValues[attribute.id] === value.id,
-                        )?.value ?? "Ø±Ø§ Ø§Ù†ØªØ®Ø§Ø¨ Ú©Ù†ÛŒØ¯"}
+                        )?.value ?? "را انتخاب کنید"}
                       </span>
                     </h2>
 
@@ -486,23 +486,23 @@ export function StorefrontProductDetails({
             <div className="mt-5 rounded-2xl border border-brand-line/70 bg-brand-ivory/70 p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm font-medium text-brand-brown">
-                  ÙˆØ¶Ø¹ÛŒØª Ù…ÙˆØ¬ÙˆØ¯ÛŒ
+                  وضعیت موجودی
                 </span>
 
                 {selectedVariant?.inStock ? (
                   <span className="text-sm text-brand-olive">
-                    Ù…ÙˆØ¬ÙˆØ¯ Â· {tomanFormatter.format(selectedVariant.availableQuantity)} Ø¹Ø¯Ø¯
+                    موجود · {tomanFormatter.format(selectedVariant.availableQuantity)} عدد
                   </span>
                 ) : (
                   <span className="text-sm text-brand-danger">
-                    Ù†Ø§Ù…ÙˆØ¬ÙˆØ¯
+                    ناموجود
                   </span>
                 )}
               </div>
 
               {selectedVariant?.inStock ? (
                 <div className="mt-4 flex items-center justify-between gap-4 rounded-xl bg-white/80 px-3 py-3">
-                  <span className="text-sm text-brand-muted">ØªØ¹Ø¯Ø§Ø¯</span>
+                  <span className="text-sm text-brand-muted">تعداد</span>
 
                   <div className="flex h-11 items-center rounded-xl border border-brand-line bg-white">
                     <button
@@ -511,7 +511,7 @@ export function StorefrontProductDetails({
                       onClick={() =>
                         setQuantity((current) => Math.max(1, current - 1))
                       }
-                      aria-label="Ú©Ø§Ù‡Ø´ ØªØ¹Ø¯Ø§Ø¯"
+                      aria-label="کاهش تعداد"
                       className="flex size-10 items-center justify-center text-brand-brown disabled:opacity-35"
                     >
                       <Minus size={15} />
@@ -532,7 +532,7 @@ export function StorefrontProductDetails({
                           Math.min(maxQuantity, current + 1),
                         )
                       }
-                      aria-label="Ø§ÙØ²Ø§ÛŒØ´ ØªØ¹Ø¯Ø§Ø¯"
+                      aria-label="افزایش تعداد"
                       className="flex size-10 items-center justify-center text-brand-brown disabled:opacity-35"
                     >
                       <Plus size={15} />
@@ -555,7 +555,7 @@ export function StorefrontProductDetails({
                   className="h-12 flex-1 rounded-xl bg-brand-olive text-brand-ivory shadow-sm transition-all hover:bg-brand-olive-hover"
                 >
                   <ShoppingBag size={18} />
-                  {isAdding ? "Ø¯Ø± Ø­Ø§Ù„ Ø§ÙØ²ÙˆØ¯Ù†..." : "Ø§ÙØ²ÙˆØ¯Ù† Ø¨Ù‡ Ø³Ø¨Ø¯ Ø®Ø±ÛŒØ¯"}
+                  {isAdding ? "در حال افزودن..." : "افزودن به سبد خرید"}
                 </Button>
 
                 <Button
@@ -563,13 +563,13 @@ export function StorefrontProductDetails({
                   variant="outline"
                   aria-label={
                     isFavorite
-                      ? "Ø­Ø°Ù Ø§Ø² Ø¹Ù„Ø§Ù‚Ù‡â€ŒÙ…Ù†Ø¯ÛŒâ€ŒÙ‡Ø§"
-                      : "Ø§ÙØ²ÙˆØ¯Ù† Ø¨Ù‡ Ø¹Ù„Ø§Ù‚Ù‡â€ŒÙ…Ù†Ø¯ÛŒâ€ŒÙ‡Ø§"
+                      ? "حذف از علاقه‌مندی‌ها"
+                      : "افزودن به علاقه‌مندی‌ها"
                   }
                   title={
                     isFavorite
-                      ? "Ø­Ø°Ù Ø§Ø² Ø¹Ù„Ø§Ù‚Ù‡â€ŒÙ…Ù†Ø¯ÛŒâ€ŒÙ‡Ø§"
-                      : "Ø§ÙØ²ÙˆØ¯Ù† Ø¨Ù‡ Ø¹Ù„Ø§Ù‚Ù‡â€ŒÙ…Ù†Ø¯ÛŒâ€ŒÙ‡Ø§"
+                      ? "حذف از علاقه‌مندی‌ها"
+                      : "افزودن به علاقه‌مندی‌ها"
                   }
                   disabled={isWishlistLoading || isTogglingWishlist}
                   onClick={toggleWishlist}
@@ -586,14 +586,14 @@ export function StorefrontProductDetails({
                 className="mt-4 flex items-center justify-center gap-2 text-sm text-brand-muted transition-colors hover:text-brand-rose-gold"
               >
                 <ChevronRight size={16} />
-                Ø¨Ø§Ø²Ú¯Ø´Øª Ø¨Ù‡ Ù…Ø­ØµÙˆÙ„Ø§Øª
+                بازگشت به محصولات
               </Link>
             </div>
 
             {product.brand?.description ? (
               <div className="mt-5 rounded-2xl border border-brand-line bg-brand-ivory p-5">
                 <h2 className="mb-2 text-sm font-semibold text-brand-brown">
-                  Ø¯Ø±Ø¨Ø§Ø±Ù‡ Ø¨Ø±Ù†Ø¯ {product.brand.name}
+                  درباره برند {product.brand.name}
                 </h2>
                 <p className="text-sm leading-7 text-brand-muted">
                   {product.brand.description}
