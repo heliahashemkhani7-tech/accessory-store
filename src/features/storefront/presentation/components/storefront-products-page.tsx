@@ -482,7 +482,7 @@ export function StorefrontProductsPage({
           </nav>
 
           <p className="mb-2 text-xs font-medium tracking-[0.2em] text-brand-rose-gold">
-            GEMMA COLLECTION
+            مجموعه‌ی GEMMA
           </p>
           <h1 className="text-2xl font-semibold text-brand-brown sm:text-3xl">
             {selectedCategory?.name ?? "همه محصولات"}
@@ -582,7 +582,7 @@ export function StorefrontProductsPage({
               </div>
             ) : result?.items.length ? (
               <>
-                <div className="grid grid-cols-2 items-start gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
                   {result.items.map((product) => (
                     <ProductCard
   key={product.id}

@@ -376,7 +376,7 @@ export function StorefrontProductDetails({
           <section className="min-w-0 rounded-3xl border border-brand-line bg-white/70 p-5 shadow-sm sm:p-7 lg:p-8">
             <div className="border-b border-brand-line/70 pb-6">
               <p className="mb-3 text-[11px] font-semibold tracking-[0.22em] text-brand-rose-gold">
-                GEMMA COLLECTION
+                مجموعه‌ی GEMMA
               </p>
 
               {product.brand ? (

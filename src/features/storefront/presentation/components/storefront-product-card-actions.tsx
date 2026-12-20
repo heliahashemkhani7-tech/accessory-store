@@ -290,7 +290,7 @@ export function StorefrontProductCardActions({
     !isRemoving;
 
   return (
-    <div className="mt-1.5 w-full min-w-0 space-y-1">
+    <div className="mt-1.5 flex w-full min-w-0 flex-1 flex-col gap-1">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="text-xs font-semibold text-foreground">
           {priceFormatter.format(displayedPrice)} تومان
@@ -366,7 +366,7 @@ export function StorefrontProductCardActions({
         </div>
       ) : null}
 
-      <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_2.25rem] items-center gap-1">
+      <div className="mt-auto grid w-full min-w-0 grid-cols-[minmax(0,1fr)_2.25rem] items-center gap-1 pt-2">
         {cartItem ? (
           <div className="flex min-h-9 min-w-0 items-center justify-between rounded-full border border-brand-olive px-1.5">
             <button
