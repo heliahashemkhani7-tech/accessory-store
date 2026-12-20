@@ -24,8 +24,6 @@ const managementSections = [
     href: "/dashboard/blog",
     icon: BookOpen,
   },
-
-
   {
     title: "مدیریت پیام‌های تماس",
     description: "مشاهده و پیگیری پیام‌های ارسال‌شده از صفحه تماس با ما",
@@ -46,7 +44,8 @@ const managementSections = [
   },
   {
     title: "مدیریت دسته‌بندی‌ها",
-    description: "ایجاد، ویرایش و مدیریت دسته‌بندی‌های اصلی و زیر‌دسته‌های فروشگاه",
+    description:
+      "ایجاد، ویرایش و مدیریت دسته‌بندی‌های اصلی و زیر‌دسته‌های فروشگاه",
     href: "/dashboard/categories",
     icon: Tags,
   },
@@ -65,7 +64,6 @@ const managementSections = [
 ];
 
 export default function DashboardPage() {
-
   return (
     <div className="space-y-8">
       <div>
