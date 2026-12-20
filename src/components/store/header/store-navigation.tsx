@@ -306,6 +306,12 @@ export function StoreNavigation() {
       url: "/about",
       children: [],
     },
+    {
+      id: "contact",
+      title: "تماس با ما",
+      url: "/contact",
+      children: [],
+    },
   ];
 
   const isPending = categoriesPending;

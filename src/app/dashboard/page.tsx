@@ -17,6 +17,11 @@ const managementSections = [
     icon: Package,
   },
   {
+    title: "مدیریت پیام‌های تماس",
+    description: "مشاهده و پیگیری پیام‌های ارسال‌شده از صفحه تماس با ما",
+    href: "/dashboard/contact-messages",
+    icon: MessageSquare,
+  },  {
     title: "┘à╪»█î╪▒█î╪¬ ╪│┘ü╪º╪▒╪┤ΓÇî┘ç╪º",
     description: "┘à╪┤╪º┘ç╪»┘ç ┘ê ┘╛█î┌»█î╪▒█î ╪│┘ü╪º╪▒╪┤ΓÇî┘ç╪º█î ┘à╪┤╪¬╪▒█î╪º┘å",
     href: "/dashboard/orders",

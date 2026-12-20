@@ -14,7 +14,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,
-      message: "Invalid contact message data.",
+      message: "اطلاعات پیام تماس معتبر نیست.",
       statusCode: 400,
     });
   }
@@ -23,7 +23,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
 
   return successResponse(
     { id: contactMessage.id },
-    "Contact message submitted successfully.",
+    "پیام شما با موفقیت ارسال شد.",
     201,
   );
 });
