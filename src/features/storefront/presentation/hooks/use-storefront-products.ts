@@ -7,6 +7,12 @@ export type StorefrontProduct = {
   name: string;
   slug: string;
   categoryName: string;
+  brand: {
+    id: string;
+    name: string;
+    slug: string;
+    logo: string | null;
+  } | null;
   image: {
     url: string;
     alt: string;

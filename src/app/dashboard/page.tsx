@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { auth } from "@/auth";
 import {
   ImageIcon,
@@ -6,6 +6,7 @@ import {
   Package,
   ShoppingBag,
   Tags,
+  Tag,
   Users,
 } from "lucide-react";
 
@@ -40,6 +41,12 @@ const managementSections = [
     description: "ایجاد، ویرایش، حذف و مدیریت تصاویر بنرهای فروشگاه",
     href: "/dashboard/banners",
     icon: ImageIcon,
+  },
+  {
+    title: "مدیریت برندها",
+    description: "ایجاد، ویرایش و مدیریت برندهای فروشگاه",
+    href: "/dashboard/brands",
+    icon: Tag,
   },
 ];
 

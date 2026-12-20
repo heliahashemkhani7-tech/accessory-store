@@ -137,6 +137,14 @@ export class PrismaStorefrontProductsRepository {
             },
           },
         },
+        brand: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            logo: true,
+          },
+        },
         images: {
           orderBy: [
             { isPrimary: "desc" },
@@ -387,6 +395,7 @@ export class PrismaStorefrontProductsRepository {
           name: product.name,
           slug: product.slug,
           categoryName: product.category.name,
+          brand: product.brand,
           image: product.images[0]
             ? {
                 url:
