@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 
 import { ordersModule } from "@/features/orders/orders.module";
+import { createNotificationSafely } from "@/features/notifications/application/create-notification-safely";
 import {
   createOrderSchema,
   orderQuerySchema,
@@ -28,6 +29,18 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   const order = await ordersModule.createOrder.execute({
     userId: session.user.id,
     ...validation.data,
+  });
+
+  await createNotificationSafely({
+    userId: order.userId,
+    type: "ORDER",
+    title: "سفارش جدید ثبت شد",
+    message: `سفارش ${order.orderNumber} با موفقیت ثبت شد.`,
+    data: {
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      status: order.status,
+    },
   });
 
   return successResponse(order, "سفارش با موفقیت ثبت شد.", 201);

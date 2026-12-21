@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 const dashboardNavigation = [
   { href: "/dashboard", label: "داشبورد" },
+  { href: "/dashboard/notifications", label: "ارسال اعلان" },
 
 
 ];

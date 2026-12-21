@@ -1,4 +1,4 @@
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -8,6 +8,7 @@ import {
   Heart,
   MapPin,
   UserRound,
+  Bell,
 } from "lucide-react";
 
 const accountLinks = [
@@ -35,6 +36,11 @@ const accountLinks = [
     label: "اطلاعات شخصی",
     href: "/account/profile",
     icon: UserRound,
+  },
+  {
+    label: "تنظیمات اعلان‌ها",
+    href: "/account/notifications",
+    icon: Bell,
   },
 ];
 

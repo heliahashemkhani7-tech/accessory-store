@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 
 import { discountsModule } from "@/features/discounts/discounts.module";
+import { createDiscountNotificationSafely } from "@/features/notifications/application/create-discount-notification-safely";
 import { updateDiscountSchema } from "@/features/discounts/presentation/schemas/discount.schema";
 
 import { requireAdmin } from "@/shared/auth/authorization";
@@ -51,7 +52,11 @@ export const PATCH = withApiHandler(async (
     });
   }
 
+  const previousDiscount = await discountsModule.getDiscountById.execute(id);
+
   const discount = await discountsModule.updateDiscount.execute(id, validation.data);
+
+  await createDiscountNotificationSafely(discount, previousDiscount);
 
   return successResponse(discount, "تخفیف با موفقیت ویرایش شد.");
 });

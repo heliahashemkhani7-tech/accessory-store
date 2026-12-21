@@ -3,6 +3,7 @@ import {
   BookOpen,
   ImageIcon,
   LayoutDashboard,
+  Megaphone,
   MessageSquare,
   Package,
   ShoppingBag,
@@ -60,6 +61,12 @@ const managementSections = [
     description: "ایجاد، ویرایش و مدیریت برندهای فروشگاه",
     href: "/dashboard/brands",
     icon: Tag,
+  },
+  {
+    title: "ارسال اعلان سیستمی",
+    description: "ارسال پیام‌های عمومی به همه مشتریان فروشگاه",
+    href: "/dashboard/notifications",
+    icon: Megaphone,
   },
 ];
 

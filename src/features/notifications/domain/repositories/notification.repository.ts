@@ -35,6 +35,16 @@ export interface NotificationRepository {
     input: UpdateNotificationPreferencesInput,
   ): Promise<NotificationPreferenceEntity>;
 
+  createForPromotions(
+    input: Omit<CreateNotificationInput, "userId">,
+  ): Promise<number>;
+
+  createSystemForCustomers(
+    input: Pick<CreateNotificationInput, "title" | "message"> & {
+      includeAdmins: boolean;
+    },
+  ): Promise<number>;
+
   create(
     input: CreateNotificationInput,
   ): Promise<NotificationEntity | null>;

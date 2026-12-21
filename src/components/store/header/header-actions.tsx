@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Heart, LayoutDashboard, ShoppingBag, UserRound } from "lucide-react";
 
+import { NotificationBell } from "./notification-bell";
+
 type HeaderActionsProps = {
   isAuthenticated: boolean;
   isAdmin: boolean;
@@ -34,6 +36,9 @@ export function HeaderActions({ isAuthenticated, isAdmin }: HeaderActionsProps) 
           <LayoutDashboard className="size-[1.15rem]" strokeWidth={1.6} />
         </Link>
       )}
+
+      {isAuthenticated && <NotificationBell />}
+
       <Link
         href="/wishlist"
         aria-label="علاقه‌مندی‌ها"

@@ -3,6 +3,8 @@ import { GetNotificationsUseCase } from "./application/use-cases/get-notificatio
 import { ManageNotificationsUseCase } from "./application/use-cases/manage-notifications.use-case";
 import { ManageNotificationPreferencesUseCase } from "./application/use-cases/manage-notification-preferences.use-case";
 import { CreateNotificationUseCase } from "./application/use-cases/create-notification.use-case";
+import { CreatePromotionNotificationsUseCase } from "./application/use-cases/create-promotion-notifications.use-case";
+import { CreateSystemNotificationUseCase } from "./application/use-cases/create-system-notification.use-case";
 
 const notificationRepository = new PrismaNotificationRepository();
 
@@ -13,4 +15,8 @@ export const notificationsModule = {
     notificationRepository,
   ),
   create: new CreateNotificationUseCase(notificationRepository),
+  createForPromotions: new CreatePromotionNotificationsUseCase(notificationRepository),
+  createSystemForCustomers: new CreateSystemNotificationUseCase(
+    notificationRepository,
+  ),
 };

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 
 import { paymentsModule } from "@/features/payments/payments.module";
+import { createNotificationSafely } from "@/features/notifications/application/create-notification-safely";
 import { completeMockPaymentSchema } from "@/features/payments/presentation/schemas/payment.schema";
 import { requireAuth } from "@/shared/auth/authorization";
 import { AppError } from "@/shared/errors/app-error";
@@ -44,6 +45,24 @@ export const POST = withApiHandler(
       userId: session.user.id,
       paymentId,
       outcome: parsed.data.outcome,
+    });
+
+    await createNotificationSafely({
+      userId: session.user.id,
+      type: "PAYMENT",
+      title:
+        payment.status === "SUCCESS"
+          ? "پرداخت موفق بود"
+          : "پرداخت ناموفق بود",
+      message:
+        payment.status === "SUCCESS"
+          ? "پرداخت سفارش شما با موفقیت انجام شد."
+          : "پرداخت سفارش شما ناموفق بود. می‌توانید دوباره تلاش کنید.",
+      data: {
+        orderId: payment.orderId,
+        paymentId: payment.id,
+        status: payment.status,
+      },
     });
 
     return successResponse(payment, "پرداخت آزمایشی با موفقیت تکمیل شد.");

@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 
 import { discountsModule } from "@/features/discounts/discounts.module";
+import { createDiscountNotificationSafely } from "@/features/notifications/application/create-discount-notification-safely";
 import {
   createDiscountSchema,
   discountFiltersSchema,
@@ -52,6 +53,8 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   const discount = await discountsModule.createDiscount.execute(
     validation.data,
   );
+
+  await createDiscountNotificationSafely(discount);
 
   return successResponse(discount, "تخفیف با موفقیت ایجاد شد.", 201);
 });

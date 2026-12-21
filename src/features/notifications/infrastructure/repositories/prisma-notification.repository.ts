@@ -89,6 +89,61 @@ export class PrismaNotificationRepository implements NotificationRepository {
     });
   }
 
+  async createSystemForCustomers(
+    input: Pick<CreateNotificationInput, "title" | "message"> & {
+      includeAdmins: boolean;
+    },
+  ) {
+    const users = await prisma.user.findMany({
+      where: {
+        role: input.includeAdmins
+          ? { in: ["CUSTOMER", "ADMIN"] }
+          : "CUSTOMER",
+      },
+      select: { id: true },
+    });
+
+    if (users.length === 0) return 0;
+
+    const result = await prisma.notification.createMany({
+      data: users.map((user) => ({
+        userId: user.id,
+        type: "SYSTEM",
+        title: input.title,
+        message: input.message,
+      })),
+    });
+
+    return result.count;
+  }
+
+  async createForPromotions(
+    input: Omit<CreateNotificationInput, "userId">,
+  ) {
+    const users = await prisma.user.findMany({
+      where: {
+        role: "CUSTOMER",
+        notificationPreference: {
+          is: { promotions: true },
+        },
+      },
+      select: { id: true },
+    });
+
+    if (users.length === 0) return 0;
+
+    const result = await prisma.notification.createMany({
+      data: users.map((user) => ({
+        userId: user.id,
+        type: input.type,
+        title: input.title,
+        message: input.message,
+        ...(input.data !== undefined ? { data: input.data } : {}),
+      })),
+    });
+
+    return result.count;
+  }
   async create(input: CreateNotificationInput) {
     const preferences = await this.getPreferences(input.userId);
 
