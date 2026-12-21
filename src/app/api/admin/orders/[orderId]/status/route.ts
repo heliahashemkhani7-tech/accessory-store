@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 
 import { ordersModule } from "@/features/orders/orders.module";
+import { createNotificationSafely } from "@/features/notifications/application/create-notification-safely";
 import {
   orderIdSchema,
   orderStatusSchema,
@@ -47,6 +48,28 @@ export const PATCH = withApiHandler(
     const order = await ordersModule.updateOrderStatus.execute({
       orderId: idValidation.data.orderId,
       status: bodyValidation.data.status,
+    });
+
+    const statusMessages = {
+      PENDING: "سفارش در انتظار پرداخت است.",
+      CONFIRMED: "سفارش شما تأیید شد.",
+      PROCESSING: "سفارش شما در حال آماده‌سازی است.",
+      SHIPPED: "سفارش شما ارسال شد.",
+      DELIVERED: "سفارش شما تحویل داده شد.",
+      CANCELLED: "سفارش شما لغو شد.",
+      REFUNDED: "مبلغ سفارش شما بازپرداخت شد.",
+    } as const;
+
+    await createNotificationSafely({
+      userId: order.userId,
+      type: "ORDER",
+      title: "وضعیت سفارش تغییر کرد",
+      message: `سفارش ${order.orderNumber}: ${statusMessages[order.status]}`,
+      data: {
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        status: order.status,
+      },
     });
 
     return successResponse(order, "وضعیت سفارش با موفقیت ویرایش شد.");

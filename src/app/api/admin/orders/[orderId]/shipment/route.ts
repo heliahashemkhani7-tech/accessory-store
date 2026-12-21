@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 
 import { shippingModule } from "@/features/shipping/shipping.module";
+import { ordersModule } from "@/features/orders/orders.module";
+import { createNotificationSafely } from "@/features/notifications/application/create-notification-safely";
 import {
   createShipmentSchema,
   updateShipmentSchema,
@@ -42,9 +44,25 @@ export const POST = withApiHandler(
       });
     }
 
+    const order = await ordersModule.getAdminOrderById.execute(orderId);
+
     const shipment = await shippingModule.createShipment({
       orderId,
       ...validation.data,
+    });
+
+    await createNotificationSafely({
+      userId: order.userId,
+      type: "SHIPPING",
+      title: "مرسوله سفارش ایجاد شد",
+      message: `مرسوله سفارش ${order.orderNumber} ایجاد شد.`,
+      data: {
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        shipmentId: shipment.id,
+        status: shipment.status,
+        trackingCode: shipment.trackingCode,
+      },
     });
 
     return successResponse(shipment, "مرسوله با موفقیت ایجاد شد.");
@@ -77,11 +95,40 @@ export const PATCH = withApiHandler(
       });
     }
 
+    const order = await ordersModule.getAdminOrderById.execute(orderId);
+    const previousShipment = await shippingModule.findShipment(orderId);
+
     const shipment = await shippingModule.updateShipment({
       orderId,
       ...validation.data,
       changedById: session.user.id,
     });
+
+    const statusChanged =
+      previousShipment?.status !== shipment.status;
+
+    const trackingCodeChanged =
+      previousShipment?.trackingCode !== shipment.trackingCode;
+
+    if (statusChanged || trackingCodeChanged) {
+      await createNotificationSafely({
+        userId: order.userId,
+        type: "SHIPPING",
+        title: statusChanged
+          ? "وضعیت ارسال سفارش تغییر کرد"
+          : "کد رهگیری سفارش تغییر کرد",
+        message: statusChanged
+          ? `وضعیت مرسوله سفارش ${order.orderNumber} به‌روزرسانی شد.`
+          : `کد رهگیری سفارش ${order.orderNumber} به‌روزرسانی شد.`,
+        data: {
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          shipmentId: shipment.id,
+          status: shipment.status,
+          trackingCode: shipment.trackingCode,
+        },
+      });
+    }
 
     return successResponse(shipment, "مرسوله با موفقیت ویرایش شد.");
   },

@@ -1,4 +1,5 @@
 import { ordersModule } from "@/features/orders/orders.module";
+import { createNotificationSafely } from "@/features/notifications/application/create-notification-safely";
 import { orderIdSchema } from "@/features/orders/presentation/schemas/order.schema";
 
 import { requireAuth } from "@/shared/auth/authorization";
@@ -29,6 +30,17 @@ export const POST = withApiHandler(
     const order = await ordersModule.cancelOrder.execute({
       orderId: validation.data.orderId,
       userId: session.user.id,
+    });
+
+    await createNotificationSafely({
+      userId: session.user.id,
+      type: "ORDER",
+      title: "سفارش لغو شد",
+      message: "سفارش شما با موفقیت لغو شد.",
+      data: {
+        orderId: validation.data.orderId,
+        status: "CANCELLED",
+      },
     });
 
     return successResponse(order, "سفارش با موفقیت لغو شد.");

@@ -1,9 +1,10 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import {
   Package,
   Heart,
   MapPin,
   UserRound,
+  Bell,
   ArrowLeft,
 } from "lucide-react";
 
@@ -31,6 +32,12 @@ const shortcuts = [
     description: "مشاهده و ویرایش اطلاعات حساب",
     href: "/account/profile",
     icon: UserRound,
+  },
+  {
+    title: "تنظیمات اعلان‌ها",
+    description: "مدیریت اعلان‌های سفارش، پرداخت و تخفیف",
+    href: "/account/notifications",
+    icon: Bell,
   },
 ];
 
