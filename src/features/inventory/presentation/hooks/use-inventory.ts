@@ -117,6 +117,60 @@ function invalidateInventoryQueries(
   });
 }
 
+export type InventoryListItem = {
+  variantId: string;
+  productName: string;
+  variantName: string | null;
+  sku: string;
+  hasInventory: boolean;
+  quantity: number;
+  reservedQuantity: number;
+  availableQuantity: number;
+  lowStockThreshold: number;
+  isLowStock: boolean;
+};
+
+export type InventoryFilters = {
+  search?: string;
+  lowStockOnly?: boolean;
+  page?: number;
+  limit?: number;
+};
+
+export type PaginatedInventories = {
+  items: InventoryListItem[];
+  total: number;
+};
+
+export function useInventories(filters: InventoryFilters = {}) {
+  const params = new URLSearchParams();
+
+  if (filters.search?.trim()) {
+    params.set("search", filters.search.trim());
+  }
+
+  if (filters.lowStockOnly) {
+    params.set("lowStockOnly", "true");
+  }
+
+  if (filters.page !== undefined) {
+    params.set("page", String(filters.page));
+  }
+
+  if (filters.limit !== undefined) {
+    params.set("limit", String(filters.limit));
+  }
+
+  const queryString = params.toString();
+
+  return useQuery({
+    queryKey: [...inventoryListQueryKey, filters],
+    queryFn: () =>
+      request<PaginatedInventories>(
+        `/api/inventory${queryString ? `?${queryString}` : ""}`,
+      ),
+  });
+}
 export function useInventory(variantId: string | undefined) {
   return useQuery({
     queryKey: inventoryQueryKey(variantId ?? ""),

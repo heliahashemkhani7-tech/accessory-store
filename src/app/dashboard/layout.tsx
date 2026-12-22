@@ -6,8 +6,8 @@ import { redirect } from "next/navigation";
 const dashboardNavigation = [
   { href: "/dashboard", label: "داشبورد" },
   { href: "/dashboard/notifications", label: "ارسال اعلان" },
-
-
+  { href: "/dashboard/discounts", label: "مدیریت تخفیف‌ها" },
+  { href: "/dashboard/inventory", label: "مدیریت موجودی" },
 ];
 
 export default async function DashboardLayout({

@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -189,26 +190,53 @@ export function AdminOrderDetails({
           setTrackingCode("");
           setShipmentNote("");
           setShipmentDialogOpen(false);
+          toast.success("مرسوله با موفقیت ایجاد شد.");
+        },
+        onError: (error) => {
+          toast.error(
+            error instanceof Error ? error.message : "ایجاد مرسوله با مشکل مواجه شد.",
+          );
         },
       },
     );
   }
 
   function handleShipmentStatusChange(status: ShipmentStatus) {
-    updateShipmentMutation.mutate({
-      status,
-      trackingCode: trackingCode.trim() || undefined,
-      note: shipmentNote.trim() || undefined,
-    });
+    updateShipmentMutation.mutate(
+      {
+        status,
+        trackingCode: trackingCode.trim() || undefined,
+        note: shipmentNote.trim() || undefined,
+      },
+      {
+        onSuccess: () => toast.success("وضعیت مرسوله با موفقیت به‌روزرسانی شد."),
+        onError: (error) =>
+          toast.error(
+            error instanceof Error ? error.message : "به‌روزرسانی وضعیت مرسوله با مشکل مواجه شد.",
+          ),
+      },
+    );
   }
 
   function handleTrackingCodeUpdate() {
     if (!shipment || !trackingCode.trim()) return;
 
-    updateShipmentMutation.mutate({
-      status: shipment.status,
-      trackingCode: trackingCode.trim(),
-    });
+    updateShipmentMutation.mutate(
+      {
+        status: shipment.status,
+        trackingCode: trackingCode.trim(),
+      },
+      {
+        onSuccess: () => {
+          toast.success("کد رهگیری با موفقیت ثبت شد.");
+          setTrackingCode("");
+        },
+        onError: (error) =>
+          toast.error(
+            error instanceof Error ? error.message : "ثبت کد رهگیری با مشکل مواجه شد.",
+          ),
+      },
+    );
   }
 
   return (
@@ -275,7 +303,16 @@ export function AdminOrderDetails({
                         | "CONFIRMED"
                         | "PROCESSING",
                     },
-                    { onSuccess: () => refetch() },
+                    {
+                      onSuccess: () => {
+                        toast.success("وضعیت سفارش با موفقیت به‌روزرسانی شد.");
+                        refetch();
+                      },
+                      onError: (error) =>
+                        toast.error(
+                          error instanceof Error ? error.message : "به‌روزرسانی وضعیت سفارش با مشکل مواجه شد.",
+                        ),
+                    },
                   )
                 }
                 className="bg-[#A66F72] text-white hover:bg-[#925D61]"

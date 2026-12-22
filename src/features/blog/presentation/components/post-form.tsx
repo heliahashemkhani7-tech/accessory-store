@@ -84,7 +84,13 @@ export function PostForm({ postId, onClose }: Props) {
         onClose();
       }
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "ذخیره مقاله با مشکل مواجه شد.");
+      const message =
+        error instanceof Error
+          ? error.message
+          : "ذخیره مقاله با مشکل مواجه شد.";
+
+      setFormError(message);
+      toast.error(message);
     }
   }
 

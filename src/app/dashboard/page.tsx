@@ -6,7 +6,9 @@ import {
   Megaphone,
   MessageSquare,
   Package,
+  Percent,
   ShoppingBag,
+  Warehouse,
   Tag,
   Tags,
   Users,
@@ -61,6 +63,18 @@ const managementSections = [
     description: "ایجاد، ویرایش و مدیریت برندهای فروشگاه",
     href: "/dashboard/brands",
     icon: Tag,
+  },
+  {
+    title: "مدیریت تخفیف‌ها",
+    description: "ایجاد و مدیریت تخفیف‌ها و کدهای کوپن فروشگاه",
+    href: "/dashboard/discounts",
+    icon: Percent,
+  },
+  {
+    title: "مدیریت موجودی",
+    description: "مشاهده موجودی محصولات، موجودی رزروشده و کالاهای کم‌موجود",
+    href: "/dashboard/inventory",
+    icon: Warehouse,
   },
   {
     title: "ارسال اعلان سیستمی",
