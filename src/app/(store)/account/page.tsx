@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SignOutButton } from "@/features/identity/presentation/components/sign-out-button";
 import {
   Package,
   Heart,
@@ -62,6 +63,9 @@ export default function AccountPage() {
           مشاهده سفارش‌ها
           <ArrowLeft className="size-4" />
         </Link>
+        <div className="mt-4">
+          <SignOutButton />
+        </div>
       </section>
 
       <section>
