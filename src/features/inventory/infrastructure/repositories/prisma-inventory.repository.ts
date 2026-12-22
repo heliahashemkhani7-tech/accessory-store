@@ -17,7 +17,10 @@ import {
   InventoryVariantNotFoundError,
 } from "../../domain/errors/inventory.errors";
 
-import { toInventoryEntity } from "../../presentation/mappers/inventory.mapper";
+import {
+  toInventoryEntity,
+  toInventoryListItemEntity,
+} from "../../presentation/mappers/inventory.mapper";
 
 const inventoryInclude = {
   logs: {
@@ -25,7 +28,20 @@ const inventoryInclude = {
     take: 20,
   },
 };
-
+const variantListInclude = {
+  inventory: {
+    select: {
+      quantity: true,
+      reservedQuantity: true,
+      lowStockThreshold: true,
+    },
+  },
+  product: {
+    select: {
+      name: true,
+    },
+  },
+};
 type TransactionClient = Prisma.TransactionClient;
 
 async function ensureInventory(
@@ -81,29 +97,32 @@ export class PrismaInventoryRepository implements InventoryRepository {
       limit = 10,
     } = filters;
 
-    const where: Prisma.InventoryWhereInput = {
+    const where: Prisma.ProductVariantWhereInput = {
       ...(search && {
-        variant: {
-          is: {
-            sku: { contains: search },
+        OR: [
+          { sku: { contains: search, mode: "insensitive" } },
+          { name: { contains: search, mode: "insensitive" } },
+          {
+            product: {
+              is: {
+                name: { contains: search, mode: "insensitive" },
+              },
+            },
           },
-        },
+        ],
       }),
     };
 
     if (lowStockOnly) {
-      const candidates = await prisma.inventory.findMany({
+      const candidates = await prisma.productVariant.findMany({
         where,
-        include: inventoryInclude,
+        include: variantListInclude,
         orderBy: { createdAt: "desc" },
       });
 
       const lowStockItems = candidates
-        .filter(
-          (item) =>
-            item.quantity - item.reservedQuantity <= item.lowStockThreshold,
-        )
-        .map(toInventoryEntity);
+        .map(toInventoryListItemEntity)
+        .filter((item) => item.isLowStock);
 
       return {
         items: lowStockItems.slice((page - 1) * limit, page * limit),
@@ -111,23 +130,22 @@ export class PrismaInventoryRepository implements InventoryRepository {
       };
     }
 
-    const [inventories, total] = await prisma.$transaction([
-      prisma.inventory.findMany({
+    const [variants, total] = await prisma.$transaction([
+      prisma.productVariant.findMany({
         where,
-        include: inventoryInclude,
+        include: variantListInclude,
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { createdAt: "desc" },
       }),
-      prisma.inventory.count({ where }),
+      prisma.productVariant.count({ where }),
     ]);
 
     return {
-      items: inventories.map(toInventoryEntity),
+      items: variants.map(toInventoryListItemEntity),
       total,
     };
   }
-
   async increaseStock(input: InventoryChangeInput) {
     await prisma.$transaction(async (tx) => {
       const inventory = await ensureInventory(tx, input.variantId);

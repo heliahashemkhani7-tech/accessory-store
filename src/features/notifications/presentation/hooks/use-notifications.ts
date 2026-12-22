@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 export type NotificationItem = {
   id: string;
@@ -67,12 +68,18 @@ export function useMarkNotificationAsRead() {
         method: "PATCH",
       }),
     onSuccess: () => {
+      toast.success("اعلان به‌عنوان خوانده‌شده علامت‌گذاری شد.");
       queryClient.invalidateQueries({
         queryKey: notificationsQueryKey,
       });
       queryClient.invalidateQueries({
         queryKey: unreadNotificationsQueryKey,
       });
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : "علامت‌گذاری اعلان با مشکل مواجه شد.",
+      );
     },
   });
 }
@@ -86,12 +93,18 @@ export function useMarkAllNotificationsAsRead() {
         method: "PATCH",
       }),
     onSuccess: () => {
+      toast.success("همه اعلان‌ها خوانده شدند.");
       queryClient.invalidateQueries({
         queryKey: notificationsQueryKey,
       });
       queryClient.invalidateQueries({
         queryKey: unreadNotificationsQueryKey,
       });
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : "خواندن همه اعلان‌ها با مشکل مواجه شد.",
+      );
     },
   });
 }

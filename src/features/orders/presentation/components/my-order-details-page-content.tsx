@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -121,6 +122,7 @@ export function MyOrderDetailsPageContent({
       return result.data;
     },
     onSuccess: async () => {
+      toast.success("سفارش با موفقیت لغو شد.");
       setCancelDialogOpen(false);
 
       await Promise.all([
@@ -131,6 +133,11 @@ export function MyOrderDetailsPageContent({
           queryKey: myOrdersQueryKey,
         }),
       ]);
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : "لغو سفارش با مشکل مواجه شد.",
+      );
     },
   });
 

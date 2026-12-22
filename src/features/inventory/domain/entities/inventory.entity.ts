@@ -27,7 +27,20 @@ export type InventoryEntity = {
   updatedAt: Date;
 };
 
+export type InventoryListItemEntity = {
+  variantId: string;
+  productName: string;
+  variantName: string | null;
+  sku: string;
+  hasInventory: boolean;
+  quantity: number;
+  reservedQuantity: number;
+  availableQuantity: number;
+  lowStockThreshold: number;
+  isLowStock: boolean;
+};
+
 export type PaginatedInventories = {
-  items: InventoryEntity[];
+  items: InventoryListItemEntity[];
   total: number;
 };

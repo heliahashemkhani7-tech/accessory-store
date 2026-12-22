@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, CreditCard, MapPin, Package, Plus, Truck } from "lucide-react";
+import { toast } from "sonner";
 
 import { useCart } from "@/features/cart/presentation/hooks/use-cart";
 import { createAddressSchema } from "@/features/addresses/presentation/schemas/address.schema";
@@ -276,12 +277,15 @@ export function ShippingPageContent({ userId }: { userId: string }) {
       setAddressForm(emptyAddress);
       setAddressErrors({});
       setNotice("آدرس با موفقیت ثبت شد.");
+      toast.success("آدرس با موفقیت ثبت شد.");
     } catch (saveError) {
-      setError(
+      const message =
         saveError instanceof Error
           ? saveError.message
-          : "ثبت آدرس با مشکل مواجه شد.",
-      );
+          : "ثبت آدرس با مشکل مواجه شد.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setSavingAddress(false);
     }
@@ -302,12 +306,15 @@ export function ShippingPageContent({ userId }: { userId: string }) {
       });
 
       setPayment(createdPayment);
+      toast.success("فرایند پرداخت با موفقیت ایجاد شد.");
     } catch (paymentError) {
-      setError(
+      const message =
         paymentError instanceof Error
           ? paymentError.message
-          : "شروع فرایند پرداخت با مشکل مواجه شد.",
-      );
+          : "شروع فرایند پرداخت با مشکل مواجه شد.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setStartingPayment(false);
     }
@@ -378,11 +385,13 @@ export function ShippingPageContent({ userId }: { userId: string }) {
 
       await startPaymentForOrder(createdOrder);
     } catch (orderError) {
-      setError(
+      const message =
         orderError instanceof Error
           ? orderError.message
-          : "ثبت سفارش با مشکل مواجه شد.",
-      );
+          : "ثبت سفارش با مشکل مواجه شد.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setSubmittingOrder(false);
     }
@@ -408,15 +417,19 @@ export function ShippingPageContent({ userId }: { userId: string }) {
       if (outcome === "SUCCESS") {
         sessionStorage.removeItem("gemma-pending-checkout");
         setNotice("پرداخت با موفقیت انجام شد و سفارش شما ثبت نهایی شد.");
+        toast.success("پرداخت با موفقیت انجام شد.");
       } else {
         setNotice("پرداخت ناموفق بود. می‌توانید دوباره برای همین سفارش اقدام کنید.");
+        toast.error("پرداخت ناموفق بود. می‌توانید دوباره تلاش کنید.");
       }
     } catch (paymentError) {
-      setError(
+      const message =
         paymentError instanceof Error
           ? paymentError.message
-          : "ثبت نتیجه پرداخت با مشکل مواجه شد.",
-      );
+          : "ثبت نتیجه پرداخت با مشکل مواجه شد.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setCompletingPayment(false);
     }

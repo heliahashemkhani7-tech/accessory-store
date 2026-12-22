@@ -1,14 +1,7 @@
-import Link from "next/link";
 import { auth } from "@/auth";
 import { requireAdmin } from "@/shared/auth/authorization";
 import { redirect } from "next/navigation";
-
-const dashboardNavigation = [
-  { href: "/dashboard", label: "داشبورد" },
-  { href: "/dashboard/notifications", label: "ارسال اعلان" },
-
-
-];
+import { DashboardNavigation } from "@/features/dashboard/presentation/components/dashboard-navigation";
 
 export default async function DashboardLayout({
   children,
@@ -31,11 +24,11 @@ export default async function DashboardLayout({
     <div dir="rtl" className="min-h-screen bg-muted/30">
       <header className="border-b bg-background">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <div>
+          <div className="flex items-center gap-3">
             <span className="font-serif text-xl font-semibold tracking-widest">
               GEMMA
             </span>
-            <span className="mr-3 text-sm text-muted-foreground">
+            <span className="border-r pr-3 text-sm text-muted-foreground">
               پنل مدیریت
             </span>
           </div>
@@ -46,19 +39,7 @@ export default async function DashboardLayout({
         </div>
       </header>
 
-      <nav className="border-b bg-background">
-        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 sm:px-6">
-          {dashboardNavigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="shrink-0 rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      </nav>
+      <DashboardNavigation />
 
       <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
         {children}

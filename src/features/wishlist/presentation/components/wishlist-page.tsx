@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { resolveVariantPricing } from "@/shared/utils/variant-pricing";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import {
   clearGuestWishlist,
@@ -266,12 +267,15 @@ export function WishlistPage({
       setItems((current) =>
         current.filter((currentItem) => currentItem.productId !== item.productId),
       );
+      toast.success("محصول از علاقه‌مندی‌ها حذف شد.");
     } catch (removeError) {
-      setError(
+      const message =
         removeError instanceof Error
           ? removeError.message
-          : "حذف محصول با مشکل مواجه شد.",
-      );
+          : "حذف محصول با مشکل مواجه شد.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setRemovingId(null);
     }
@@ -294,12 +298,15 @@ export function WishlistPage({
       }
 
       setItems([]);
+      toast.success("همه علاقه‌مندی‌ها پاک شدند.");
     } catch (clearError) {
-      setError(
+      const message =
         clearError instanceof Error
           ? clearError.message
-          : "پاک‌کردن علاقه‌مندی‌ها با مشکل مواجه شد.",
-      );
+          : "پاک‌کردن علاقه‌مندی‌ها با مشکل مواجه شد.";
+
+      setError(message);
+      toast.error(message);
     } finally {
       setIsClearing(false);
     }
