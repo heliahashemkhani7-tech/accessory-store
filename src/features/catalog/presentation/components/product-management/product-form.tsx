@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -28,6 +28,7 @@ import {
 import { useProductFormData } from "../../hooks/use-product-form-data";
 import { ProductImageManager } from "./product-image-manager";
 import { VariantManagement } from "./variant-management";
+import { ProductSpecificationManagement } from "./product-specification-management";
 
 type ProductFormProps = {
   productId?: string;
@@ -61,6 +62,7 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
   const [createdProductId, setCreatedProductId] = useState<string>();
   const [imagesOpen, setImagesOpen] = useState(false);
   const [variantsOpen, setVariantsOpen] = useState(false);
+  const [specificationsOpen, setSpecificationsOpen] = useState(false);
 
   const activeProductId = productId ?? createdProductId;
 
@@ -440,7 +442,7 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
                         </p>
                       </div>
 
-                      <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid gap-3 sm:grid-cols-3">
                         <button
                           type="button"
                           onClick={() => setImagesOpen(true)}
@@ -455,6 +457,25 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
                             </span>
                             <span className="mt-1 block text-xs text-muted-foreground">
                               افزودن، مرتب‌سازی و ویرایش تصاویر
+                            </span>
+                          </span>
+                          <span className="text-muted-foreground">←</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setSpecificationsOpen(true)}
+                          className="group flex items-center gap-3 rounded-xl border border-border/70 p-4 text-right transition hover:border-primary/40 hover:bg-primary/[0.03]"
+                        >
+                          <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground transition group-hover:bg-primary/10 group-hover:text-primary">
+                            <Package className="size-5" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-semibold">
+                              مشخصات ثابت محصول
+                            </span>
+                            <span className="mt-1 block text-xs text-muted-foreground">
+                              ثبت ابعاد، جنس ثابت و سایر مشخصات
                             </span>
                           </span>
                           <span className="text-muted-foreground">←</span>
@@ -535,6 +556,24 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
                 </DialogDescription>
               </DialogHeader>
               <ProductImageManager productId={activeProductId} />
+            </DialogContent>
+          </Dialog>
+
+          <Dialog
+            open={specificationsOpen}
+            onOpenChange={setSpecificationsOpen}
+          >
+            <DialogContent
+              dir="rtl"
+              className="max-h-[90vh] overflow-y-auto sm:max-w-3xl"
+            >
+              <DialogHeader>
+                <DialogTitle>مدیریت مشخصات ثابت محصول</DialogTitle>
+                <DialogDescription>
+                  مشخصاتی که بین تمام واریانت‌های این محصول یکسان هستند.
+                </DialogDescription>
+              </DialogHeader>
+              <ProductSpecificationManagement productId={activeProductId} />
             </DialogContent>
           </Dialog>
 
