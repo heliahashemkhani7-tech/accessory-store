@@ -560,12 +560,8 @@ export class PrismaOrderRepository implements OrderRepository {
         select: { status: true },
       });
 
-      if (
-        shipments.some(({ status }) =>
-          ["SHIPPED", "DELIVERED", "RETURNED"].includes(status),
-        )
-      ) {
-        throw conflict("این سفارش وارد مرحله ارسال شده و قابل لغو نیست.");
+      if (shipments.length > 0) {
+        throw conflict("برای این سفارش مرسوله ایجاد شده و دیگر قابل لغو نیست.");
       }
 
       if (!["PENDING", "CONFIRMED", "PROCESSING"].includes(order.status)) {
