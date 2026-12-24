@@ -127,39 +127,55 @@ export function StorefrontProductDetails({
     : 0;
 
   function selectAttributeValue(attributeId: string, valueId: string) {
-    setSelectedValues((current) => ({
-      ...current,
-      [attributeId]: valueId,
-    }));
-    setQuantity(1);
-  }
+    setSelectedValues((current) => {
+      const next = {
+        ...current,
+        [attributeId]: valueId,
+      };
 
-  function isAttributeValueAvailable(
-    attributeId: string,
-    valueId: string,
-  ) {
-    const otherSelections = Object.entries(selectedValues).filter(
-      ([selectedAttributeId]) => selectedAttributeId !== attributeId,
-    );
-
-    return product.variants.some(
-      (variant) =>
-        variant.inStock &&
+      let compatibleVariants = product.variants.filter((variant) =>
         variant.attributes.some(
           (attribute) =>
             attribute.attributeId === attributeId &&
             attribute.valueId === valueId,
-        ) &&
-        otherSelections.every(([otherAttributeId, otherValueId]) =>
+        ),
+      );
+
+      for (const [otherAttributeId, otherValueId] of Object.entries(next)) {
+        if (otherAttributeId === attributeId) continue;
+
+        const matchingVariants = compatibleVariants.filter((variant) =>
           variant.attributes.some(
             (attribute) =>
               attribute.attributeId === otherAttributeId &&
               attribute.valueId === otherValueId,
           ),
-        ),
+        );
+
+        if (matchingVariants.length > 0) {
+          compatibleVariants = matchingVariants;
+        } else {
+          delete next[otherAttributeId];
+        }
+      }
+
+      return next;
+    });
+
+    setQuantity(1);
+  }
+  function isAttributeValueAvailable(
+    attributeId: string,
+    valueId: string,
+  ) {
+    return product.variants.some((variant) =>
+      variant.attributes.some(
+        (attribute) =>
+          attribute.attributeId === attributeId &&
+          attribute.valueId === valueId,
+      ),
     );
   }
-
   async function addToCart() {
     if (!selectedVariant || !selectedVariant.inStock) {
       toast.error("لطفاً یک تنوع موجود از محصول را انتخاب کنید.");
@@ -484,6 +500,41 @@ export function StorefrontProductDetails({
               </div>
             ) : null}
 
+            {product.specifications.length > 0 || (selectedVariant && selectedVariant.attributes.length > 0) ? (
+              <section className="mt-5 rounded-2xl border border-brand-line/70 bg-brand-ivory/70 p-5">
+                <h2 className="mb-4 text-sm font-bold text-brand-brown">
+                  مشخصات محصول
+                </h2>
+                <dl className="divide-y divide-brand-line/70">
+                  {product.specifications.map((specification) => (
+                    <div
+                      key={specification.id}
+                      className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                    >
+                      <dt className="text-sm text-brand-muted">
+                        {specification.name}
+                      </dt>
+                      <dd className="text-sm font-semibold text-brand-brown">
+                        {specification.value}
+                      </dd>
+                    </div>
+                  ))}
+                  {selectedVariant?.attributes.map((attribute) => (
+                    <div
+                      key={`variant-${attribute.attributeId}`}
+                      className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                    >
+                      <dt className="text-sm text-brand-muted">
+                        {attribute.attributeName}
+                      </dt>
+                      <dd className="text-sm font-semibold text-brand-brown">
+                        {attribute.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ) : null}
             <div className="mt-5 rounded-2xl border border-brand-line/70 bg-brand-ivory/70 p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-sm font-medium text-brand-brown">
