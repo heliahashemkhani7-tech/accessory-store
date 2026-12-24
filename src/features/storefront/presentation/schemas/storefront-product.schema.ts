@@ -21,6 +21,12 @@ export const storefrontProductFiltersSchema = z
       .transform((value) =>
         value === undefined ? undefined : value === "true",
       ),
+    hasDiscount: z
+      .enum(["true", "false"])
+      .optional()
+      .transform((value) =>
+        value === undefined ? undefined : value === "true",
+      ),
     sortBy: z
       .enum(["newest", "price_asc", "price_desc"])
       .default("newest"),

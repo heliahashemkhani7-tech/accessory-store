@@ -21,7 +21,6 @@ import {
 } from "@/components/ui/sheet";
 
 import {
-  useStorefrontAttributes,
   useStorefrontBrands,
   useStorefrontCategories,
   useStorefrontProducts,
@@ -42,12 +41,14 @@ type FilterPanelProps = {
   selectedBrand: string;
   selectedAttributes: string[];
   inStock: string;
+  hasDiscount: string;
   minPrice: string;
   maxPrice: string;
   onCategoryChange: (value: string) => void;
   onBrandChange: (value: string) => void;
   onAttributeChange: (value: string, checked: boolean) => void;
   onStockChange: (value: string) => void;
+  onDiscountChange: (checked: boolean) => void;
   onPriceSubmit: (min: string, max: string) => void;
   onClear: () => void;
 };
@@ -109,12 +110,14 @@ function FilterPanel({
   selectedBrand,
   selectedAttributes,
   inStock,
+  hasDiscount,
   minPrice,
   maxPrice,
   onCategoryChange,
   onBrandChange,
   onAttributeChange,
   onStockChange,
+  onDiscountChange,
   onPriceSubmit,
   onClear,
 }: FilterPanelProps) {
@@ -312,6 +315,18 @@ function FilterPanel({
           </label>
         </div>
       </section>
+      <section className="border-t border-brand-line pt-5">
+        <h4 className="mb-3 text-sm font-semibold">تخفیف</h4>
+        <label className="flex cursor-pointer items-center gap-2 text-sm text-brand-muted">
+          <input
+            type="checkbox"
+            checked={hasDiscount === "true"}
+            onChange={(event) => onDiscountChange(event.target.checked)}
+            className="size-4 accent-brand-olive"
+          />
+          فقط کالاهای تخفیف‌دار
+        </label>
+      </section>
     </div>
   );
 }
@@ -335,6 +350,7 @@ export function StorefrontProductsPage({
   const minPrice = searchParams.get("minPrice") ?? "";
   const maxPrice = searchParams.get("maxPrice") ?? "";
   const inStock = searchParams.get("inStock") ?? "";
+  const hasDiscount = searchParams.get("hasDiscount") ?? "";
   const sortParam = searchParams.get("sortBy") ?? "newest";
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
   const attributeValueIds = (searchParams.get("attributeValueIds") ?? "")
@@ -355,6 +371,7 @@ export function StorefrontProductsPage({
       maxPrice: maxPrice ? Number(maxPrice) : undefined,
       attributeValueIds,
       inStock: inStock === "" ? undefined : inStock === "true",
+      hasDiscount: hasDiscount === "true" ? true : undefined,
       sortBy,
       page,
       limit: PAGE_SIZE,
@@ -367,6 +384,7 @@ export function StorefrontProductsPage({
       maxPrice,
       searchParams,
       inStock,
+      hasDiscount,
       sortBy,
       page,
     ],
@@ -375,7 +393,6 @@ export function StorefrontProductsPage({
   const productsQuery = useStorefrontProducts(filters);
   const categoriesQuery = useStorefrontCategories();
   const brandsQuery = useStorefrontBrands();
-  const attributesQuery = useStorefrontAttributes();
 
   const categories = categoriesQuery.data ?? [];
   const selectedCategory = categories.find(
@@ -389,11 +406,7 @@ export function StorefrontProductsPage({
       brand.categoryIds.includes(selectedCategory.id),
   );
 
-  const attributes = (attributesQuery.data ?? []).filter(
-    (attribute) =>
-      selectedCategory &&
-      attribute.categoryIds.includes(selectedCategory.id),
-  );
+  const attributes = productsQuery.data?.attributes ?? [];
 
   function updateParams(updates: Record<string, string | null>) {
     const params = new URLSearchParams(searchParams.toString());
@@ -446,6 +459,7 @@ export function StorefrontProductsPage({
     selectedBrand: brandId,
     selectedAttributes: attributeValueIds,
     inStock,
+    hasDiscount,
     minPrice,
     maxPrice,
     onCategoryChange: (value) =>
@@ -458,6 +472,8 @@ export function StorefrontProductsPage({
     onAttributeChange: updateAttributes,
     onStockChange: (value) =>
       updateParams({ inStock: value || null }),
+    onDiscountChange: (checked) =>
+      updateParams({ hasDiscount: checked ? "true" : null }),
     onPriceSubmit: (min, max) =>
       updateParams({
         minPrice: min || null,
