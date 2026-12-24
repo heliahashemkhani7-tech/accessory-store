@@ -5,6 +5,7 @@ import type { StorefrontProductFilters } from "../../presentation/schemas/storef
 
 const EMPTY_RESULT = {
   items: [],
+  attributes: [],
   total: 0,
   page: 1,
   limit: 12,
@@ -46,6 +47,120 @@ export class PrismaStorefrontProductsRepository {
     const categoryIds = selectedCategoryId
       ? [selectedCategoryId]
       : activeCategoryIds;
+
+    // Build dynamic filter options from active products and variants.
+    const filterProducts = await prisma.product.findMany({
+      where: {
+        status: "ACTIVE",
+        categoryId: { in: categoryIds },
+        variants: {
+          some: { isActive: true },
+        },
+      },
+      select: {
+        category: {
+          select: {
+            attributes: {
+              select: {
+                attribute: {
+                  select: {
+                    id: true,
+                    name: true,
+                    slug: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+        variants: {
+          where: { isActive: true },
+          select: {
+            attributes: {
+              select: {
+                attributeValue: {
+                  select: {
+                    id: true,
+                    value: true,
+                    slug: true,
+                    attribute: {
+                      select: { id: true },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const attributeDefinitions = new Map<
+      string,
+      { id: string; name: string; slug: string }
+    >();
+
+    const availableValues = new Map<
+      string,
+      Map<string, { id: string; value: string; slug: string }>
+    >();
+
+    for (const product of filterProducts) {
+      const categoryAttributes = product.category.attributes.map(
+        (item) => item.attribute,
+      );
+
+      for (const attribute of categoryAttributes) {
+        attributeDefinitions.set(attribute.id, attribute);
+      }
+
+      const categoryAttributeIds = new Set(
+        categoryAttributes.map((attribute) => attribute.id),
+      );
+
+      for (const variant of product.variants) {
+        for (const item of variant.attributes) {
+          const attribute = item.attributeValue.attribute;
+          const value = item.attributeValue;
+
+          if (!categoryAttributeIds.has(attribute.id)) {
+            continue;
+          }
+
+          let values = availableValues.get(attribute.id);
+
+          if (!values) {
+            values = new Map();
+            availableValues.set(attribute.id, values);
+          }
+
+          values.set(value.id, {
+            id: value.id,
+            value: value.value,
+            slug: value.slug,
+          });
+        }
+      }
+    }
+
+    const availableAttributes = Array.from(
+      attributeDefinitions.values(),
+    ).flatMap((attribute) => {
+      const values = availableValues.get(attribute.id);
+
+      if (!values?.size) {
+        return [];
+      }
+
+      return [
+        {
+          ...attribute,
+          values: Array.from(values.values()).sort((a, b) =>
+            a.value.localeCompare(b.value, "fa"),
+          ),
+        },
+      ];
+    });
 
     const selectedValueIds = filters.attributeValueIds ?? [];
     const attributeGroups = new Map<string, string[]>();
@@ -240,7 +355,20 @@ export class PrismaStorefrontProductsRepository {
           compareAtPrice: pricing.compareAtPrice,
           hasDiscount: pricing.hasDiscount,
           availableQuantity,
-          attributes: variant.attributes.map((item) => ({
+          attributes: [...variant.attributes].sort((a, b) => {
+            const priority = (slug: string) =>
+              slug === "color" ? 0 : slug === "material" ? 1 : 2;
+            const difference =
+              priority(a.attributeValue.attribute.slug) -
+              priority(b.attributeValue.attribute.slug);
+
+            return difference !== 0
+              ? difference
+              : a.attributeValue.attribute.name.localeCompare(
+                  b.attributeValue.attribute.name,
+                  "fa",
+                );
+          }).map((item) => ({
 
             attributeId: item.attributeValue.attribute.id,
 
@@ -273,6 +401,13 @@ export class PrismaStorefrontProductsRepository {
       }
 
       const matchingVariants = variants.filter((variant) => {
+
+        if (filters.hasDiscount === true && !variant.hasDiscount) {
+
+          return false;
+
+        }
+
         if (
           filters.minPrice !== undefined &&
           variant.price < filters.minPrice
@@ -431,6 +566,7 @@ export class PrismaStorefrontProductsRepository {
     const startIndex = (filters.page - 1) * filters.limit;
 
     return {
+      attributes: availableAttributes,
       items: filteredProducts
         .slice(startIndex, startIndex + filters.limit)
         .map(({ createdAt: _createdAt, ...product }) => product),

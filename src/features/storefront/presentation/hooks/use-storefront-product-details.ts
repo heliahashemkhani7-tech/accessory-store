@@ -7,6 +7,12 @@ export type StorefrontProductDetails = {
   name: string;
   slug: string;
   description: string | null;
+  specifications: {
+    id: string;
+    name: string;
+    value: string;
+    sortOrder: number;
+  }[];
   category: {
     id: string;
     name: string;

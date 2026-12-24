@@ -64,6 +64,7 @@ export type StorefrontProductFilters = {
   maxPrice?: number;
   attributeValueIds?: string[];
   inStock?: boolean;
+  hasDiscount?: boolean;
   sortBy?: "newest" | "price_asc" | "price_desc";
   page?: number;
   limit?: number;
@@ -71,6 +72,7 @@ export type StorefrontProductFilters = {
 
 export type StorefrontProductsResult = {
   items: StorefrontProduct[];
+  attributes: StorefrontAttribute[];
   total: number;
   page: number;
   limit: number;
@@ -96,10 +98,8 @@ export type StorefrontAttribute = {
   id: string;
   name: string;
   slug: string;
-  categoryIds: string[];
   values: {
     id: string;
-    attributeId: string;
     value: string;
     slug: string;
   }[];

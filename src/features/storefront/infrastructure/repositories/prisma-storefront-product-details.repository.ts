@@ -35,6 +35,15 @@ export class PrismaStorefrontProductDetailsRepository {
         name: true,
         slug: true,
         description: true,
+        specifications: {
+          orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+          select: {
+            id: true,
+            name: true,
+            value: true,
+            sortOrder: true,
+          },
+        },
         category: {
           select: {
             id: true,
@@ -174,7 +183,20 @@ export class PrismaStorefrontProductDetailsRepository {
         discountEndsAt: pricing.hasDiscount ? variant.discountEndsAt : null,
         availableQuantity,
         inStock: availableQuantity > 0,
-        attributes: variant.attributes.map((item) => ({
+        attributes: [...variant.attributes].sort((a, b) => {
+            const priority = (slug: string) =>
+              slug === "color" ? 0 : slug === "material" ? 1 : 2;
+            const difference =
+              priority(a.attributeValue.attribute.slug) -
+              priority(b.attributeValue.attribute.slug);
+
+            return difference !== 0
+              ? difference
+              : a.attributeValue.attribute.name.localeCompare(
+                  b.attributeValue.attribute.name,
+                  "fa",
+                );
+          }).map((item) => ({
           attributeId: item.attributeValue.attribute.id,
           attributeName: item.attributeValue.attribute.name,
           attributeSlug: item.attributeValue.attribute.slug,
@@ -256,6 +278,7 @@ export class PrismaStorefrontProductDetailsRepository {
       name: product.name,
       slug: product.slug,
       description: product.description,
+      specifications: product.specifications,
       category: product.category,
       brand: product.brand,
       images: product.images.map((image) => ({
