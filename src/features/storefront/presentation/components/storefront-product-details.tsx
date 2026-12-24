@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import type { StorefrontProductDetails } from "../hooks/use-storefront-product-details";
+import { ProductReviewsSection } from "./product-reviews-section";
 import {
   addGuestCartItem,
   getGuestWishlist,
@@ -602,6 +603,11 @@ export function StorefrontProductDetails({
             ) : null}
           </section>
         </div>
+
+        <ProductReviewsSection
+          productId={product.id}
+          isAuthenticated={isAuthenticated}
+        />
       </div>
     </div>
   );

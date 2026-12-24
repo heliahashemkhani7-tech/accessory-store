@@ -32,11 +32,10 @@ export const GET = withApiHandler(
       });
     }
 
-    const result = await reviewsModule.listPublic(
-      id,
-      validation.data.page,
-      validation.data.limit,
-    );
+    const result = await reviewsModule.listPublic({
+      productId: id,
+      ...validation.data,
+    });
 
     return successResponse(result);
   },

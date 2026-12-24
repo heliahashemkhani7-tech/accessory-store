@@ -27,6 +27,7 @@ model User {
   addresses               Address[]
   discountUsages          DiscountUsage[]
   reviews                 Review[]
+  reviewReports           ReviewReport[]
   posts                   Post[]
   postComments            PostComment[]
   notifications           Notification[]
@@ -691,6 +692,7 @@ model Review {
   @@index([productId, status])
   @@index([productId, createdAt])
   @@index([userId])
+  reports    ReviewReport[]
 }
 
 // ================================
@@ -977,4 +979,28 @@ model GuestCommerceMerge {
   createdAt   DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+enum ReviewReportStatus {
+  PENDING
+  REVIEWED
+  DISMISSED
+}
+
+model ReviewReport {
+  id         String             @id @default(cuid())
+  reviewId   String
+  reporterId String
+  reason     String             @db.Text
+  status     ReviewReportStatus @default(PENDING)
+
+  review   Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reporter User   @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([reviewId, reporterId])
+  @@index([status, createdAt])
+  @@index([reporterId])
 }

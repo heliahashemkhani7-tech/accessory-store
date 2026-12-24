@@ -27,6 +27,8 @@ const dashboardGroups = [
       { href: "/dashboard/banners", label: "بنرها" },
       { href: "/dashboard/blog", label: "وبلاگ" },
       { href: "/dashboard/blog/comments", label: "نظرات وبلاگ" },
+      { href: "/dashboard/reviews", label: "نظرات محصولات" },
+      { href: "/dashboard/review-reports", label: "گزارش تخلف نظرات" },
       { href: "/dashboard/blog/tags", label: "برچسب‌های وبلاگ" },
     ],
   },
