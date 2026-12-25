@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { requireAdmin } from "@/shared/auth/authorization";
 import { productModule } from "@/features/catalog/product.module";
@@ -53,7 +54,7 @@ export const PATCH = withApiHandler(
     const { id, variantId } = await context.params;
     await getOwnedVariant(id, variantId);
 
-    const body: unknown = await request.json();
+    const body: unknown = await parseJsonBody(request);
     const validation = updateVariantSchema.safeParse(body);
 
     if (!validation.success) {

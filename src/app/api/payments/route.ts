@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { paymentsModule } from "@/features/payments/payments.module";
@@ -10,7 +11,7 @@ import { withApiHandler } from "@/shared/http/api-handler";
 
 export const POST = withApiHandler(async (request: NextRequest) => {
   const session = await requireAuth();
-  const body = await request.json();
+  const body = await parseJsonBody(request);
   const parsed = startPaymentSchema.safeParse(body);
 
   if (!parsed.success) {

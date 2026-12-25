@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { reviewsModule } from "@/features/reviews/reviews.module";
@@ -47,7 +48,7 @@ export const POST = withApiHandler(
     const { id } = await context.params;
 
     const validation = createReviewSchema.safeParse(
-      await request.json(),
+      await parseJsonBody(request),
     );
 
     if (!validation.success) {

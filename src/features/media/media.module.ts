@@ -14,6 +14,7 @@ const deleteMediaUseCase = new DeleteMediaUseCase(
 
 export const mediaModule = {
   upload: new UploadMediaUseCase(mediaStorageProvider, mediaRepository),
+  list: (search?: string) => mediaRepository.list(search),
   verify: new VerifyMediaUseCase(mediaRepository),
   getFileDetails: new GetMediaFileDetailsUseCase(mediaStorageProvider),
   delete: deleteMediaUseCase,

@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { categoryModule } from "@/features/categories/category.module";
 import { createCategorySchema } from "@/features/categories/presentation/schemas/category.schema";
@@ -14,7 +15,7 @@ export const GET = withApiHandler(async () => {
 
 export const POST = withApiHandler(async (request: NextRequest) => {
   await requireAdmin();
-  const validation = createCategorySchema.safeParse(await request.json());
+  const validation = createCategorySchema.safeParse(await parseJsonBody(request));
 
   if (!validation.success) {
     throw new AppError({

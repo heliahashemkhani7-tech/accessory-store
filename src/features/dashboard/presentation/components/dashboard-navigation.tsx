@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,7 +9,9 @@ const dashboardGroups = [
     label: "فروش",
     items: [
       { href: "/dashboard/orders", label: "سفارش‌ها" },
+      { href: "/dashboard/reports", label: "گزارش فروش" },
       { href: "/dashboard/discounts", label: "تخفیف‌ها" },
+      { href: "/dashboard/shipping-methods", label: "روش‌های ارسال" },
     ],
   },
   {
@@ -31,6 +33,7 @@ const dashboardGroups = [
       { href: "/dashboard/reviews", label: "نظرات محصولات" },
       { href: "/dashboard/review-reports", label: "گزارش تخلف نظرات" },
       { href: "/dashboard/blog/tags", label: "برچسب‌های وبلاگ" },
+      { href: "/dashboard/media", label: "مدیریت رسانه‌ها" },
     ],
   },
   {
@@ -38,6 +41,12 @@ const dashboardGroups = [
     items: [
       { href: "/dashboard/users", label: "کاربران" },
       { href: "/dashboard/contact-messages", label: "پیام‌های تماس" },
+    ],
+  },
+  {
+    label: "مدیریت",
+    items: [
+      { href: "/dashboard/settings", label: "تنظیمات سایت" },
     ],
   },
   {
@@ -164,3 +173,4 @@ export function DashboardNavigation() {
     </nav>
   );
 }
+

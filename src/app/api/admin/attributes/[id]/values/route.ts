@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { attributeModule } from "@/features/attributes/attribute.module";
 import { createAttributeValueSchema } from "@/features/attributes/presentation/schemas/attribute.schema";
@@ -21,7 +22,7 @@ export const POST = withApiHandler(
   async (request: NextRequest, context: RouteContext) => {
     await requireAdmin();
     const { id } = await context.params;
-    const validation = createAttributeValueSchema.safeParse(await request.json());
+    const validation = createAttributeValueSchema.safeParse(await parseJsonBody(request));
 
     if (!validation.success) {
       throw new AppError({

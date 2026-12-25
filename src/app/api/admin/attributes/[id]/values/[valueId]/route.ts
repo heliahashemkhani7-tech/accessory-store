@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { attributeModule } from "@/features/attributes/attribute.module";
 import { updateAttributeValueSchema } from "@/features/attributes/presentation/schemas/attribute.schema";
@@ -15,7 +16,7 @@ export const PATCH = withApiHandler(
   async (request: NextRequest, context: RouteContext) => {
     await requireAdmin();
     const { id, valueId } = await context.params;
-    const validation = updateAttributeValueSchema.safeParse(await request.json());
+    const validation = updateAttributeValueSchema.safeParse(await parseJsonBody(request));
 
     if (!validation.success) {
       throw new AppError({

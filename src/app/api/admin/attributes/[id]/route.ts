@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { attributeModule } from "@/features/attributes/attribute.module";
@@ -31,7 +32,7 @@ export const PATCH = withApiHandler(
       });
     }
 
-    const validation = updateAttributeSchema.safeParse(await request.json());
+    const validation = updateAttributeSchema.safeParse(await parseJsonBody(request));
 
     if (!validation.success) {
       throw new AppError({

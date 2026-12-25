@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { discountsModule } from "@/features/discounts/discounts.module";
@@ -52,7 +53,7 @@ export const POST = withApiHandler(async (
     });
   }
 
-  const body = await request.json();
+  const body = await parseJsonBody(request);
   const validation = createCouponSchema.safeParse(body);
 
   if (!validation.success) {

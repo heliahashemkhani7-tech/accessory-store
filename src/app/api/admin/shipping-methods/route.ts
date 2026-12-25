@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { shippingModule } from "@/features/shipping/shipping.module";
@@ -21,7 +22,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   await requireAdmin();
 
   const validation = createShippingMethodSchema.safeParse(
-    await request.json(),
+    await parseJsonBody(request),
   );
 
   if (!validation.success) {

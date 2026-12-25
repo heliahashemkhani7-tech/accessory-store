@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { requireAdmin } from "@/shared/auth/authorization";
 import {
@@ -33,7 +34,7 @@ export const GET = withApiHandler(async (request: NextRequest) => {
 export const POST = withApiHandler(async (request: NextRequest) => {
   await requireAdmin();
 
-  const body: unknown = await request.json();
+  const body: unknown = await parseJsonBody(request);
   const validation = createProductSchema.safeParse(body);
 
   if (!validation.success) {

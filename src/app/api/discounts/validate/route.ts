@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { discountsModule } from "@/features/discounts/discounts.module";
@@ -12,7 +13,7 @@ import { withApiHandler } from "@/shared/http/api-handler";
 export const POST = withApiHandler(async (request: NextRequest) => {
   const session = await requireAuth();
 
-  const validation = validateCouponSchema.safeParse(await request.json());
+  const validation = validateCouponSchema.safeParse(await parseJsonBody(request));
 
   if (!validation.success) {
     throw new AppError({

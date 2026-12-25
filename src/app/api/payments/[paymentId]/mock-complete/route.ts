@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { paymentsModule } from "@/features/payments/payments.module";
@@ -30,7 +31,7 @@ export const POST = withApiHandler(
 
     const session = await requireAuth();
     const { paymentId } = await context.params;
-    const body = await request.json();
+    const body = await parseJsonBody(request);
     const parsed = completeMockPaymentSchema.safeParse(body);
 
     if (!parsed.success) {

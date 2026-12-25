@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { pageModule } from "@/features/content/page.module";
 import { createPageSchema } from "@/features/content/presentation/schemas/page.schema";
@@ -15,7 +16,7 @@ export const GET = withApiHandler(async () => {
 export const POST = withApiHandler(async (request: NextRequest) => {
   await requireAdmin();
 
-  const validation = createPageSchema.safeParse(await request.json());
+  const validation = createPageSchema.safeParse(await parseJsonBody(request));
 
   if (!validation.success) {
     throw new AppError({

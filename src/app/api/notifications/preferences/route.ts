@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { notificationsModule } from "@/features/notifications/notifications.module";
 import { updateNotificationPreferencesSchema } from "@/features/notifications/presentation/schemas/notification.schema";
 import { requireAuth } from "@/shared/auth/authorization";
@@ -17,7 +18,7 @@ export const GET = withApiHandler(async () => {
 
 export const PUT = withApiHandler(async (request: Request) => {
   const session = await requireAuth();
-  const body: unknown = await request.json();
+  const body: unknown = await parseJsonBody(request);
   const result = updateNotificationPreferencesSchema.safeParse(body);
 
   if (!result.success) {

@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { addressModule } from "@/features/addresses/address.module";
@@ -60,7 +61,7 @@ export const PATCH = withApiHandler(
     }
 
     const validation = updateAddressSchema.safeParse(
-      await request.json(),
+      await parseJsonBody(request),
     );
 
     if (!validation.success) {

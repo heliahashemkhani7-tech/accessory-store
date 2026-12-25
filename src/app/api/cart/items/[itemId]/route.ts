@@ -1,4 +1,5 @@
-﻿import { NextRequest } from "next/server";
+import { parseJsonBody } from "@/shared/http/parse-json-body";
+import { NextRequest } from "next/server";
 
 import { cartModule } from "@/features/cart/cart.module";
 import {
@@ -32,7 +33,7 @@ export const PATCH = withApiHandler(
     }
 
     const bodyValidation = updateCartItemSchema.safeParse(
-      await request.json(),
+      await parseJsonBody(request),
     );
 
     if (!bodyValidation.success) {

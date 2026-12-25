@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { notificationsModule } from "@/features/notifications/notifications.module";
@@ -12,7 +13,7 @@ import { withApiHandler } from "@/shared/http/api-handler";
 export const POST = withApiHandler(async (request: NextRequest) => {
   await requireAdmin();
 
-  const body = await request.json();
+  const body = await parseJsonBody(request);
   const validation = createSystemNotificationSchema.safeParse(body);
 
   if (!validation.success) {

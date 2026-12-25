@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { requireAdmin } from "@/shared/auth/authorization";
@@ -42,7 +43,7 @@ export const PATCH = withApiHandler(
 
     await getOwnedImage(id, imageId);
 
-    const body: unknown = await request.json();
+    const body: unknown = await parseJsonBody(request);
     const validation = updateProductImageSchema.safeParse(body);
 
     if (!validation.success) {
