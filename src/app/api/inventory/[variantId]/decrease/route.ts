@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { requireAdmin } from "@/shared/auth/authorization";
 import { NextRequest } from "next/server";
 import { inventoryModule } from "@/features/inventory/inventory.module";
@@ -12,7 +13,7 @@ type RouteContext = {
 export const POST = withApiHandler(async (request: NextRequest, context: RouteContext) => {
   await requireAdmin();
   const { variantId } = await context.params;
-  const body = inventoryChangeSchema.parse(await request.json());
+  const body = inventoryChangeSchema.parse(await parseJsonBody(request));
 
   const inventory = await inventoryModule.decreaseStock.execute({
     variantId,

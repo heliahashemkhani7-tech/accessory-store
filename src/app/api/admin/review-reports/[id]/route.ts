@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { reviewsModule } from "@/features/reviews/reviews.module";
@@ -18,7 +19,7 @@ export const PATCH = withApiHandler(
 
     const { id } = await context.params;
     const validation = updateReviewReportStatusSchema.safeParse(
-      await request.json(),
+      await parseJsonBody(request),
     );
 
     if (!validation.success) {

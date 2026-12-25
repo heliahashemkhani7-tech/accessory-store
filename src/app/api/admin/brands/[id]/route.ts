@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { brandModule } from "@/features/brands/brand.module";
@@ -34,7 +35,7 @@ export const PATCH = withApiHandler(
       });
     }
 
-    const validation = updateBrandSchema.safeParse(await request.json());
+    const validation = updateBrandSchema.safeParse(await parseJsonBody(request));
 
     if (!validation.success) {
       throw new AppError({

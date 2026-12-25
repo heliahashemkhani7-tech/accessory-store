@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { categoryModule } from "@/features/categories/category.module";
@@ -28,7 +29,7 @@ export const PATCH = withApiHandler(async (request: NextRequest, context: RouteC
     });
   }
 
-  const validation = updateCategorySchema.safeParse(await request.json());
+  const validation = updateCategorySchema.safeParse(await parseJsonBody(request));
   if (!validation.success) {
     throw new AppError({
       code: ERROR_CODES.VALIDATION_ERROR,

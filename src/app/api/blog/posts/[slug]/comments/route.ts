@@ -1,4 +1,5 @@
-﻿import { NextRequest } from "next/server";
+import { parseJsonBody } from "@/shared/http/parse-json-body";
+import { NextRequest } from "next/server";
 
 import { auth } from "@/auth";
 import { blogModule } from "@/features/blog/blog.module";
@@ -45,7 +46,7 @@ export const GET = withApiHandler(
 export const POST = withApiHandler(
   async (request: NextRequest, context: RouteContext) => {
     const { slug } = await context.params;
-    const validation = createCommentSchema.safeParse(await request.json());
+    const validation = createCommentSchema.safeParse(await parseJsonBody(request));
 
     if (!validation.success) {
       throw new AppError({

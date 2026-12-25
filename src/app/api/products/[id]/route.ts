@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { productModule } from "@/features/catalog/product.module";
 import { updateProductSchema } from "@/features/catalog/presentation/schemas/product.schema";
@@ -30,7 +31,7 @@ export const PATCH = withApiHandler(
     await requireAdmin();
 
     const { id } = await context.params;
-    const body: unknown = await request.json();
+    const body: unknown = await parseJsonBody(request);
     const validation = updateProductSchema.safeParse(body);
 
     if (!validation.success) {

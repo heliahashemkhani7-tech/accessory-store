@@ -127,4 +127,29 @@ export class PrismaMediaRepository implements MediaRepository {
       where: { storageKey },
     });
   }
+
+  async list(search?: string) {
+    return prisma.media.findMany({
+      where: search
+        ? {
+            fileName: {
+              contains: search,
+              mode: "insensitive",
+            },
+          }
+        : undefined,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        uploadedById: true,
+        fileName: true,
+        storageKey: true,
+        url: true,
+        mimeType: true,
+        size: true,
+        alt: true,
+        createdAt: true,
+      },
+    });
+  }
 }

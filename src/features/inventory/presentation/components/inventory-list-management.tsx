@@ -115,7 +115,7 @@ export function InventoryListManagement() {
                 }}
                 className="size-4 rounded border-input accent-primary"
               />
-              فقط نمایش موجودی‌های کم
+              نمایش موارد نیازمند رسیدگی
             </label>
           </div>
         </div>

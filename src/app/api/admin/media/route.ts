@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { fileTypeFromBuffer } from "file-type";
 import { mediaModule } from "@/features/media/media.module";
@@ -11,6 +12,13 @@ import { ERROR_CODES } from "@/shared/errors/error-codes";
 import { successResponse } from "@/shared/http/api-response";
 import { withApiHandler } from "@/shared/http/api-handler";
 
+export const GET = withApiHandler(async (request: NextRequest) => {
+  await requireAdmin();
+
+  const search = request.nextUrl.searchParams.get("search")?.trim().slice(0, 100);
+
+  return successResponse(await mediaModule.list(search || undefined));
+});
 export const POST = withApiHandler(async (request: NextRequest) => {
   const session = await requireAdmin();
 
@@ -81,7 +89,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
 export const DELETE = withApiHandler(async (request: NextRequest) => {
   await requireAdmin();
 
-  const body = await request.json();
+  const body = await parseJsonBody(request);
   const validation = deleteMediaSchema.safeParse(body);
 
   if (!validation.success) {

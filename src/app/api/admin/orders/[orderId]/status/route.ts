@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { ordersModule } from "@/features/orders/orders.module";
@@ -34,7 +35,7 @@ export const PATCH = withApiHandler(
     }
 
     const bodyValidation = orderStatusSchema.safeParse(
-      await request.json(),
+      await parseJsonBody(request),
     );
 
     if (!bodyValidation.success) {

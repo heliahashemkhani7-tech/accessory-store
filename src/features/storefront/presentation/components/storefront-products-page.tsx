@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, type FormEvent, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -33,6 +33,8 @@ const PAGE_SIZE = 12;
 
 const tomanFormatter = new Intl.NumberFormat("fa-IR");
 
+type RadioGroupSuffix = "mobile" | "desktop";
+
 type FilterPanelProps = {
   categories: StorefrontCategory[];
   brands: StorefrontBrand[];
@@ -44,6 +46,7 @@ type FilterPanelProps = {
   hasDiscount: string;
   minPrice: string;
   maxPrice: string;
+  radioGroupSuffix: RadioGroupSuffix;
   onCategoryChange: (value: string) => void;
   onBrandChange: (value: string) => void;
   onAttributeChange: (value: string, checked: boolean) => void;
@@ -59,12 +62,14 @@ function CategoryOptionList({
   onCategoryChange,
   parentId,
   depth,
+  radioGroupSuffix,
 }: {
   categories: StorefrontCategory[];
   selectedCategory: string;
   onCategoryChange: (value: string) => void;
   parentId: string | null;
   depth: number;
+  radioGroupSuffix: RadioGroupSuffix;
 }) {
   const children = categories.filter(
     (category) => category.parentId === parentId,
@@ -77,15 +82,15 @@ function CategoryOptionList({
       {children.map((category) => (
         <div key={category.id} className="space-y-3">
           <label
-            className="flex cursor-pointer items-center gap-2 text-sm"
+            className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-brand-muted transition-colors has-[:checked]:bg-brand-olive/10 has-[:checked]:font-semibold has-[:checked]:text-brand-brown"
             style={{ paddingRight: `${depth * 18}px` }}
           >
             <input
               type="radio"
-              name="category"
+              name={`category-${radioGroupSuffix}`}
               checked={selectedCategory === category.slug}
               onChange={() => onCategoryChange(category.slug)}
-              className="accent-brand-olive"
+              style={{ accentColor: "#77784f" }}
             />
             <span className="text-brand-muted">{category.name}</span>
           </label>
@@ -96,12 +101,14 @@ function CategoryOptionList({
             onCategoryChange={onCategoryChange}
             parentId={category.id}
             depth={depth + 1}
+            radioGroupSuffix={radioGroupSuffix}
           />
         </div>
       ))}
     </div>
   );
 }
+
 function FilterPanel({
   categories,
   brands,
@@ -113,6 +120,7 @@ function FilterPanel({
   hasDiscount,
   minPrice,
   maxPrice,
+  radioGroupSuffix,
   onCategoryChange,
   onBrandChange,
   onAttributeChange,
@@ -152,6 +160,7 @@ function FilterPanel({
     <div className="space-y-7">
       <div className="flex items-center justify-between border-b border-brand-line pb-4">
         <h3 className="font-semibold text-brand-brown">فیلتر محصولات</h3>
+
         <button
           type="button"
           onClick={onClear}
@@ -164,14 +173,15 @@ function FilterPanel({
 
       <section>
         <h4 className="mb-3 text-sm font-semibold">دسته‌بندی</h4>
+
         <div className="max-h-64 space-y-3 overflow-y-auto">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-brand-muted">
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-brand-muted transition-colors has-[:checked]:bg-brand-olive/10 has-[:checked]:font-semibold has-[:checked]:text-brand-brown">
             <input
               type="radio"
-              name="category"
+              name={`category-${radioGroupSuffix}`}
               checked={!selectedCategory}
               onChange={() => onCategoryChange("")}
-              className="accent-brand-olive"
+              style={{ accentColor: "#77784f" }}
             />
             همه دسته‌بندی‌ها
           </label>
@@ -182,12 +192,14 @@ function FilterPanel({
             onCategoryChange={onCategoryChange}
             parentId={null}
             depth={0}
+            radioGroupSuffix={radioGroupSuffix}
           />
         </div>
       </section>
 
       <section className="border-t border-brand-line pt-5">
         <h4 className="mb-3 text-sm font-semibold">محدوده قیمت (تومان)</h4>
+
         <form onSubmit={submitPrice} noValidate className="space-y-3">
           <input
             type="number"
@@ -198,6 +210,7 @@ function FilterPanel({
             aria-label="حداقل قیمت"
             className="h-10 w-full rounded-lg border border-brand-line bg-brand-ivory px-3 text-sm outline-none transition-colors focus:border-brand-rose-gold"
           />
+
           <input
             type="number"
             min="0"
@@ -207,11 +220,13 @@ function FilterPanel({
             aria-label="حداکثر قیمت"
             className="h-10 w-full rounded-lg border border-brand-line bg-brand-ivory px-3 text-sm outline-none transition-colors focus:border-brand-rose-gold"
           />
+
           {priceError ? (
             <p role="alert" className="text-xs text-brand-danger">
               {priceError}
             </p>
           ) : null}
+
           <button
             type="submit"
             className="h-10 w-full rounded-full border border-brand-olive text-sm font-medium text-brand-olive transition-colors hover:bg-brand-olive hover:text-brand-ivory"
@@ -223,14 +238,15 @@ function FilterPanel({
 
       <section className="border-t border-brand-line pt-5">
         <h4 className="mb-3 text-sm font-semibold">برند</h4>
+
         <div className="max-h-52 space-y-3 overflow-y-auto">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-brand-muted">
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-brand-muted transition-colors has-[:checked]:bg-brand-olive/10 has-[:checked]:font-semibold has-[:checked]:text-brand-brown">
             <input
               type="radio"
-              name="brand"
+              name={`brand-${radioGroupSuffix}`}
               checked={!selectedBrand}
               onChange={() => onBrandChange("")}
-              className="accent-brand-olive"
+              style={{ accentColor: "#77784f" }}
             />
             همه برندها
           </label>
@@ -238,14 +254,14 @@ function FilterPanel({
           {brands.map((brand) => (
             <label
               key={brand.id}
-              className="flex cursor-pointer items-center gap-2 text-sm text-brand-muted"
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-brand-muted transition-colors has-[:checked]:bg-brand-olive/10 has-[:checked]:font-semibold has-[:checked]:text-brand-brown"
             >
               <input
                 type="radio"
-                name="brand"
+                name={`brand-${radioGroupSuffix}`}
                 checked={selectedBrand === brand.id}
                 onChange={() => onBrandChange(brand.id)}
-                className="accent-brand-olive"
+                style={{ accentColor: "#77784f" }}
               />
               {brand.name}
             </label>
@@ -254,16 +270,14 @@ function FilterPanel({
       </section>
 
       {attributes.map((attribute) => (
-        <section
-          key={attribute.id}
-          className="border-t border-brand-line pt-5"
-        >
+        <section key={attribute.id} className="border-t border-brand-line pt-5">
           <h4 className="mb-3 text-sm font-semibold">{attribute.name}</h4>
+
           <div className="max-h-52 space-y-3 overflow-y-auto">
             {attribute.values.map((value) => (
               <label
                 key={value.id}
-                className="flex cursor-pointer items-center gap-2 text-sm text-brand-muted"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-brand-muted transition-colors has-[:checked]:bg-brand-olive/10 has-[:checked]:font-semibold has-[:checked]:text-brand-brown"
               >
                 <input
                   type="checkbox"
@@ -271,7 +285,8 @@ function FilterPanel({
                   onChange={(event) =>
                     onAttributeChange(value.id, event.target.checked)
                   }
-                  className="size-4 accent-brand-olive"
+                  className="size-4"
+                  style={{ accentColor: "#77784f" }}
                 />
                 {value.value}
               </label>
@@ -282,47 +297,53 @@ function FilterPanel({
 
       <section className="border-t border-brand-line pt-5">
         <h4 className="mb-3 text-sm font-semibold">وضعیت موجودی</h4>
+
         <div className="space-y-3">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-brand-muted">
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-brand-muted transition-colors has-[:checked]:bg-brand-olive/10 has-[:checked]:font-semibold has-[:checked]:text-brand-brown">
             <input
               type="radio"
-              name="stock"
+              name={`stock-${radioGroupSuffix}`}
               checked={!inStock}
               onChange={() => onStockChange("")}
-              className="accent-brand-olive"
+              style={{ accentColor: "#77784f" }}
             />
             همه محصولات
           </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-brand-muted">
+
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-brand-muted transition-colors has-[:checked]:bg-brand-olive/10 has-[:checked]:font-semibold has-[:checked]:text-brand-brown">
             <input
               type="radio"
-              name="stock"
+              name={`stock-${radioGroupSuffix}`}
               checked={inStock === "true"}
               onChange={() => onStockChange("true")}
-              className="accent-brand-olive"
+              style={{ accentColor: "#77784f" }}
             />
             فقط کالاهای موجود
           </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-brand-muted">
+
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-brand-muted transition-colors has-[:checked]:bg-brand-olive/10 has-[:checked]:font-semibold has-[:checked]:text-brand-brown">
             <input
               type="radio"
-              name="stock"
+              name={`stock-${radioGroupSuffix}`}
               checked={inStock === "false"}
               onChange={() => onStockChange("false")}
-              className="accent-brand-olive"
+              style={{ accentColor: "#77784f" }}
             />
             فقط کالاهای ناموجود
           </label>
         </div>
       </section>
+
       <section className="border-t border-brand-line pt-5">
         <h4 className="mb-3 text-sm font-semibold">تخفیف</h4>
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-brand-muted">
+
+        <label className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-brand-muted transition-colors hover:bg-brand-olive/5">
           <input
             type="checkbox"
             checked={hasDiscount === "true"}
             onChange={(event) => onDiscountChange(event.target.checked)}
-            className="size-4 accent-brand-olive"
+            className="size-4"
+            style={{ accentColor: "#77784f" }}
           />
           فقط کالاهای تخفیف‌دار
         </label>
@@ -353,6 +374,7 @@ export function StorefrontProductsPage({
   const hasDiscount = searchParams.get("hasDiscount") ?? "";
   const sortParam = searchParams.get("sortBy") ?? "newest";
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
+
   const attributeValueIds = (searchParams.get("attributeValueIds") ?? "")
     .split(",")
     .filter(Boolean);
@@ -395,9 +417,8 @@ export function StorefrontProductsPage({
   const brandsQuery = useStorefrontBrands();
 
   const categories = categoriesQuery.data ?? [];
-  const selectedCategory = categories.find(
-    (item) => item.slug === category,
-  );
+
+  const selectedCategory = categories.find((item) => item.slug === category);
 
   const brands = (brandsQuery.data ?? []).filter(
     (brand) =>
@@ -424,6 +445,7 @@ export function StorefrontProductsPage({
     }
 
     const query = params.toString();
+
     router.push(query ? `${pathname}?${query}` : pathname, {
       scroll: false,
     });
@@ -439,8 +461,7 @@ export function StorefrontProductsPage({
     }
 
     updateParams({
-      attributeValueIds:
-        next.size > 0 ? [...next].join(",") : null,
+      attributeValueIds: next.size > 0 ? [...next].join(",") : null,
     });
   }
 
@@ -451,7 +472,7 @@ export function StorefrontProductsPage({
   const result = productsQuery.data;
   const totalPages = result?.totalPages ?? 0;
 
-  const filterPanelProps: FilterPanelProps = {
+  const filterPanelProps: Omit<FilterPanelProps, "radioGroupSuffix"> = {
     categories,
     brands,
     attributes,
@@ -462,23 +483,29 @@ export function StorefrontProductsPage({
     hasDiscount,
     minPrice,
     maxPrice,
-    onCategoryChange: (value) =>
+
+    onCategoryChange: (value) => {
       updateParams({
         category: value || null,
         attributeValueIds: null,
-      }),
-    onBrandChange: (value) =>
-      updateParams({ brandId: value || null }),
+      });
+    },
+
+    onBrandChange: (value) => updateParams({ brandId: value || null }),
+
     onAttributeChange: updateAttributes,
-    onStockChange: (value) =>
-      updateParams({ inStock: value || null }),
+
+    onStockChange: (value) => updateParams({ inStock: value || null }),
+
     onDiscountChange: (checked) =>
       updateParams({ hasDiscount: checked ? "true" : null }),
+
     onPriceSubmit: (min, max) =>
       updateParams({
         minPrice: min || null,
         maxPrice: max || null,
       }),
+
     onClear: clearFilters,
   };
 
@@ -490,19 +517,26 @@ export function StorefrontProductsPage({
             aria-label="مسیر صفحه"
             className="mb-4 flex items-center gap-2 text-xs text-brand-muted"
           >
-            <Link href="/" className="transition-colors hover:text-brand-rose-gold">
+            <Link
+              href="/"
+              className="transition-colors hover:text-brand-rose-gold"
+            >
               خانه
             </Link>
+
             <ChevronLeft size={14} />
+
             <span className="text-brand-brown">محصولات</span>
           </nav>
 
           <p className="mb-2 text-xs font-medium tracking-[0.2em] text-brand-rose-gold">
             مجموعه‌ی GEMMA
           </p>
+
           <h1 className="text-2xl font-semibold text-brand-brown sm:text-3xl">
             {selectedCategory?.name ?? "همه محصولات"}
           </h1>
+
           <p className="mt-3 text-sm leading-7 text-brand-muted">
             انتخابی ظریف از اکسسوری‌ها برای کامل کردن استایل شما
           </p>
@@ -522,6 +556,7 @@ export function StorefrontProductsPage({
                 <Filter size={16} />
                 فیلترها
               </SheetTrigger>
+
               <SheetContent
                 side="right"
                 className="w-[min(90vw,360px)] overflow-y-auto p-5"
@@ -529,18 +564,18 @@ export function StorefrontProductsPage({
                 <SheetHeader className="px-0">
                   <SheetTitle>فیلتر محصولات</SheetTitle>
                 </SheetHeader>
-                <FilterPanel {...filterPanelProps} />
+
+                <FilterPanel {...filterPanelProps} radioGroupSuffix="mobile" />
               </SheetContent>
             </Sheet>
 
             <label className="flex h-10 items-center gap-2 rounded-full border border-brand-line bg-brand-ivory px-3">
-              <SlidersHorizontal
-                size={15}
-                className="text-brand-muted"
-              />
+              <SlidersHorizontal size={15} className="text-brand-muted" />
+
               <span className="hidden text-xs text-brand-muted sm:inline">
                 مرتب‌سازی:
               </span>
+
               <select
                 value={sortBy}
                 onChange={(event) =>
@@ -559,11 +594,11 @@ export function StorefrontProductsPage({
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[250px_minmax(0,1fr)]">
           <aside className="hidden h-fit rounded-2xl border border-brand-line bg-brand-ivory p-5 lg:block">
-            <FilterPanel {...filterPanelProps} />
+            <FilterPanel {...filterPanelProps} radioGroupSuffix="desktop" />
           </aside>
 
           <section aria-label="فهرست محصولات">
-            {productsQuery.isPending ? (
+            {productsQuery.isFetching ? (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
                 {Array.from({ length: 8 }).map((_, index) => (
                   <div
@@ -585,9 +620,11 @@ export function StorefrontProductsPage({
                 <p className="font-medium text-brand-brown">
                   دریافت محصولات با مشکل مواجه شد.
                 </p>
+
                 <p className="mt-2 text-sm text-brand-muted">
                   {productsQuery.error.message}
                 </p>
+
                 <button
                   type="button"
                   onClick={() => productsQuery.refetch()}
@@ -601,12 +638,12 @@ export function StorefrontProductsPage({
                 <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4">
                   {result.items.map((product) => (
                     <ProductCard
-  key={product.id}
-  product={product}
-  showActions
-  isAuthenticated={isAuthenticated}
-  userId={userId}
-/>
+                      key={product.id}
+                      product={product}
+                      showActions
+                      isAuthenticated={isAuthenticated}
+                      userId={userId}
+                    />
                   ))}
                 </div>
 
@@ -618,9 +655,7 @@ export function StorefrontProductsPage({
                     <button
                       type="button"
                       disabled={page <= 1}
-                      onClick={() =>
-                        updateParams({ page: String(page - 1) })
-                      }
+                      onClick={() => updateParams({ page: String(page - 1) })}
                       aria-label="صفحه قبلی"
                       className="flex size-10 items-center justify-center rounded-full border border-brand-line bg-brand-ivory text-brand-brown transition-colors hover:border-brand-rose-gold disabled:opacity-40"
                     >
@@ -636,10 +671,10 @@ export function StorefrontProductsPage({
                       )
                       .map((number, index, visiblePages) => (
                         <span key={number} className="contents">
-                          {index > 0 &&
-                          number - visiblePages[index - 1] > 1 ? (
+                          {index > 0 && number - visiblePages[index - 1] > 1 ? (
                             <span className="px-1 text-brand-muted">…</span>
                           ) : null}
+
                           <button
                             type="button"
                             onClick={() =>
@@ -660,9 +695,7 @@ export function StorefrontProductsPage({
                     <button
                       type="button"
                       disabled={page >= totalPages}
-                      onClick={() =>
-                        updateParams({ page: String(page + 1) })
-                      }
+                      onClick={() => updateParams({ page: String(page + 1) })}
                       aria-label="صفحه بعدی"
                       className="flex size-10 items-center justify-center rounded-full border border-brand-line bg-brand-ivory text-brand-brown transition-colors hover:border-brand-rose-gold disabled:opacity-40"
                     >
@@ -676,9 +709,11 @@ export function StorefrontProductsPage({
                 <p className="text-lg font-semibold text-brand-brown">
                   محصولی پیدا نشد
                 </p>
+
                 <p className="mt-3 text-sm leading-7 text-brand-muted">
                   با تغییر فیلترها می‌توانید محصولات بیشتری را ببینید.
                 </p>
+
                 <button
                   type="button"
                   onClick={clearFilters}

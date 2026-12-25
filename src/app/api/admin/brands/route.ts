@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { brandModule } from "@/features/brands/brand.module";
 import { createBrandSchema } from "@/features/brands/presentation/schemas/brand.schema";
@@ -15,7 +16,7 @@ export const GET = withApiHandler(async () => {
 export const POST = withApiHandler(async (request: NextRequest) => {
   await requireAdmin();
 
-  const validation = createBrandSchema.safeParse(await request.json());
+  const validation = createBrandSchema.safeParse(await parseJsonBody(request));
 
   if (!validation.success) {
     throw new AppError({

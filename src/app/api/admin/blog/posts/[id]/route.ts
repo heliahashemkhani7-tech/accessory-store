@@ -1,4 +1,5 @@
-﻿import { NextRequest } from "next/server";
+import { parseJsonBody } from "@/shared/http/parse-json-body";
+import { NextRequest } from "next/server";
 
 import { blogModule } from "@/features/blog/blog.module";
 import { updatePostSchema } from "@/features/blog/presentation/schemas/blog.schema";
@@ -25,7 +26,7 @@ export const PATCH = withApiHandler(
   async (request: NextRequest, context: RouteContext) => {
     await requireAdmin();
     const { id } = await context.params;
-    const validation = updatePostSchema.safeParse(await request.json());
+    const validation = updatePostSchema.safeParse(await parseJsonBody(request));
 
     if (!validation.success) {
       throw new AppError({

@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { contactModule } from "@/features/contact/contact.module";
 import { createContactMessageSchema } from "@/features/contact/presentation/schemas/contact-message.schema";
@@ -8,7 +9,7 @@ import { withApiHandler } from "@/shared/http/api-handler";
 
 export const POST = withApiHandler(async (request: NextRequest) => {
   const validation = createContactMessageSchema.safeParse(
-    await request.json(),
+    await parseJsonBody(request),
   );
 
   if (!validation.success) {

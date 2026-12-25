@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { attributeModule } from "@/features/attributes/attribute.module";
 import { createAttributeSchema } from "@/features/attributes/presentation/schemas/attribute.schema";
@@ -15,7 +16,7 @@ export const GET = withApiHandler(async () => {
 export const POST = withApiHandler(async (request: NextRequest) => {
   await requireAdmin();
 
-  const validation = createAttributeSchema.safeParse(await request.json());
+  const validation = createAttributeSchema.safeParse(await parseJsonBody(request));
 
   if (!validation.success) {
     throw new AppError({

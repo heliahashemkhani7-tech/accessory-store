@@ -1,4 +1,4 @@
-import type { Inventory, InventoryLog } from "@/generated/prisma/client";
+﻿import type { Inventory, InventoryLog } from "@/generated/prisma/client";
 import type {
   InventoryEntity,
   InventoryLogEntity,
@@ -73,6 +73,6 @@ export function toInventoryListItemEntity(
     reservedQuantity,
     availableQuantity,
     lowStockThreshold,
-    isLowStock: availableQuantity <= lowStockThreshold,
+    isLowStock: inventory === null || availableQuantity <= lowStockThreshold,
   };
 }

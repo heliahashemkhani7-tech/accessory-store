@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { usersModule } from "@/features/users/users.module";
 import { changeUserRoleSchema } from "@/features/users/presentation/schemas/user.schema";
@@ -15,7 +16,7 @@ export const PATCH = withApiHandler(
   async (request: NextRequest, context: RouteContext) => {
     const session = await requireAdmin();
     const { id } = await context.params;
-    const body = await request.json();
+    const body = await parseJsonBody(request);
 
     const validation = changeUserRoleSchema.safeParse(body);
 

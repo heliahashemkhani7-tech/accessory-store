@@ -1,4 +1,5 @@
-﻿import { NextRequest } from "next/server";
+import { parseJsonBody } from "@/shared/http/parse-json-body";
+import { NextRequest } from "next/server";
 
 import { blogModule } from "@/features/blog/blog.module";
 import {
@@ -32,7 +33,7 @@ export const GET = withApiHandler(async (request: NextRequest) => {
 
 export const POST = withApiHandler(async (request: NextRequest) => {
   const session = await requireAdmin();
-  const validation = createPostSchema.safeParse(await request.json());
+  const validation = createPostSchema.safeParse(await parseJsonBody(request));
 
   if (!validation.success) {
     throw new AppError({

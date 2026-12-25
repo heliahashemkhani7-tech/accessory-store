@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { ordersModule } from "@/features/orders/orders.module";
@@ -16,7 +17,7 @@ import { withApiHandler } from "@/shared/http/api-handler";
 export const POST = withApiHandler(async (request: NextRequest) => {
   const session = await requireAuth();
 
-  const validation = createOrderSchema.safeParse(await request.json());
+  const validation = createOrderSchema.safeParse(await parseJsonBody(request));
 
   if (!validation.success) {
     throw new AppError({

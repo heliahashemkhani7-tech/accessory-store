@@ -8,10 +8,16 @@ import { StoreNavigation } from "./store-navigation";
 type StoreHeaderProps = {
   isAuthenticated: boolean;
   isAdmin: boolean;
+  storeName?: string;
+  storeLogo?: string;
 };
 
-export function StoreHeader({ isAuthenticated, isAdmin }: StoreHeaderProps) {
-
+export function StoreHeader({
+  isAuthenticated,
+  isAdmin,
+  storeName,
+  storeLogo,
+}: StoreHeaderProps) {
   return (
     <>
       <header className="relative z-40 w-full border-b border-brand-line/60 bg-card">
@@ -20,7 +26,7 @@ export function StoreHeader({ isAuthenticated, isAdmin }: StoreHeaderProps) {
         <div className="mx-auto max-w-[var(--content-max-width)] px-4 sm:px-6 lg:px-8">
           <div className="grid min-h-24 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-4 md:min-h-28 md:gap-6">
             <div className="col-start-1 row-start-1 flex min-w-0 items-center justify-start">
-              <BrandLogo />
+              <BrandLogo name={storeName} logo={storeLogo} />
             </div>
 
             <div className="col-start-2 row-start-1 hidden w-full min-w-0 md:flex md:justify-center">

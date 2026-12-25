@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { guestCommerceModule } from "@/features/guest-commerce/guest-commerce.module";
@@ -13,7 +14,7 @@ export const POST = withApiHandler(async (request: NextRequest) => {
   const session = await requireAuth();
 
   const validation = mergeGuestCommerceSchema.safeParse(
-    await request.json(),
+    await parseJsonBody(request),
   );
 
   if (!validation.success) {

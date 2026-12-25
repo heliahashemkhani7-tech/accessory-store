@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { usersModule } from "@/features/users/users.module";
@@ -19,7 +20,7 @@ export const GET = withApiHandler(async () => {
 export const PATCH = withApiHandler(async (request: NextRequest) => {
   const session = await requireAuth();
   const validation = updateMyProfileSchema.safeParse(
-    await request.json(),
+    await parseJsonBody(request),
   );
 
   if (!validation.success) {

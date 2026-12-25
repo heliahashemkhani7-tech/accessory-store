@@ -1,4 +1,5 @@
-﻿import { NextRequest } from "next/server";
+import { parseJsonBody } from "@/shared/http/parse-json-body";
+import { NextRequest } from "next/server";
 
 import { blogModule } from "@/features/blog/blog.module";
 import {
@@ -19,7 +20,7 @@ export const PATCH = withApiHandler(
     await requireAdmin();
     const { id } = await context.params;
     const validation = updateCommentStatusSchema.safeParse(
-      await request.json(),
+      await parseJsonBody(request),
     );
 
     if (!validation.success) {

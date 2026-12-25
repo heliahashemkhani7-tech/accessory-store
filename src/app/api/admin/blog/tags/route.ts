@@ -1,4 +1,5 @@
-﻿import { NextRequest } from "next/server";
+import { parseJsonBody } from "@/shared/http/parse-json-body";
+import { NextRequest } from "next/server";
 
 import { blogModule } from "@/features/blog/blog.module";
 import { createTagSchema } from "@/features/blog/presentation/schemas/blog.schema";
@@ -16,7 +17,7 @@ export const GET = withApiHandler(async (_request: NextRequest) => {
 
 export const POST = withApiHandler(async (request: NextRequest) => {
   await requireAdmin();
-  const validation = createTagSchema.safeParse(await request.json());
+  const validation = createTagSchema.safeParse(await parseJsonBody(request));
 
   if (!validation.success) {
     throw new AppError({

@@ -1,4 +1,5 @@
-﻿import { NextRequest } from "next/server";
+import { parseJsonBody } from "@/shared/http/parse-json-body";
+import { NextRequest } from "next/server";
 import { bannerModule } from "@/features/content/banner.module";
 import { createBannerSchema } from "@/features/content/presentation/schemas/banner.schema";
 import { requireAdmin } from "@/shared/auth/authorization";
@@ -16,7 +17,7 @@ export const GET = withApiHandler(async () => {
 export const POST = withApiHandler(async (request: NextRequest) => {
   await requireAdmin();
 
-  const validation = createBannerSchema.safeParse(await request.json());
+  const validation = createBannerSchema.safeParse(await parseJsonBody(request));
 
   if (!validation.success) {
     throw new AppError({

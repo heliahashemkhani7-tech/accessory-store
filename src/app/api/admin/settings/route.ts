@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { settingsModule } from "@/features/settings/settings.module";
 import { updateSettingsSchema } from "@/features/settings/presentation/schemas/setting.schema";
 import { requireAdmin } from "@/shared/auth/authorization";
@@ -17,7 +18,7 @@ export const GET = withApiHandler(async () => {
 export const PUT = withApiHandler(async (request: Request) => {
   await requireAdmin();
 
-  const body: unknown = await request.json();
+  const body: unknown = await parseJsonBody(request);
   const result = updateSettingsSchema.safeParse(body);
 
   if (!result.success) {

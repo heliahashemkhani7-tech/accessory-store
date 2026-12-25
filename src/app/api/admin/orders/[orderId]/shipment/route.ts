@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { shippingModule } from "@/features/shipping/shipping.module";
@@ -33,7 +34,7 @@ export const POST = withApiHandler(
     }
 
     const validation = createShipmentSchema.safeParse(
-      await request.json(),
+      await parseJsonBody(request),
     );
 
     if (!validation.success) {
@@ -84,7 +85,7 @@ export const PATCH = withApiHandler(
     }
 
     const validation = updateShipmentSchema.safeParse(
-      await request.json(),
+      await parseJsonBody(request),
     );
 
     if (!validation.success) {

@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { bannerModule } from "@/features/content/banner.module";
 import { mediaModule } from "@/features/media/media.module";
@@ -25,7 +26,7 @@ export const PATCH = withApiHandler(
     await requireAdmin();
 
     const { id } = await context.params;
-    const validation = updateBannerSchema.safeParse(await request.json());
+    const validation = updateBannerSchema.safeParse(await parseJsonBody(request));
 
     if (!validation.success) {
       throw new AppError({

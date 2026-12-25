@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 
@@ -31,7 +32,7 @@ export const PATCH = withApiHandler(
     }
 
     const bodyValidation = updateShippingMethodSchema.safeParse(
-      await request.json(),
+      await parseJsonBody(request),
     );
 
     if (!bodyValidation.success) {

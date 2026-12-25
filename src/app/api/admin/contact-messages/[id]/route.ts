@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { contactModule } from "@/features/contact/contact.module";
@@ -45,7 +46,7 @@ export const PATCH = withApiHandler(
     }
 
     const validation = updateContactMessageSchema.safeParse(
-      await request.json(),
+      await parseJsonBody(request),
     );
 
     if (!validation.success) {

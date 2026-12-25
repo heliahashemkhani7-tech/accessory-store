@@ -1,4 +1,5 @@
-﻿import { NextRequest } from "next/server";
+import { parseJsonBody } from "@/shared/http/parse-json-body";
+import { NextRequest } from "next/server";
 
 import { cartModule } from "@/features/cart/cart.module";
 import { addCartItemSchema } from "@/features/cart/presentation/schemas/cart.schema";
@@ -12,7 +13,7 @@ import { withApiHandler } from "@/shared/http/api-handler";
 export const POST = withApiHandler(async (request: NextRequest) => {
   const session = await requireAuth();
 
-  const validation = addCartItemSchema.safeParse(await request.json());
+  const validation = addCartItemSchema.safeParse(await parseJsonBody(request));
 
   if (!validation.success) {
     throw new AppError({

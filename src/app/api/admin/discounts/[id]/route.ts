@@ -1,3 +1,4 @@
+import { parseJsonBody } from "@/shared/http/parse-json-body";
 import { NextRequest } from "next/server";
 
 import { discountsModule } from "@/features/discounts/discounts.module";
@@ -41,7 +42,7 @@ export const PATCH = withApiHandler(async (
   await requireAdmin();
 
   const { id } = await context.params;
-  const body = await request.json();
+  const body = await parseJsonBody(request);
   const validation = updateDiscountSchema.safeParse(body);
 
   if (!validation.success) {
