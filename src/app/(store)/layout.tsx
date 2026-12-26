@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { auth } from "@/auth";
 import { StoreHeader } from "@/components/store/header/store-header";
 import { StoreFooter } from "@/components/store/footer/store-footer";
+import { StorefrontComparisonBar } from "@/features/storefront/presentation/components/storefront-comparison-bar";
 import { GuestCommerceMergeSync } from "@/features/guest-commerce/presentation/components/guest-commerce-merge-sync";
 import { getPublicStoreSettings } from "@/features/settings/settings.server";
 
@@ -48,6 +49,7 @@ export default async function StoreLayout({ children }: StoreLayoutProps) {
 
       <main className="flex-1">{children}</main>
 
+      <StorefrontComparisonBar />
       <StoreFooter settings={settings} />
     </div>
   );
