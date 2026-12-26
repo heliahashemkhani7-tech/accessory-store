@@ -79,7 +79,7 @@ export function MediaManagement() {
     if (!deleteTarget) return;
 
     try {
-      await remove.mutateAsync(deleteTarget.id);
+      await remove.mutateAsync(deleteTarget.storageKey);
       setDeleteTarget(null);
       toast.success("رسانه حذف شد.");
     } catch (error) {
