@@ -29,6 +29,7 @@ import {
 
 import { useOrderDetails, orderDetailsQueryKey } from "../hooks/use-order-details";
 import { myOrdersQueryKey } from "../hooks/use-my-orders";
+import { MyOrderReturns } from "@/features/returns/presentation/components/my-order-returns";
 
 import type { OrderStatus } from "../../domain/entities/order.entity";
 
@@ -552,6 +553,19 @@ export function MyOrderDetailsPageContent({
         )}
       </section>
 
+      <MyOrderReturns
+        orderId={order.id}
+        orderStatus={order.status}
+        shipmentStatus={shipment?.status ?? null}
+        items={order.items.map((item) => ({
+          id: item.id,
+          productName: item.productName,
+          variantName: item.variantName,
+          sku: item.sku,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+        }))}
+      />
       <section className="rounded-2xl border border-[#EEE4E1] bg-[#FFFEFD] p-5 shadow-sm shadow-[#5B4540]/[0.03] sm:p-6">
         <div className="mb-5 flex items-center gap-2">
           <Clock3 className="size-5 text-[#A66F72]" />
