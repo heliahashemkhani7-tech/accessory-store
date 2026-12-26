@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,6 +9,7 @@ const dashboardGroups = [
     label: "فروش",
     items: [
       { href: "/dashboard/orders", label: "سفارش‌ها" },
+      { href: "/dashboard/returns", label: "مرجوعی کالا" },
       { href: "/dashboard/reports", label: "گزارش فروش" },
       { href: "/dashboard/discounts", label: "تخفیف‌ها" },
       { href: "/dashboard/shipping-methods", label: "روش‌های ارسال" },

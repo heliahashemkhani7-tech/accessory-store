@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Heart, Minus, Plus, ShoppingBag } from "lucide-react";
+import { GitCompareArrows, Heart, Minus, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 
 import { useCart } from "@/features/cart/presentation/hooks/use-cart";
@@ -11,6 +11,7 @@ import {
   toggleGuestWishlistItem,
 } from "@/shared/storage/guest-commerce-storage";
 import type { StorefrontProduct } from "../hooks/use-storefront-products";
+import { useProductComparison } from "../hooks/use-product-comparison";
 
 type Props = {
   product: StorefrontProduct;
@@ -54,6 +55,9 @@ export function StorefrontProductCardActions({
       product.variants[0]?.id ??
       "",
   );
+
+  const comparison = useProductComparison();
+  const isCompared = comparison.items.some((item) => item.id === product.id);
 
   const [isFavorite, setIsFavorite] = useState(false);
   const [wishlistItemId, setWishlistItemId] = useState<string | null>(null);
@@ -366,7 +370,7 @@ export function StorefrontProductCardActions({
         </div>
       ) : null}
 
-      <div className="mt-auto grid w-full min-w-0 grid-cols-[minmax(0,1fr)_2.25rem] items-center gap-1 pt-2">
+      <div className="mt-auto grid w-full min-w-0 grid-cols-[minmax(0,1fr)_2.25rem_2.25rem] items-center gap-1 pt-2">
         {cartItem ? (
           <div className="flex min-h-9 min-w-0 items-center justify-between rounded-full border border-brand-olive px-1.5">
             <button
@@ -427,6 +431,34 @@ export function StorefrontProductCardActions({
           </button>
         )}
 
+        <button
+          type="button"
+          onClick={() => {
+            const result = comparison.toggle({
+              id: product.id,
+              slug: product.slug,
+            });
+            if (result === "limit") {
+              toast.error("حداکثر ۴ محصول را می‌توانید مقایسه کنید.");
+            } else {
+              toast.success(
+                result === "added"
+                  ? "محصول به فهرست مقایسه اضافه شد."
+                  : "محصول از فهرست مقایسه حذف شد.",
+              );
+            }
+          }}
+          aria-label={isCompared ? "حذف از مقایسه" : "افزودن به مقایسه"}
+          aria-pressed={isCompared}
+          title={isCompared ? "حذف از مقایسه" : "مقایسه محصول"}
+          className={`flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
+            isCompared
+              ? "border-brand-olive bg-brand-olive text-brand-ivory"
+              : "border-brand-line text-brand-olive hover:bg-brand-rose-gold-soft"
+          }`}
+        >
+          <GitCompareArrows size={16} />
+        </button>
         <button
           type="button"
           onClick={() => void toggleWishlist()}
