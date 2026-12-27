@@ -1,9 +1,11 @@
-"use client";
+﻿"use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 
 import { StorefrontProductDetails } from "./storefront-product-details";
 import { useStorefrontProductDetails } from "../hooks/use-storefront-product-details";
+import { recordRecentlyViewedProduct } from "../hooks/use-recently-viewed-products";
 
 type StorefrontProductDetailsPageProps = {
   slug: string;
@@ -15,6 +17,46 @@ export function StorefrontProductDetailsPage({
   isAuthenticated,
 }: StorefrontProductDetailsPageProps) {
   const productQuery = useStorefrontProductDetails(slug);
+
+  useEffect(() => {
+    const product = productQuery.data;
+    if (!product) return;
+
+    const primaryImage =
+      product.images.find((image) => image.isPrimary) ?? product.images[0];
+
+    const discountedVariant = product.variants.find(
+      (variant) =>
+        variant.hasDiscount &&
+        variant.compareAtPrice !== null &&
+        variant.compareAtPrice > variant.price,
+    );
+
+    recordRecentlyViewedProduct({
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      categoryName: product.category.name,
+      brand: product.brand
+        ? {
+            id: product.brand.id,
+            name: product.brand.name,
+            slug: product.brand.slug,
+            logo: product.brand.logo,
+          }
+        : null,
+      image: primaryImage
+        ? {
+            url: primaryImage.url,
+            alt: primaryImage.alt || product.name,
+          }
+        : null,
+      price: product.priceRange.min,
+      compareAtPrice: discountedVariant?.compareAtPrice ?? null,
+      hasDiscount: Boolean(discountedVariant),
+      inStock: product.inStock,
+    });
+  }, [productQuery.data]);
 
   if (productQuery.isPending) {
     return (
