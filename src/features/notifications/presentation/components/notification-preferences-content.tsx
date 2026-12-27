@@ -37,7 +37,7 @@ const preferenceItems: {
   {
     key: "promotions",
     title: "تخفیف‌ها و پیشنهادهای ویژه",
-    description: "اطلاع از کاهش قیمت محصولات، تخفیف‌ها و پیشنهادهای جدید GEMMAMA",
+    description: "اطلاع از کاهش قیمت محصولات، تخفیف‌ها و پیشنهادهای جدید GEMMA",
     icon: Tag,
   },
   {
