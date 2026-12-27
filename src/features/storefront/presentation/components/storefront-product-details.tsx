@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -9,6 +9,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { StorefrontProductDetails } from "../hooks/use-storefront-product-details";
 import { ProductReviewsSection } from "./product-reviews-section";
+import { RelatedProductsSection } from "./related-products-section";
+import { ComplementaryProductsSection } from "./complementary-products-section";
 import {
   addGuestCartItem,
   getGuestWishlist,
@@ -659,7 +661,20 @@ export function StorefrontProductDetails({
           productId={product.id}
           isAuthenticated={isAuthenticated}
         />
+
+        <RelatedProductsSection
+          currentProductId={product.id}
+          categorySlug={product.category.slug}
+          isAuthenticated={isAuthenticated}
+        />
+
+        <ComplementaryProductsSection
+          currentProductId={product.id}
+          categorySlug={product.category.slug}
+          isAuthenticated={isAuthenticated}
+        />
       </div>
     </div>
   );
 }
+
