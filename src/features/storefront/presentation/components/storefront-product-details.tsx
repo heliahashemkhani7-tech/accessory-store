@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -358,7 +358,7 @@ export function StorefrontProductDetails({
 
               {hasSelectedVariantDiscount ? (
                 <span className="absolute right-4 top-4 rounded-full bg-brand-rose-gold-soft px-4 py-2 text-xs font-medium text-brand-rose-gold">
-                  دارای تخفیف
+                  {Math.round(((selectedVariant!.regularPrice - selectedVariant!.price) / selectedVariant!.regularPrice) * 100)}٪ تخفیف
                 </span>
               ) : null}
             </div>
