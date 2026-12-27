@@ -139,6 +139,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
         title: input.title,
         message: input.message,
         ...(input.data !== undefined ? { data: input.data } : {}),
+        ...(input.dedupeKey ? { dedupeKey: input.dedupeKey } : {}),
       })),
     });
 
@@ -152,6 +153,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
       PAYMENT: preferences.paymentUpdates,
       SHIPPING: preferences.shippingUpdates,
       DISCOUNT: preferences.promotions,
+      STOCK: preferences.stockUpdates,
       SYSTEM: true,
     }[input.type];
 
@@ -164,6 +166,7 @@ export class PrismaNotificationRepository implements NotificationRepository {
         title: input.title,
         message: input.message,
         ...(input.data !== undefined ? { data: input.data } : {}),
+        ...(input.dedupeKey ? { dedupeKey: input.dedupeKey } : {}),
       },
     });
   }

@@ -9,6 +9,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { StorefrontProductDetails } from "../hooks/use-storefront-product-details";
 import { ProductReviewsSection } from "./product-reviews-section";
+import { RelatedProductsSection } from "./related-products-section";
+import { ComplementaryProductsSection } from "./complementary-products-section";
 import {
   addGuestCartItem,
   getGuestWishlist,
@@ -356,7 +358,7 @@ export function StorefrontProductDetails({
 
               {hasSelectedVariantDiscount ? (
                 <span className="absolute right-4 top-4 rounded-full bg-brand-rose-gold-soft px-4 py-2 text-xs font-medium text-brand-rose-gold">
-                  دارای تخفیف
+                  {Math.round(((selectedVariant!.regularPrice - selectedVariant!.price) / selectedVariant!.regularPrice) * 100)}٪ تخفیف
                 </span>
               ) : null}
             </div>
@@ -659,7 +661,20 @@ export function StorefrontProductDetails({
           productId={product.id}
           isAuthenticated={isAuthenticated}
         />
+
+        <RelatedProductsSection
+          currentProductId={product.id}
+          categorySlug={product.category.slug}
+          isAuthenticated={isAuthenticated}
+        />
+
+        <ComplementaryProductsSection
+          currentProductId={product.id}
+          categorySlug={product.category.slug}
+          isAuthenticated={isAuthenticated}
+        />
       </div>
     </div>
   );
 }
+

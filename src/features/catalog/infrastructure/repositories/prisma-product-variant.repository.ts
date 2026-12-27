@@ -1,5 +1,6 @@
-﻿import { prisma } from "@/shared/database/prisma";
+import { prisma } from "@/shared/database/prisma";
 import { Prisma } from "@/generated/prisma/client";
+import { resolveVariantPricing } from "@/shared/utils/variant-pricing";
 
 import type {
   CreateVariantInput,
@@ -21,6 +22,77 @@ const includeAttributes = {
   },
 } satisfies Prisma.ProductVariantInclude;
 
+
+async function notifyUsersAboutPriceDrop(
+  variantId: string,
+  oldPrice: number,
+  newPrice: number,
+  eventId: string,
+) {
+  const variant = await prisma.productVariant.findUnique({
+    where: { id: variantId },
+    select: {
+      id: true,
+      product: {
+        select: {
+          id: true,
+          name: true,
+          wishlistItems: {
+            select: {
+              wishlist: { select: { userId: true } },
+            },
+          },
+        },
+      },
+      cartItems: {
+        select: {
+          cart: { select: { userId: true } },
+        },
+      },
+    },
+  });
+
+  if (!variant) return;
+
+  const userIds: string[] = [
+    ...new Set([
+      ...variant.cartItems.map((item) => item.cart.userId),
+      ...variant.product.wishlistItems.map((item) => item.wishlist.userId),
+    ]),
+  ];
+
+  if (userIds.length === 0) return;
+
+  const preferences = await prisma.notificationPreference.findMany({
+    where: { userId: { in: userIds }, promotions: true },
+    select: { userId: true },
+  });
+
+  const enabledUserIds = preferences.map((item) => item.userId);
+  if (enabledUserIds.length === 0) return;
+
+  const savings = oldPrice - newPrice;
+  const discountPercent = Math.round((savings / oldPrice) * 100);
+
+  await prisma.notification.createMany({
+    data: enabledUserIds.map((userId) => ({
+      userId,
+      type: "DISCOUNT" as const,
+      title: "کاهش قیمت محصول",
+      message: `قیمت محصول «${variant.product.name}» کاهش یافت.`,
+      data: {
+        productId: variant.product.id,
+        variantId,
+        oldPrice,
+        newPrice,
+        savings,
+        discountPercent,
+      },
+      dedupeKey: `price-drop:${variantId}:${eventId}:${userId}`,
+    })),
+    skipDuplicates: true,
+  });
+}
 export class PrismaProductVariantRepository implements ProductVariantRepository {
   async productExists(productId: string) {
     const product = await prisma.product.findUnique({
@@ -139,6 +211,18 @@ export class PrismaProductVariantRepository implements ProductVariantRepository 
       ...variantData
     } = data;
 
+    const previousVariant = await prisma.productVariant.findUnique({
+      where: { id },
+      select: {
+        price: true,
+        compareAtPrice: true,
+        discountPrice: true,
+        discountIsActive: true,
+        discountStartsAt: true,
+        discountEndsAt: true,
+      },
+    });
+
     const variant = await prisma.$transaction(async (tx) => {
       if (attributeValueIds !== undefined) {
         await tx.productVariantAttribute.deleteMany({
@@ -175,9 +259,51 @@ export class PrismaProductVariantRepository implements ProductVariantRepository 
       });
     });
 
+    if (previousVariant) {
+      const now = new Date();
+
+      const oldEffectivePrice = resolveVariantPricing({
+        price: Number(previousVariant.price),
+        compareAtPrice:
+          previousVariant.compareAtPrice === null
+            ? null
+            : Number(previousVariant.compareAtPrice),
+        discountPrice:
+          previousVariant.discountPrice === null
+            ? null
+            : Number(previousVariant.discountPrice),
+        discountIsActive: previousVariant.discountIsActive,
+        discountStartsAt: previousVariant.discountStartsAt,
+        discountEndsAt: previousVariant.discountEndsAt,
+      }, now).price;
+
+      const newEffectivePrice = resolveVariantPricing({
+        price: Number(variant.price),
+        compareAtPrice:
+          variant.compareAtPrice === null
+            ? null
+            : Number(variant.compareAtPrice),
+        discountPrice:
+          variant.discountPrice === null
+            ? null
+            : Number(variant.discountPrice),
+        discountIsActive: variant.discountIsActive,
+        discountStartsAt: variant.discountStartsAt,
+        discountEndsAt: variant.discountEndsAt,
+      }, now).price;
+
+      if (newEffectivePrice < oldEffectivePrice) {
+        await notifyUsersAboutPriceDrop(
+          id,
+          oldEffectivePrice,
+          newEffectivePrice,
+          variant.updatedAt.toISOString(),
+        );
+      }
+    }
+
     return toProductVariantEntity(variant);
   }
-
   async deactivate(id: string) {
     await prisma.productVariant.update({
       where: { id },

@@ -14,6 +14,7 @@ export const updateNotificationPreferencesSchema = z.object({
   paymentUpdates: z.boolean().optional(),
   shippingUpdates: z.boolean().optional(),
   promotions: z.boolean().optional(),
+  stockUpdates: z.boolean().optional(),
 }).strict().refine(
   (value) => Object.values(value).some((item) => item !== undefined),
   { message: "حداقل یک تنظیم باید ارسال شود." },

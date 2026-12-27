@@ -5,6 +5,7 @@ export type NotificationType =
   | "PAYMENT"
   | "SHIPPING"
   | "DISCOUNT"
+  | "STOCK"
   | "SYSTEM";
 
 export type NotificationEntity = {
@@ -24,4 +25,5 @@ export type CreateNotificationInput = {
   title: string;
   message: string;
   data?: Prisma.InputJsonValue;
+  dedupeKey?: string;
 };
