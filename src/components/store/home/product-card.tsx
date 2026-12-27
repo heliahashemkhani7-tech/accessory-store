@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductQuickView } from "./product-quick-view";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -79,6 +80,7 @@ export function ProductCard(props: ProductCardProps) {
       className="flex h-full min-w-0 flex-col cursor-pointer rounded-2xl border border-brand-line bg-card p-2.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-olive sm:p-3 lg:p-4"
     >
       <div className="relative mb-3 block aspect-square overflow-hidden rounded-xl bg-brand-muted-surface">
+        <ProductQuickView slug={product.slug} isAuthenticated={isAuthenticated} userId={userId} />
         {product.image ? (
           <Image
             src={product.image.url}
