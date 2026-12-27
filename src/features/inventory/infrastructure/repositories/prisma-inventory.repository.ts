@@ -79,6 +79,73 @@ async function getInventory(variantId: string) {
   return toInventoryEntity(inventory);
 }
 
+
+async function notifyWishlistUsersWhenRestocked(
+  variantId: string,
+  inventoryLogId: string,
+) {
+  const variant = await prisma.productVariant.findUnique({
+    where: { id: variantId },
+    select: {
+      product: {
+        select: {
+          id: true,
+          name: true,
+          wishlistItems: {
+            select: {
+              wishlist: {
+                select: { userId: true },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!variant) return;
+
+  const product = variant.product;
+  const userIds: string[] = [
+    ...new Set(product.wishlistItems.map((item) => item.wishlist.userId)),
+  ];
+
+  if (userIds.length === 0) return;
+
+  const preferences = await prisma.notificationPreference.findMany({
+    where: { userId: { in: userIds } },
+    select: { userId: true, stockUpdates: true },
+  });
+
+  const preferenceMap = new Map<string, boolean>(
+    preferences.map((preference) => [
+      preference.userId,
+      preference.stockUpdates,
+    ]),
+  );
+
+  const notifications = userIds
+    .filter((userId) => preferenceMap.get(userId) ?? true)
+    .map((userId) => ({
+      userId,
+      type: "STOCK" as const,
+      title: "محصول دوباره موجود شد",
+      message: `محصول «${product.name}» دوباره موجود شده است.`,
+      data: {
+        productId: product.id,
+        variantId,
+        inventoryLogId,
+      },
+      dedupeKey: `stock-restock:${inventoryLogId}:${userId}`,
+    }));
+
+  if (notifications.length === 0) return;
+
+  await prisma.notification.createMany({
+    data: notifications,
+    skipDuplicates: true,
+  });
+}
 export class PrismaInventoryRepository implements InventoryRepository {
   async findByVariantId(variantId: string) {
     const inventory = await prisma.inventory.findUnique({
@@ -147,29 +214,42 @@ export class PrismaInventoryRepository implements InventoryRepository {
     };
   }
   async increaseStock(input: InventoryChangeInput) {
-    await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const inventory = await ensureInventory(tx, input.variantId);
+      const previousAvailable = inventory.quantity - inventory.reservedQuantity;
 
       await tx.inventory.update({
         where: { id: inventory.id },
         data: {
           quantity: { increment: input.quantity },
-          logs: {
-            create: {
-              type: "INCREASE",
-              quantity: input.quantity,
-              note: input.note,
-              referenceId: input.referenceId,
-            },
-          },
         },
       });
 
-      return;
+      const log = await tx.inventoryLog.create({
+        data: {
+          inventory: { connect: { variantId: input.variantId } },
+          type: "INCREASE",
+          quantity: input.quantity,
+          note: input.note,
+          referenceId: input.referenceId,
+        },
+        select: { id: true },
+      });
+
+      const nextAvailable = inventory.quantity + input.quantity - inventory.reservedQuantity;
+
+      return {
+        shouldNotify: previousAvailable <= 0 && nextAvailable > 0,
+        logId: log.id,
+      };
     }, {
       maxWait: 10_000,
       timeout: 15_000,
     });
+
+    if (result.shouldNotify) {
+      await notifyWishlistUsersWhenRestocked(input.variantId, result.logId);
+    }
 
     return getInventory(input.variantId);
   }
@@ -209,7 +289,7 @@ export class PrismaInventoryRepository implements InventoryRepository {
   }
 
   async adjustStock(input: AdjustInventoryInput) {
-    await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       await ensureInventory(tx, input.variantId);
 
       const previous = await tx.inventory.findUniqueOrThrow({
@@ -227,7 +307,7 @@ export class PrismaInventoryRepository implements InventoryRepository {
       const difference = input.newQuantity - previous.quantity;
 
       if (difference === 0) {
-        return;
+        return { shouldNotify: false, logId: null as string | null };
       }
 
       const updated = await tx.inventory.updateMany({
@@ -245,7 +325,7 @@ export class PrismaInventoryRepository implements InventoryRepository {
         throw new InvalidInventoryAdjustmentError();
       }
 
-      await tx.inventoryLog.create({
+      const log = await tx.inventoryLog.create({
         data: {
           inventory: { connect: { variantId: input.variantId } },
           type: "ADJUSTMENT",
@@ -253,13 +333,24 @@ export class PrismaInventoryRepository implements InventoryRepository {
           note: input.note,
           referenceId: input.referenceId,
         },
+        select: { id: true },
       });
 
-      return;
+      const previousAvailable = previous.quantity - previous.reservedQuantity;
+      const nextAvailable = input.newQuantity - previous.reservedQuantity;
+
+      return {
+        shouldNotify: previousAvailable <= 0 && nextAvailable > 0,
+        logId: log.id,
+      };
     }, {
       maxWait: 10_000,
       timeout: 15_000,
     });
+
+    if (result.shouldNotify && result.logId) {
+      await notifyWishlistUsersWhenRestocked(input.variantId, result.logId);
+    }
 
     return getInventory(input.variantId);
   }
