@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CreditCard, Package, Tag, Truck } from "lucide-react";
+import { Bell, CreditCard, Package, Tag, Truck, Warehouse } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -37,8 +37,14 @@ const preferenceItems: {
   {
     key: "promotions",
     title: "تخفیف‌ها و پیشنهادهای ویژه",
-    description: "اطلاع از تخفیف‌ها و پیشنهادهای جدید GEMMA",
+    description: "اطلاع از کاهش قیمت محصولات، تخفیف‌ها و پیشنهادهای جدید GEMMAMA",
     icon: Tag,
+  },
+  {
+    key: "stockUpdates",
+    title: "موجودشدن محصولات",
+    description: "وقتی محصولی از علاقه‌مندی‌های شما دوباره موجود شود، مطلع می‌شوید.",
+    icon: Warehouse,
   },
 ];
 
@@ -168,8 +174,7 @@ export function NotificationPreferencesContent() {
       </section>
 
       <p className="px-2 text-xs leading-6 text-brand-muted">
-        تنظیمات شما به‌صورت خودکار ذخیره می‌شوند. اعلان‌های سیستمی ضروری ممکن
-        است مستقل از این تنظیمات ارسال شوند.
+        تنظیمات شما به‌صورت خودکار ذخیره می‌شوند. اعلان‌های سیستمی ضروری ممکن است مستقل از این تنظیمات ارسال شوند.
       </p>
     </div>
   );

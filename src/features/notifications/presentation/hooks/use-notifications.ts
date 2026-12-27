@@ -5,9 +5,10 @@ import { toast } from "sonner";
 
 export type NotificationItem = {
   id: string;
-  type: "ORDER" | "PAYMENT" | "SHIPPING" | "DISCOUNT" | "SYSTEM";
+  type: "ORDER" | "PAYMENT" | "SHIPPING" | "DISCOUNT" | "STOCK" | "SYSTEM";
   title: string;
   message: string;
+  data: Record<string, unknown> | null;
   readAt: string | null;
   createdAt: string;
 };
@@ -113,6 +114,7 @@ export type NotificationPreferences = {
   paymentUpdates: boolean;
   shippingUpdates: boolean;
   promotions: boolean;
+  stockUpdates: boolean;
 };
 
 export const notificationPreferencesQueryKey = [

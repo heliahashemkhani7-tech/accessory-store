@@ -25,6 +25,38 @@ import {
   type NotificationItem,
 } from "@/features/notifications/presentation/hooks/use-notifications";
 
+function NotificationPriceDetails({ notification }: { notification: NotificationItem }) {
+  if (notification.type !== "DISCOUNT" || !notification.data) return null;
+
+  const oldPrice = Number(notification.data.oldPrice);
+  const newPrice = Number(notification.data.newPrice);
+  const savings = Number(notification.data.savings);
+  const discountPercent = Number(notification.data.discountPercent);
+
+  if (![oldPrice, newPrice, savings, discountPercent].every(Number.isFinite)) return null;
+
+  const formatPrice = (value: number) =>
+    `${new Intl.NumberFormat("fa-IR").format(value)} تومان`;
+
+  return (
+    <div className="mt-3 rounded-xl border border-brand-line bg-brand-muted-surface/50 p-3">
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="text-muted-foreground">قیمت قبلی</span>
+        <span className="text-muted-foreground line-through">{formatPrice(oldPrice)}</span>
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+        <span className="font-medium text-brand-brown">قیمت جدید</span>
+        <span className="font-semibold text-brand-rose-gold">{formatPrice(newPrice)}</span>
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2 text-xs">
+        <span className="text-muted-foreground">میزان صرفه‌جویی</span>
+        <span className="font-medium text-brand-rose-gold">
+          {formatPrice(savings)} ({new Intl.NumberFormat("fa-IR").format(discountPercent)}٪)
+        </span>
+      </div>
+    </div>
+  );
+}
 const iconClass =
   "size-4 shrink-0 text-brand-rose-gold";
 
@@ -176,6 +208,8 @@ export function NotificationBell() {
                 <p className="mt-1 whitespace-pre-wrap text-xs leading-6 text-muted-foreground">
                   {notification.message}
                 </p>
+
+                <NotificationPriceDetails notification={notification} />
 
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="text-[10px] text-muted-foreground">
