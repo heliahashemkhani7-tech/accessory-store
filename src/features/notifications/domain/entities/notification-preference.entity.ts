@@ -5,6 +5,7 @@ export type NotificationPreferenceEntity = {
   paymentUpdates: boolean;
   shippingUpdates: boolean;
   promotions: boolean;
+  stockUpdates: boolean;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -14,4 +15,5 @@ export type UpdateNotificationPreferencesInput = {
   paymentUpdates?: boolean;
   shippingUpdates?: boolean;
   promotions?: boolean;
+  stockUpdates?: boolean;
 };

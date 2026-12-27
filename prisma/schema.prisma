@@ -802,6 +802,7 @@ enum NotificationType {
   PAYMENT
   SHIPPING
   DISCOUNT
+  STOCK
   SYSTEM
 }
 
@@ -811,8 +812,9 @@ model Notification {
   type    NotificationType
   title   String
   message String           @db.Text
-  data    Json?
-  readAt  DateTime?
+  data      Json?
+  dedupeKey String? @unique
+  readAt    DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -829,6 +831,7 @@ model NotificationPreference {
   paymentUpdates  Boolean @default(true)
   shippingUpdates Boolean @default(true)
   promotions      Boolean @default(false)
+  stockUpdates    Boolean @default(true)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
