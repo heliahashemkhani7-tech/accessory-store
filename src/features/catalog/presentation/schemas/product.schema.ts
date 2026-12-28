@@ -4,9 +4,12 @@ export const createProductSchema = z.object({
   name: z.string().trim().min(1, "این فیلد اجباری است.").min(2, "نام محصول باید حداقل ۲ کاراکتر باشد.").max(150, "نام محصول نمی‌تواند بیشتر از ۱۵۰ کاراکتر باشد."),
   slug: z.string().trim().min(1, "این فیلد اجباری است.").min(2, "اسلاگ باید حداقل ۲ کاراکتر باشد.").max(180, "اسلاگ نمی‌تواند بیشتر از ۱۸۰ کاراکتر باشد."),
   description: z.string().trim().nullable().optional(),
+  preparationMinDays: z.number().int().min(0).max(90).default(1),
+  preparationMaxDays: z.number().int().min(0).max(90).default(2),
   status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
   categoryId: z.string().min(1, "این فیلد اجباری است."),
   brandId: z.string().nullable().optional(),
+  badges: z.array(z.enum(["NEW", "BEST_SELLER", "FEATURED"])).default([]),
 });
 
 export const updateProductSchema = createProductSchema
@@ -14,6 +17,16 @@ export const updateProductSchema = createProductSchema
   .refine(
     (data) => Object.keys(data).length > 0,
     "حداقل یک فیلد برای ویرایش باید ارسال شود.",
+  )
+  .refine(
+    (data) =>
+      data.preparationMinDays === undefined ||
+      data.preparationMaxDays === undefined ||
+      data.preparationMinDays <= data.preparationMaxDays,
+    {
+      message: "حداقل زمان آماده‌سازی نمی‌تواند بیشتر از حداکثر باشد.",
+      path: ["preparationMaxDays"],
+    },
   );
 
 const booleanQuerySchema = z

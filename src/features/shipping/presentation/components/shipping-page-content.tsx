@@ -32,6 +32,8 @@ type ShippingMethod = {
   description: string | null;
   baseCost: number;
   isActive: boolean;
+  deliveryMinDays: number;
+  deliveryMaxDays: number;
 };
 
 type Order = {
@@ -230,6 +232,18 @@ export function ShippingPageContent({ userId }: { userId: string }) {
   const selectedMethod = methods.find(
     (method) => method.id === selectedMethodId,
   );
+  const maxPreparationMinDays = Math.max(
+    0,
+    ...(cart?.items.map((item) => item.preparationMinDays) ?? []),
+  );
+  const maxPreparationMaxDays = Math.max(
+    0,
+    ...(cart?.items.map((item) => item.preparationMaxDays) ?? []),
+  );
+  const estimatedMinDays =
+    maxPreparationMinDays + (selectedMethod?.deliveryMinDays ?? 0);
+  const estimatedMaxDays =
+    maxPreparationMaxDays + (selectedMethod?.deliveryMaxDays ?? 0);
 
   function updateAddressField(
     field: keyof AddressForm,
@@ -864,7 +878,25 @@ export function ShippingPageContent({ userId }: { userId: string }) {
               ))}
             </div>
             <div className="mt-5 space-y-4 text-sm">
-              <div className="flex justify-between gap-3 text-brand-muted">
+              {cart.items.some((item) => item.hasActiveDirectDiscount) ? (
+                <div className="flex justify-between gap-3 text-brand-rose-gold">
+                  <span>مجموع سود شما</span>
+                  <span className="font-semibold">
+                    {formatPrice(
+                      cart.items.reduce(
+                        (total, item) =>
+                          total +
+                          (item.hasActiveDirectDiscount &&
+                          item.compareAtPrice !== null &&
+                          item.compareAtPrice > item.price
+                            ? (item.compareAtPrice - item.price) * item.quantity
+                            : 0),
+                        0,
+                      ),
+                    )}
+                  </span>
+                </div>
+              ) : null}<div className="flex justify-between gap-3 text-brand-muted">
                 <span>جمع کالاها</span>
                 <span className="font-medium text-brand-brown">
                   {formatPrice(cart.totalPrice)}
@@ -880,7 +912,16 @@ export function ShippingPageContent({ userId }: { userId: string }) {
                     : "—"}
                 </span>
               </div>
-            </div>
+              {selectedMethod ? (
+                <div className="flex justify-between gap-3 text-brand-muted">
+                  <span>زمان تقریبی تحویل</span>
+                  <span className="font-medium text-brand-brown">
+                    {estimatedMinDays === estimatedMaxDays
+                      ? `${estimatedMinDays.toLocaleString("fa-IR")} روز`
+                      : `${estimatedMinDays.toLocaleString("fa-IR")} تا ${estimatedMaxDays.toLocaleString("fa-IR")} روز`}
+                  </span>
+                </div>
+              ) : null}            </div>
             <div className="mt-5 border-t border-brand-line pt-5">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-brand-brown">

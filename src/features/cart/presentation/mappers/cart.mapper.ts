@@ -12,6 +12,8 @@ export const cartInclude = {
               name: true,
               slug: true,
               status: true,
+              preparationMinDays: true,
+              preparationMaxDays: true,
               images: {
                 take: 1,
                 orderBy: [
@@ -86,6 +88,8 @@ export function toCartEntity(cart: CartWithItems): CartEntity {
       productId: item.variant.productId,
       productSlug: item.variant.product.slug,
       productName: item.variant.product.name,
+      preparationMinDays: item.variant.product.preparationMinDays,
+      preparationMaxDays: item.variant.product.preparationMaxDays,
       productImage: productImage
         ? {
             url: productImage.url,

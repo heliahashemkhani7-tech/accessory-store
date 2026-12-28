@@ -28,6 +28,8 @@ export type OrderEntity = {
   discountAmount: number;
   shippingCost: number;
   total: number;
+  estimatedDeliveryMinDays: number | null;
+  estimatedDeliveryMaxDays: number | null;
   discountId: string | null;
   note: string | null;
   shippingFullName: string;

@@ -353,6 +353,20 @@ export function MyOrderDetailsPageContent({
               </p>
             </div>
           </div>
+          {order.estimatedDeliveryMinDays !== null &&
+            order.estimatedDeliveryMaxDays !== null && (
+              <div className="flex items-start gap-3">
+                <Truck className="mt-1 size-5 text-[#A66F72]" />
+                <div>
+                  <p className="text-xs text-[#8A7B78]">زمان تقریبی تحویل</p>
+                  <p className="mt-1 text-sm text-[#393130]">
+                    {order.estimatedDeliveryMinDays === order.estimatedDeliveryMaxDays
+                      ? `${order.estimatedDeliveryMinDays.toLocaleString("fa-IR")} روز`
+                      : `${order.estimatedDeliveryMinDays.toLocaleString("fa-IR")} تا ${order.estimatedDeliveryMaxDays.toLocaleString("fa-IR")} روز`}
+                  </p>
+                </div>
+              </div>
+            )}
         </div>
       </section>
 

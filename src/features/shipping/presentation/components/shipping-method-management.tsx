@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { toast } from "sonner";
@@ -38,6 +38,12 @@ function ShippingMethodForm({
   const [baseCost, setBaseCost] = useState(
     String(method?.baseCost ?? 0),
   );
+  const [deliveryMinDays, setDeliveryMinDays] = useState(
+    String(method?.deliveryMinDays ?? 1),
+  );
+  const [deliveryMaxDays, setDeliveryMaxDays] = useState(
+    String(method?.deliveryMaxDays ?? 3),
+  );
   const [isActive, setIsActive] = useState(method?.isActive ?? true);
   const [formError, setFormError] = useState("");
 
@@ -63,10 +69,26 @@ function ShippingMethodForm({
       return;
     }
 
+    const parsedMinDays = Number(deliveryMinDays);
+    const parsedMaxDays = Number(deliveryMaxDays);
+
+    if (
+      !Number.isInteger(parsedMinDays) ||
+      !Number.isInteger(parsedMaxDays) ||
+      parsedMinDays < 0 ||
+      parsedMaxDays > 90 ||
+      parsedMinDays > parsedMaxDays
+    ) {
+      setFormError("بازه زمان تحویل معتبر نیست.");
+      return;
+    }
+
     const input: ShippingMethodInput = {
       name: name.trim(),
       description: description.trim() || null,
       baseCost: parsedCost,
+      deliveryMinDays: parsedMinDays,
+      deliveryMaxDays: parsedMaxDays,
       isActive,
     };
 
@@ -137,6 +159,41 @@ function ShippingMethodForm({
           required
           className="h-10 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
         />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <label htmlFor="shipping-min-days" className="text-sm font-medium">
+            حداقل زمان تحویل (روز)
+          </label>
+          <input
+            id="shipping-min-days"
+            type="number"
+            min="0"
+            max="90"
+            step="1"
+            value={deliveryMinDays}
+            onChange={(event) => setDeliveryMinDays(event.target.value)}
+            required
+            className="h-10 w-full rounded-lg border bg-background px-3 text-sm"
+          />
+        </div>
+        <div className="space-y-1.5">
+          <label htmlFor="shipping-max-days" className="text-sm font-medium">
+            حداکثر زمان تحویل (روز)
+          </label>
+          <input
+            id="shipping-max-days"
+            type="number"
+            min="0"
+            max="90"
+            step="1"
+            value={deliveryMaxDays}
+            onChange={(event) => setDeliveryMaxDays(event.target.value)}
+            required
+            className="h-10 w-full rounded-lg border bg-background px-3 text-sm"
+          />
+        </div>
       </div>
 
       <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-3">

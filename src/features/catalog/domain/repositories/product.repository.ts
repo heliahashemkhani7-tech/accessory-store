@@ -4,6 +4,8 @@ export type CreateProductInput = {
   name: string;
   slug: string;
   description?: string | null;
+  preparationMinDays?: number;
+  preparationMaxDays?: number;
   status?: ProductStatus;
   categoryId: string;
   brandId?: string | null;

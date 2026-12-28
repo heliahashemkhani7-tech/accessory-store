@@ -13,9 +13,12 @@ export type Product = {
   name: string;
   slug: string;
   description: string | null;
+  preparationMinDays: number;
+  preparationMaxDays: number;
   status: ProductStatus;
   categoryId: string;
   brandId: string | null;
+  badges: string[];
   createdAt: string;
   updatedAt: string;
 };
@@ -24,9 +27,12 @@ export type ProductInput = {
   name: string;
   slug: string;
   description?: string | null;
+  preparationMinDays: number;
+  preparationMaxDays: number;
   status?: ProductStatus;
   categoryId: string;
   brandId?: string | null;
+  badges?: string[];
 };
 
 export type ProductFilters = {

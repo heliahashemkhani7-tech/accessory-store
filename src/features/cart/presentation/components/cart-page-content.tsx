@@ -278,6 +278,20 @@ export function CartPageContent({ isAuthenticated, userId }: { isAuthenticated: 
                               )}
                             </p>
                           ) : null}
+                          {item.hasActiveDirectDiscount &&
+                          item.compareAtPrice !== null &&
+                          item.compareAtPrice > item.price ? (
+                            <p className="mt-1 text-[11px] font-medium text-brand-rose-gold">
+                              {formatPrice((item.compareAtPrice - item.price) * item.quantity)} سود شما
+                            </p>
+                          ) : null}
+                          {item.hasActiveDirectDiscount &&
+                          item.compareAtPrice !== null &&
+                          item.compareAtPrice > item.price ? (
+                            <p className="mt-1 text-[11px] font-medium text-brand-rose-gold">
+                              {formatPrice((item.compareAtPrice - item.price) * item.quantity)} سود شما
+                            </p>
+                          ) : null}
                         </div>
                       </div>
                     </div>
@@ -298,6 +312,24 @@ export function CartPageContent({ isAuthenticated, userId }: { isAuthenticated: 
                     {tomanFormatter.format(cart.totalItems)} عدد
                   </span>
                 </div>
+          <div className="flex items-start justify-between gap-3 text-brand-muted">
+            <span>زمان تقریبی آماده‌سازی کالاها</span>
+            <span className="text-left font-medium text-brand-brown">
+              {(() => {
+                const minDays = Math.max(
+                  ...cart.items.map((item) => item.preparationMinDays),
+                );
+                const maxDays = Math.max(
+                  ...cart.items.map((item) => item.preparationMaxDays),
+                );
+                const formatter = new Intl.NumberFormat("fa-IR");
+
+                return minDays === maxDays
+                  ? `${formatter.format(minDays)} روز`
+                  : `${formatter.format(minDays)} تا ${formatter.format(maxDays)} روز`;
+              })()}
+            </span>
+          </div>
 
                 <div className="flex items-center justify-between gap-3 text-brand-muted">
                   <span>جمع مبلغ کالاها</span>
@@ -305,6 +337,25 @@ export function CartPageContent({ isAuthenticated, userId }: { isAuthenticated: 
                     {formatPrice(cart.totalPrice)}
                   </span>
                 </div>
+                {cart.items.some((item) => item.hasActiveDirectDiscount) ? (
+                  <div className="flex items-center justify-between gap-3 text-brand-rose-gold">
+                    <span>مجموع سود شما</span>
+                    <span className="font-semibold">
+                      {formatPrice(
+                        cart.items.reduce(
+                          (total, item) =>
+                            total +
+                            (item.hasActiveDirectDiscount &&
+                            item.compareAtPrice !== null &&
+                            item.compareAtPrice > item.price
+                              ? (item.compareAtPrice - item.price) * item.quantity
+                              : 0),
+                          0,
+                        ),
+                      )}
+                    </span>
+                  </div>
+                ) : null}
               </div>
 
               <div className="flex items-center justify-between gap-3 py-5">

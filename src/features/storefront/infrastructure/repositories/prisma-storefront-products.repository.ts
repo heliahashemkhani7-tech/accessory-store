@@ -431,6 +431,7 @@ export class PrismaStorefrontProductsRepository {
         id: true,
         name: true,
         slug: true,
+        badges: true,
         createdAt: true,
         category: {
           select: {
@@ -719,6 +720,7 @@ export class PrismaStorefrontProductsRepository {
           id: product.id,
           name: product.name,
           slug: product.slug,
+          badges: product.badges,
           categoryName: product.category.name,
           brand: product.brand,
           image: product.images[0]

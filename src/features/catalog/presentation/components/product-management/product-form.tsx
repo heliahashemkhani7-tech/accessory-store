@@ -35,12 +35,21 @@ type ProductFormProps = {
   onClose: () => void;
 };
 
+
+const PRODUCT_BADGE_OPTIONS = [
+  { value: "NEW", label: "جدید" },
+  { value: "BEST_SELLER", label: "پرفروش" },
+  { value: "FEATURED", label: "ویژه" },
+] as const;
 const emptyForm: ProductInput = {
   name: "",
   slug: "",
   description: "",
+  preparationMinDays: 1,
+  preparationMaxDays: 2,
   categoryId: "",
   brandId: null,
+  badges: [],
   status: "DRAFT",
 };
 
@@ -78,8 +87,11 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
       name: productQuery.data.name,
       slug: productQuery.data.slug,
       description: productQuery.data.description ?? "",
+      preparationMinDays: productQuery.data.preparationMinDays,
+      preparationMaxDays: productQuery.data.preparationMaxDays,
       categoryId: productQuery.data.categoryId,
       brandId: productQuery.data.brandId,
+      badges: productQuery.data.badges ?? [],
       status: productQuery.data.status,
     });
   }, [productQuery.data]);
@@ -135,12 +147,26 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
       return;
     }
 
+    if (
+      form.preparationMinDays < 0 ||
+      form.preparationMaxDays < 0 ||
+      form.preparationMinDays > 90 ||
+      form.preparationMaxDays > 90 ||
+      form.preparationMinDays > form.preparationMaxDays
+    ) {
+      setFormError("بازه زمان آماده‌سازی معتبر نیست؛ حداقل باید کمتر یا مساوی حداکثر باشد.");
+      return;
+    }
+
     const input: ProductInput = {
       name: normalizedName,
       slug: normalizedSlug,
       description: normalizedDescription,
+      preparationMinDays: form.preparationMinDays,
+      preparationMaxDays: form.preparationMaxDays,
       categoryId: form.categoryId,
       brandId: form.brandId || null,
+      badges: form.badges ?? [],
       status: form.status,
     };
 
@@ -405,6 +431,47 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
 
                 <div className="border-t" />
 
+                <section className="space-y-4">
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-semibold">زمان آماده‌سازی محصول</h3>
+                    <p className="text-xs text-muted-foreground">
+                      مدت‌زمان موردنیاز برای آماده شدن محصول پیش از تحویل به شرکت ارسال
+                    </p>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <label htmlFor="preparation-min-days" className={labelClass}>
+                        حداقل زمان (روز)
+                      </label>
+                      <input
+                        id="preparation-min-days"
+                        type="number"
+                        min={0}
+                        max={90}
+                        step={1}
+                        value={form.preparationMinDays}
+                        onChange={(event) => updateField("preparationMinDays", Number(event.target.value))}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label htmlFor="preparation-max-days" className={labelClass}>
+                        حداکثر زمان (روز)
+                      </label>
+                      <input
+                        id="preparation-max-days"
+                        type="number"
+                        min={0}
+                        max={90}
+                        step={1}
+                        value={form.preparationMaxDays}
+                        onChange={(event) => updateField("preparationMaxDays", Number(event.target.value))}
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                </section>
+
                 <section className="space-y-3">
                   <div className="space-y-1">
                     <h3 className="text-sm font-semibold">وضعیت انتشار</h3>
@@ -509,7 +576,43 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
                     {formError}
                   </p>
                 )}
-              </form>
+                    <section className="space-y-3 rounded-xl border border-brand-line p-4">
+        <div>
+          <h3 className="text-sm font-semibold">برچسب‌های محصول</h3>
+          <p className="mt-1 text-xs text-brand-muted">
+            می‌توانید چند برچسب را هم‌زمان انتخاب کنید.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {PRODUCT_BADGE_OPTIONS.map((badge) => {
+            const selected = (form.badges ?? []).includes(badge.value);
+
+            return (
+              <button
+                key={badge.value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() =>
+                  setForm((current) => ({
+                    ...current,
+                    badges: selected
+                      ? (current.badges ?? []).filter((item) => item !== badge.value)
+                      : [...(current.badges ?? []), badge.value],
+                  }))
+                }
+                className={`rounded-full border px-4 py-2 text-xs transition-colors ${
+                  selected
+                    ? "border-brand-rose-gold bg-brand-rose-gold-soft text-brand-rose-gold"
+                    : "border-brand-line text-brand-muted hover:border-brand-rose-gold"
+                }`}
+              >
+                {badge.label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+</form>
             )}
           </div>
 

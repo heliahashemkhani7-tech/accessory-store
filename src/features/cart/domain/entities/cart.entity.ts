@@ -4,6 +4,8 @@ export type CartItemEntity = {
   productId: string;
   productSlug: string;
   productName: string;
+  preparationMinDays: number;
+  preparationMaxDays: number;
   productImage: {
     url: string;
     thumbnailUrl: string | null;

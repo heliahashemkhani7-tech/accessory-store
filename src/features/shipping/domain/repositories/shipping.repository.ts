@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   ShipmentEntity,
   ShipmentStatus,
   ShippingMethodEntity,
@@ -8,6 +8,8 @@ export type CreateShippingMethodInput = {
   name: string;
   description?: string | null;
   baseCost: number;
+  deliveryMinDays?: number;
+  deliveryMaxDays?: number;
   isActive?: boolean;
 };
 
@@ -16,6 +18,8 @@ export type UpdateShippingMethodInput = {
   name?: string;
   description?: string | null;
   baseCost?: number;
+  deliveryMinDays?: number;
+  deliveryMaxDays?: number;
   isActive?: boolean;
 };
 
