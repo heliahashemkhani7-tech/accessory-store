@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   useMutation,
@@ -20,6 +20,8 @@ type ShippingMethodInput = {
   name: string;
   description: string | null;
   baseCost: number;
+  deliveryMinDays: number;
+  deliveryMaxDays: number;
   isActive: boolean;
 };
 

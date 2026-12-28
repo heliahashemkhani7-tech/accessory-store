@@ -36,6 +36,8 @@ function toMethodEntity(method: {
   name: string;
   description: string | null;
   baseCost: { toNumber(): number };
+  deliveryMinDays: number;
+  deliveryMaxDays: number;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -43,6 +45,8 @@ function toMethodEntity(method: {
   return {
     ...method,
     baseCost: method.baseCost.toNumber(),
+    deliveryMinDays: method.deliveryMinDays,
+    deliveryMaxDays: method.deliveryMaxDays,
   };
 }
 
@@ -62,6 +66,8 @@ function toShipmentEntity(shipment: {
     name: string;
     description: string | null;
     baseCost: { toNumber(): number };
+    deliveryMinDays: number;
+    deliveryMaxDays: number;
     isActive: boolean;
     createdAt: Date;
     updatedAt: Date;
@@ -101,11 +107,20 @@ export class PrismaShippingRepository implements ShippingRepository {
   }
 
   async createMethod(input: CreateShippingMethodInput) {
+    const minDays = input.deliveryMinDays ?? 1;
+    const maxDays = input.deliveryMaxDays ?? 3;
+
+    if (minDays > maxDays) {
+      throw conflict("Invalid delivery time range.");
+    }
+
     const method = await prisma.shippingMethod.create({
       data: {
         name: input.name,
         description: input.description ?? null,
         baseCost: input.baseCost,
+        deliveryMinDays: input.deliveryMinDays ?? 1,
+        deliveryMaxDays: input.deliveryMaxDays ?? 3,
         isActive: input.isActive ?? true,
       },
     });
@@ -122,6 +137,12 @@ export class PrismaShippingRepository implements ShippingRepository {
       throw notFound("روش ارسال موردنظر پیدا نشد.");
     }
 
+    const minDays = input.deliveryMinDays ?? existing.deliveryMinDays;
+    const maxDays = input.deliveryMaxDays ?? existing.deliveryMaxDays;
+    if (minDays > maxDays) {
+      throw conflict("Invalid delivery time range.");
+    }
+
     const method = await prisma.shippingMethod.update({
       where: { id: input.id },
       data: {
@@ -131,6 +152,12 @@ export class PrismaShippingRepository implements ShippingRepository {
           : {}),
         ...(input.baseCost !== undefined
           ? { baseCost: input.baseCost }
+          : {}),
+        ...(input.deliveryMinDays !== undefined
+          ? { deliveryMinDays: input.deliveryMinDays }
+          : {}),
+        ...(input.deliveryMaxDays !== undefined
+          ? { deliveryMaxDays: input.deliveryMaxDays }
           : {}),
         ...(input.isActive !== undefined
           ? { isActive: input.isActive }

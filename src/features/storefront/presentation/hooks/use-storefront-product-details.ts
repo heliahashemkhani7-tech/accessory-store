@@ -7,6 +7,8 @@ export type StorefrontProductDetails = {
   name: string;
   slug: string;
   description: string | null;
+  preparationMinDays: number;
+  preparationMaxDays: number;
   specifications: {
     id: string;
     name: string;

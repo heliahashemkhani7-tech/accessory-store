@@ -11,6 +11,8 @@ export type ShippingMethodEntity = {
   name: string;
   description: string | null;
   baseCost: number;
+  deliveryMinDays: number;
+  deliveryMaxDays: number;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

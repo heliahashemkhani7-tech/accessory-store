@@ -35,6 +35,8 @@ export class PrismaStorefrontProductDetailsRepository {
         name: true,
         slug: true,
         description: true,
+        preparationMinDays: true,
+        preparationMaxDays: true,
         specifications: {
           orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
           select: {
@@ -278,6 +280,8 @@ export class PrismaStorefrontProductDetailsRepository {
       name: product.name,
       slug: product.slug,
       description: product.description,
+      preparationMinDays: product.preparationMinDays,
+      preparationMaxDays: product.preparationMaxDays,
       specifications: product.specifications,
       category: product.category,
       brand: product.brand,

@@ -13,6 +13,8 @@ export type Product = {
   name: string;
   slug: string;
   description: string | null;
+  preparationMinDays: number;
+  preparationMaxDays: number;
   status: ProductStatus;
   categoryId: string;
   brandId: string | null;
@@ -24,6 +26,8 @@ export type ProductInput = {
   name: string;
   slug: string;
   description?: string | null;
+  preparationMinDays: number;
+  preparationMaxDays: number;
   status?: ProductStatus;
   categoryId: string;
   brandId?: string | null;

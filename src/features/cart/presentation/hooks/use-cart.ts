@@ -31,6 +31,8 @@ type GuestProductDetails = {
   id: string;
   name: string;
   slug: string;
+  preparationMinDays: number;
+  preparationMaxDays: number;
   images: {
     url: string;
     thumbnailUrl: string | null;
@@ -103,6 +105,8 @@ function createUnavailableItem(
     productId: productSlug,
     productSlug,
     productName: productSlug,
+    preparationMinDays: 1,
+    preparationMaxDays: 2,
     productImage: null,
     variantName: null,
     sku: "—",
@@ -188,6 +192,8 @@ async function fetchGuestCart(): Promise<CartEntity> {
       productId: product.id,
       productSlug: product.slug,
       productName: product.name,
+      preparationMinDays: product.preparationMinDays,
+      preparationMaxDays: product.preparationMaxDays,
       productImage: image
         ? {
             url: image.url,

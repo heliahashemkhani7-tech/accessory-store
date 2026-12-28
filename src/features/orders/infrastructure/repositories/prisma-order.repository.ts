@@ -161,6 +161,8 @@ export class PrismaOrderRepository implements OrderRepository {
                       id: true,
                       name: true,
                       status: true,
+                      preparationMinDays: true,
+                      preparationMaxDays: true,
                     },
                   },
                   inventory: {
@@ -280,6 +282,20 @@ export class PrismaOrderRepository implements OrderRepository {
         throw conflict("Shipping method is unavailable.");
       }
 
+      const preparationMinDays = Math.max(
+        0,
+        ...cart.items.map((item) => item.variant.product.preparationMinDays),
+      );
+      const preparationMaxDays = Math.max(
+        0,
+        ...cart.items.map((item) => item.variant.product.preparationMaxDays),
+      );
+
+      const estimatedDeliveryMinDays =
+        preparationMinDays + shippingMethod.deliveryMinDays;
+      const estimatedDeliveryMaxDays =
+        preparationMaxDays + shippingMethod.deliveryMaxDays;
+
       const directDiscountAmount = subtotal - discountedSubtotal;
       const discountAmount = directDiscountAmount + couponDiscountAmount;
       const shippingCost = shippingMethod.baseCost.toNumber();
@@ -295,6 +311,8 @@ export class PrismaOrderRepository implements OrderRepository {
           discountAmount,
           shippingCost,
           total,
+          estimatedDeliveryMinDays,
+          estimatedDeliveryMaxDays,
           discountId: appliedDiscountId,
           shippingMethodId: shippingMethod.id,
           note: input.note ?? null,

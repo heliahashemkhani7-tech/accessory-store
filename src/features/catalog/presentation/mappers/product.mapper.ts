@@ -8,6 +8,8 @@ export function toProductEntity(product: Product): ProductEntity {
     name: product.name,
     slug: product.slug,
     description: product.description,
+    preparationMinDays: product.preparationMinDays,
+    preparationMaxDays: product.preparationMaxDays,
     status: product.status,
     categoryId: product.categoryId,
     brandId: product.brandId,

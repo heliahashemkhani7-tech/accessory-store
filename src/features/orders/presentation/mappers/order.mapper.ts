@@ -20,6 +20,8 @@ type PrismaOrder = {
   discountAmount: { toNumber(): number };
   shippingCost: { toNumber(): number };
   total: { toNumber(): number };
+  estimatedDeliveryMinDays: number | null;
+  estimatedDeliveryMaxDays: number | null;
   discountId: string | null;
   note: string | null;
   shippingFullName: string;
@@ -65,6 +67,8 @@ export function toOrderEntity(order: PrismaOrder): OrderEntity {
     discountAmount: order.discountAmount.toNumber(),
     shippingCost: order.shippingCost.toNumber(),
     total: order.total.toNumber(),
+    estimatedDeliveryMinDays: order.estimatedDeliveryMinDays,
+    estimatedDeliveryMaxDays: order.estimatedDeliveryMaxDays,
     discountId: order.discountId,
     note: order.note,
     shippingFullName: order.shippingFullName,

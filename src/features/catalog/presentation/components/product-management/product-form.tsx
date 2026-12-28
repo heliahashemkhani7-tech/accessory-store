@@ -39,6 +39,8 @@ const emptyForm: ProductInput = {
   name: "",
   slug: "",
   description: "",
+  preparationMinDays: 1,
+  preparationMaxDays: 2,
   categoryId: "",
   brandId: null,
   status: "DRAFT",
@@ -78,6 +80,8 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
       name: productQuery.data.name,
       slug: productQuery.data.slug,
       description: productQuery.data.description ?? "",
+      preparationMinDays: productQuery.data.preparationMinDays,
+      preparationMaxDays: productQuery.data.preparationMaxDays,
       categoryId: productQuery.data.categoryId,
       brandId: productQuery.data.brandId,
       status: productQuery.data.status,
@@ -135,10 +139,23 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
       return;
     }
 
+    if (
+      form.preparationMinDays < 0 ||
+      form.preparationMaxDays < 0 ||
+      form.preparationMinDays > 90 ||
+      form.preparationMaxDays > 90 ||
+      form.preparationMinDays > form.preparationMaxDays
+    ) {
+      setFormError("بازه زمان آماده‌سازی معتبر نیست؛ حداقل باید کمتر یا مساوی حداکثر باشد.");
+      return;
+    }
+
     const input: ProductInput = {
       name: normalizedName,
       slug: normalizedSlug,
       description: normalizedDescription,
+      preparationMinDays: form.preparationMinDays,
+      preparationMaxDays: form.preparationMaxDays,
       categoryId: form.categoryId,
       brandId: form.brandId || null,
       status: form.status,
@@ -404,6 +421,47 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
                 </section>
 
                 <div className="border-t" />
+
+                <section className="space-y-4">
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-semibold">زمان آماده‌سازی محصول</h3>
+                    <p className="text-xs text-muted-foreground">
+                      مدت‌زمان موردنیاز برای آماده شدن محصول پیش از تحویل به شرکت ارسال
+                    </p>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                      <label htmlFor="preparation-min-days" className={labelClass}>
+                        حداقل زمان (روز)
+                      </label>
+                      <input
+                        id="preparation-min-days"
+                        type="number"
+                        min={0}
+                        max={90}
+                        step={1}
+                        value={form.preparationMinDays}
+                        onChange={(event) => updateField("preparationMinDays", Number(event.target.value))}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label htmlFor="preparation-max-days" className={labelClass}>
+                        حداکثر زمان (روز)
+                      </label>
+                      <input
+                        id="preparation-max-days"
+                        type="number"
+                        min={0}
+                        max={90}
+                        step={1}
+                        value={form.preparationMaxDays}
+                        onChange={(event) => updateField("preparationMaxDays", Number(event.target.value))}
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                </section>
 
                 <section className="space-y-3">
                   <div className="space-y-1">
