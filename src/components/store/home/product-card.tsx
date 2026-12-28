@@ -100,9 +100,7 @@ export function ProductCard(props: ProductCardProps) {
       {product.hasDiscount || !product.inStock ? (
         <div className="mb-2 flex min-h-5 items-center justify-between gap-2">
           {product.hasDiscount ? (
-            <span className="rounded-full bg-brand-rose-gold-soft px-2.5 py-0.5 text-[10px] font-medium text-brand-rose-gold">
-              تخفیف
-            </span>
+            <span className="rounded-full bg-brand-rose-gold-soft px-2.5 py-0.5 text-[10px] font-medium text-brand-rose-gold">{product.compareAtPrice !== null && product.compareAtPrice > product.price ? `${Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)}٪ تخفیف` : "تخفیف"}</span>
           ) : null}
           {!product.inStock ? (
             <span className="text-[10px] text-brand-danger">ناموجود</span>
@@ -155,6 +153,20 @@ export function ProductCard(props: ProductCardProps) {
             product.compareAtPrice > product.price ? (
               <span className="text-[10px] text-brand-muted line-through">
                 {formatPrice(product.compareAtPrice)}
+              </span>
+            ) : null}
+            {product.hasDiscount &&
+            product.compareAtPrice !== null &&
+            product.compareAtPrice > product.price ? (
+              <span className="w-full text-[10px] font-medium text-brand-rose-gold">
+                {formatPrice(product.compareAtPrice - product.price)} سود شما
+              </span>
+            ) : null}
+            {product.hasDiscount &&
+            product.compareAtPrice !== null &&
+            product.compareAtPrice > product.price ? (
+              <span className="w-full text-[10px] font-medium text-brand-rose-gold">
+                {formatPrice(product.compareAtPrice - product.price)} به نفع شما
               </span>
             ) : null}
           </div>
