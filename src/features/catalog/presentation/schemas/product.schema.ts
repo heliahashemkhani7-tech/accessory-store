@@ -9,6 +9,7 @@ export const createProductSchema = z.object({
   status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
   categoryId: z.string().min(1, "این فیلد اجباری است."),
   brandId: z.string().nullable().optional(),
+  badges: z.array(z.enum(["NEW", "BEST_SELLER", "FEATURED"])).default([]),
 });
 
 export const updateProductSchema = createProductSchema

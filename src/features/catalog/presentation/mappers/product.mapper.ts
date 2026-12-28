@@ -13,6 +13,7 @@ export function toProductEntity(product: Product): ProductEntity {
     status: product.status,
     categoryId: product.categoryId,
     brandId: product.brandId,
+    badges: product.badges,
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
   };

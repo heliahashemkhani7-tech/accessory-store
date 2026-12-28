@@ -18,6 +18,7 @@ export type Product = {
   status: ProductStatus;
   categoryId: string;
   brandId: string | null;
+  badges: string[];
   createdAt: string;
   updatedAt: string;
 };
@@ -31,6 +32,7 @@ export type ProductInput = {
   status?: ProductStatus;
   categoryId: string;
   brandId?: string | null;
+  badges?: string[];
 };
 
 export type ProductFilters = {

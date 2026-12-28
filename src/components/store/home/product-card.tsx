@@ -20,6 +20,7 @@ type ProductCardSummary = Pick<
   | "compareAtPrice"
   | "hasDiscount"
   | "inStock"
+  | "badges"
 >;
 
 type ProductCardProps =
@@ -97,6 +98,27 @@ export function ProductCard(props: ProductCardProps) {
         )}
       </div>
 
+      {product.badges?.length ? (
+        <div className="mb-2 flex flex-wrap gap-1.5">
+          {product.badges.map((badge) => {
+            const label =
+              badge === "NEW" ? "جدید" :
+              badge === "BEST_SELLER" ? "پرفروش" :
+              badge === "FEATURED" ? "ویژه" : null;
+
+            if (!label) return null;
+
+            return (
+              <span
+                key={badge}
+                className="rounded-full border border-brand-rose-gold/30 bg-brand-rose-gold-soft px-2.5 py-1 text-[10px] font-medium text-brand-rose-gold"
+              >
+                {label}
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
       {product.hasDiscount || !product.inStock ? (
         <div className="mb-2 flex min-h-5 items-center justify-between gap-2">
           {product.hasDiscount ? (

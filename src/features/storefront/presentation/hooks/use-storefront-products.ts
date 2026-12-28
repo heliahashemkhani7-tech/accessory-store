@@ -21,6 +21,7 @@ export type StorefrontProduct = {
   compareAtPrice: number | null;
   hasDiscount: boolean;
   inStock: boolean;
+  badges?: string[];
   variants: {
     id: string;
     sku: string;

@@ -10,6 +10,7 @@ export type ProductEntity = {
   status: ProductStatus;
   categoryId: string;
   brandId: string | null;
+  badges: string[];
   createdAt: Date;
   updatedAt: Date;
 };

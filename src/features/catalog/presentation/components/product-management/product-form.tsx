@@ -35,6 +35,12 @@ type ProductFormProps = {
   onClose: () => void;
 };
 
+
+const PRODUCT_BADGE_OPTIONS = [
+  { value: "NEW", label: "جدید" },
+  { value: "BEST_SELLER", label: "پرفروش" },
+  { value: "FEATURED", label: "ویژه" },
+] as const;
 const emptyForm: ProductInput = {
   name: "",
   slug: "",
@@ -43,6 +49,7 @@ const emptyForm: ProductInput = {
   preparationMaxDays: 2,
   categoryId: "",
   brandId: null,
+  badges: [],
   status: "DRAFT",
 };
 
@@ -84,6 +91,7 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
       preparationMaxDays: productQuery.data.preparationMaxDays,
       categoryId: productQuery.data.categoryId,
       brandId: productQuery.data.brandId,
+      badges: productQuery.data.badges ?? [],
       status: productQuery.data.status,
     });
   }, [productQuery.data]);
@@ -158,6 +166,7 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
       preparationMaxDays: form.preparationMaxDays,
       categoryId: form.categoryId,
       brandId: form.brandId || null,
+      badges: form.badges ?? [],
       status: form.status,
     };
 
@@ -567,7 +576,43 @@ export function ProductForm({ productId, onClose }: ProductFormProps) {
                     {formError}
                   </p>
                 )}
-              </form>
+                    <section className="space-y-3 rounded-xl border border-brand-line p-4">
+        <div>
+          <h3 className="text-sm font-semibold">برچسب‌های محصول</h3>
+          <p className="mt-1 text-xs text-brand-muted">
+            می‌توانید چند برچسب را هم‌زمان انتخاب کنید.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {PRODUCT_BADGE_OPTIONS.map((badge) => {
+            const selected = (form.badges ?? []).includes(badge.value);
+
+            return (
+              <button
+                key={badge.value}
+                type="button"
+                aria-pressed={selected}
+                onClick={() =>
+                  setForm((current) => ({
+                    ...current,
+                    badges: selected
+                      ? (current.badges ?? []).filter((item) => item !== badge.value)
+                      : [...(current.badges ?? []), badge.value],
+                  }))
+                }
+                className={`rounded-full border px-4 py-2 text-xs transition-colors ${
+                  selected
+                    ? "border-brand-rose-gold bg-brand-rose-gold-soft text-brand-rose-gold"
+                    : "border-brand-line text-brand-muted hover:border-brand-rose-gold"
+                }`}
+              >
+                {badge.label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+</form>
             )}
           </div>
 
