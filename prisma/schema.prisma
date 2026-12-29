@@ -106,6 +106,7 @@ model Category {
   @@index([parentId])
   @@index([isActive, sortOrder])
   @@index([mediaId])
+  sizeGuide CategorySizeGuide?
 }
 
 model Brand {
@@ -1140,4 +1141,21 @@ model Refund {
   @@index([returnRequestId, createdAt])
   @@index([paymentId, status])
   @@index([status, createdAt])
+}
+
+
+model CategorySizeGuide {
+  id           String   @id @default(cuid())
+  categoryId   String   @unique
+  title        String
+  description  String?  @db.Text
+  instructions String?  @db.Text
+  imageUrl     String?
+  columns      Json
+  rows         Json
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

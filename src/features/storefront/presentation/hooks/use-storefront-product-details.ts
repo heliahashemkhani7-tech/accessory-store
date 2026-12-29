@@ -19,6 +19,18 @@ export type StorefrontProductDetails = {
     id: string;
     name: string;
     slug: string;
+    sizeGuide: {
+      title: string;
+      description: string | null;
+      instructions: string | null;
+      imageUrl: string | null;
+      columns: {
+        key: string;
+        label: string;
+        unit?: string | null;
+      }[];
+      rows: Record<string, string>[];
+    } | null;
   };
   brand: {
     id: string;

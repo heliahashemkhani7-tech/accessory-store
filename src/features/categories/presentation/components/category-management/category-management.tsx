@@ -1,5 +1,6 @@
 "use client";
 
+import { CategorySizeGuideEditor } from "./category-size-guide-editor";
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
@@ -142,6 +143,7 @@ function CategoryRow({
         </div>
 
         <div className="flex items-center gap-3 text-sm">
+          <CategorySizeGuideEditor categoryId={category.id} categoryName={category.name} />
           <button
             type="button"
             onClick={() => onEdit(category)}
