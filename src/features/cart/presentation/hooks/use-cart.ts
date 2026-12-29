@@ -16,6 +16,7 @@ import {
   addGuestCartItem,
   clearGuestCart,
   getGuestCart,
+  saveGuestCartSnapshot,
   removeGuestCartItem,
   subscribeToGuestCommerce,
   updateGuestCartItem,
@@ -356,10 +357,41 @@ export function useCart(isAuthenticated: boolean, userId?: string) {
     },
   });
 
+
+  const saveCartMutation = useMutation({
+    mutationFn: async () => {
+      if (isAuthenticated) {
+        const response = await fetch("/api/cart/saved", {
+          method: "POST",
+        });
+
+        const result = (await response.json()) as ApiResponse<unknown>;
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Saving cart failed.");
+        }
+
+        return requestCart("/api/cart");
+      }
+
+      saveGuestCartSnapshot(getGuestCart());
+      clearGuestCart();
+      return fetchGuestCart();
+    },
+    onSuccess: (cart) => {
+      queryClient.setQueryData(queryKey, cart);
+      toast.success("سبد خرید ذخیره شد و برای خرید بعدی خالی شد.");
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : "ذخیره سبد خرید انجام نشد.",
+      );
+    },
+  });
   const clearMutation = useMutation({
     mutationFn: async () => {
       if (isAuthenticated) {
-        return requestCart("/api/cart", { method: "DELETE" });
+        return requestCart("/api/cart");
       }
 
       clearGuestCart();
@@ -384,6 +416,8 @@ export function useCart(isAuthenticated: boolean, userId?: string) {
     updateItem: updateMutation.mutate,
     removeItem: removeMutation.mutate,
     clearCart: clearMutation.mutate,
+    saveCart: saveCartMutation.mutate,
+    isSavingCart: saveCartMutation.isPending,
     isAdding: addMutation.isPending,
     isUpdating: updateMutation.isPending,
     isRemoving: removeMutation.isPending,

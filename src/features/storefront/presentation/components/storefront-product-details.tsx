@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Heart, Minus, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 
@@ -33,12 +34,14 @@ export function StorefrontProductDetails({
   product,
   isAuthenticated,
 }: StorefrontProductDetailsProps) {
+  const router = useRouter();
   const [selectedValues, setSelectedValues] = useState<Record<string, string>>(
     {},
   );
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
+  const [isQuickBuying, setIsQuickBuying] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const [wishlistItemId, setWishlistItemId] = useState<string | null>(null);
   const [isWishlistLoading, setIsWishlistLoading] = useState(isAuthenticated);
@@ -178,7 +181,7 @@ export function StorefrontProductDetails({
       ),
     );
   }
-  async function addToCart() {
+  async function addToCart(quickPurchase = false) {
     if (!selectedVariant || !selectedVariant.inStock) {
       toast.error("لطفاً یک تنوع موجود از محصول را انتخاب کنید.");
       return;
@@ -189,46 +192,46 @@ export function StorefrontProductDetails({
       return;
     }
 
-    if (!isAuthenticated) {
-      try {
+    setIsAdding(true);
+    setIsQuickBuying(quickPurchase);
+
+    try {
+      if (!isAuthenticated) {
         addGuestCartItem({
           variantId: selectedVariant.id,
           productSlug: product.slug,
           quantity,
         });
-        toast.success("محصول به سبد خرید اضافه شد.");
-      } catch {
-        toast.error("افزودن محصول به سبد خرید با مشکل مواجه شد.");
-      }
-      return;
-    }
+      } else {
+        const response = await fetch("/api/cart/items", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            variantId: selectedVariant.id,
+            quantity,
+          }),
+        });
 
-    setIsAdding(true);
+        const result = (await response.json()) as {
+          success: boolean;
+          message?: string;
+        };
 
-    try {
-      const response = await fetch("/api/cart/items", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          variantId: selectedVariant.id,
-          quantity,
-        }),
-      });
-
-      const result = (await response.json()) as {
-        success: boolean;
-        message?: string;
-      };
-
-      if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || "افزودن محصول به سبد خرید با مشکل مواجه شد.",
-        );
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "افزودن محصول به سبد خرید با مشکل مواجه شد.",
+          );
+        }
       }
 
-      toast.success(result.message || "محصول به سبد خرید اضافه شد.");
+      if (quickPurchase) {
+        router.push("/shipping");
+        return;
+      }
+
+      toast.success("محصول به سبد خرید اضافه شد.");
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -237,9 +240,9 @@ export function StorefrontProductDetails({
       );
     } finally {
       setIsAdding(false);
+      setIsQuickBuying(false);
     }
   }
-
   async function toggleWishlist() {
     if (isWishlistLoading || isTogglingWishlist) return;
 
@@ -508,7 +511,82 @@ export function StorefrontProductDetails({
                   مشخصات محصول
                 </h2>
                 <dl className="divide-y divide-brand-line/70">
-                  {product.specifications.map((specification) => (
+                              {product.category.sizeGuide ? (
+              <section className="mt-5 rounded-2xl border border-brand-line/70 bg-white/80 p-5">
+                <h2 className="mb-3 text-base font-bold text-brand-brown">
+                  {product.category.sizeGuide.title}
+                </h2>
+
+                {product.category.sizeGuide.description ? (
+                  <p className="mb-4 whitespace-pre-line text-sm leading-7 text-brand-muted">
+                    {product.category.sizeGuide.description}
+                  </p>
+                ) : null}
+
+                {product.category.sizeGuide.imageUrl ? (
+                  <div className="relative mb-4 aspect-[16/9] overflow-hidden rounded-xl bg-brand-ivory">
+                    <Image
+                      src={product.category.sizeGuide.imageUrl}
+                      alt={product.category.sizeGuide.title}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 768px) 100vw, 600px"
+                      className="object-contain"
+                    />
+                  </div>
+                ) : null}
+
+                {product.category.sizeGuide.columns.length > 0 ? (
+                  <div className="overflow-x-auto rounded-xl border border-brand-line">
+                    <table className="w-full min-w-max text-sm">
+                      <thead className="bg-brand-ivory">
+                        <tr>
+                          {product.category.sizeGuide.columns.map((column) => (
+                            <th
+                              key={column.key}
+                              className="px-4 py-3 text-right font-semibold text-brand-brown"
+                            >
+                              {column.label}
+                              {column.unit ? (
+                                <span className="mr-1 font-normal text-brand-muted">
+                                  ({column.unit})
+                                </span>
+                              ) : null}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-brand-line/70">
+                        {product.category.sizeGuide.rows.map((row, index) => (
+                          <tr key={index}>
+                            {product.category.sizeGuide!.columns.map((column) => (
+                              <td
+                                key={column.key}
+                                className="px-4 py-3 text-brand-brown"
+                              >
+                                {row[column.key] ?? "—"}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+
+                {product.category.sizeGuide.instructions ? (
+                  <div className="mt-4 rounded-xl bg-brand-ivory/70 p-4">
+                    <h3 className="mb-2 text-sm font-semibold text-brand-brown">
+                      راهنمای اندازه‌گیری و نکات
+                    </h3>
+                    <p className="whitespace-pre-line text-sm leading-7 text-brand-muted">
+                      {product.category.sizeGuide.instructions}
+                    </p>
+                  </div>
+                ) : null}
+              </section>
+            ) : null}
+{product.specifications.map((specification) => (
                     <div
                       key={specification.id}
                       className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
@@ -605,11 +683,19 @@ export function StorefrontProductDetails({
                     !selectedVariant?.inStock ||
                     !selectedVariant
                   }
-                  onClick={addToCart}
+                  onClick={() => addToCart(false)}
                   className="h-12 flex-1 rounded-xl bg-brand-olive text-brand-ivory shadow-sm transition-all hover:bg-brand-olive-hover"
                 >
                   <ShoppingBag size={18} />
-                  {isAdding ? "در حال افزودن..." : "افزودن به سبد خرید"}
+                  {isAdding && !isQuickBuying ? "در حال افزودن..." : "افزودن به سبد خرید"}
+                </Button>
+                <Button
+                  type="button"
+                  disabled={isAdding || !selectedVariant?.inStock || !selectedVariant}
+                  onClick={() => addToCart(true)}
+                  className="h-12 flex-1 rounded-xl border border-brand-rose-gold bg-brand-rose-gold text-brand-ivory transition-all hover:bg-brand-rose-gold/90"
+                >
+                  {isQuickBuying ? "در حال انتقال..." : "خرید سریع"}
                 </Button>
 
                 <Button

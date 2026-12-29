@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -14,6 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useCart } from "../hooks/use-cart";
+import { SavedCartsPanel } from "./saved-carts-panel";
 
 const tomanFormatter = new Intl.NumberFormat("fa-IR");
 
@@ -42,11 +45,15 @@ function CartLoading() {
 }
 
 export function CartPageContent({ isAuthenticated, userId }: { isAuthenticated: boolean; userId?: string }) {
+  const [activeTab, setActiveTab] = useState<"current" | "saved">("current");
+
   const {
     cartQuery,
     updateItem,
     removeItem,
     clearCart,
+    saveCart,
+    isSavingCart,
     isUpdating,
     isRemoving,
     isClearing,
@@ -119,6 +126,40 @@ export function CartPageContent({ isAuthenticated, userId }: { isAuthenticated: 
           </Link>
         </div>
 
+        <div className="mb-6 flex gap-2 border-b border-brand-line">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "current"}
+            onClick={() => setActiveTab("current")}
+            className={`border-b-2 px-5 py-3 text-sm transition-colors ${
+              activeTab === "current"
+                ? "border-brand-rose-gold text-brand-rose-gold"
+                : "border-transparent text-brand-muted"
+            }`}
+          >
+            سبد خرید فعلی
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "saved"}
+            onClick={() => setActiveTab("saved")}
+            className={`border-b-2 px-5 py-3 text-sm transition-colors ${
+              activeTab === "saved"
+                ? "border-brand-rose-gold text-brand-rose-gold"
+                : "border-transparent text-brand-muted"
+            }`}
+          >
+            سبدهای ذخیره‌شده
+          </button>
+        </div>
+
+        {activeTab === "saved" ? (
+          <SavedCartsPanel isAuthenticated={isAuthenticated} />
+        ) : (
+        <>
         {cart.items.length === 0 ? (
           <section className="rounded-2xl border border-brand-line bg-brand-ivory px-6 py-16 text-center">
             <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-brand-muted-surface text-brand-olive">
@@ -140,7 +181,17 @@ export function CartPageContent({ isAuthenticated, userId }: { isAuthenticated: 
         ) : (
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             <section className="min-w-0 space-y-4" aria-label="محصولات سبد خرید">
-              <div className="flex justify-end">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <button
+                  type="button"
+                  disabled={isSavingCart || cart.items.length === 0}
+                  onClick={() => saveCart()}
+                  className="inline-flex items-center gap-2 rounded-full border border-brand-rose-gold px-4 py-2 text-xs text-brand-rose-gold transition-colors hover:bg-brand-rose-gold/10 disabled:opacity-50"
+                >
+                  <span aria-hidden="true">♡</span>
+                  ذخیره برای بعد
+                </button>
+
                 <button
                   type="button"
                   disabled={isClearing}
@@ -151,7 +202,6 @@ export function CartPageContent({ isAuthenticated, userId }: { isAuthenticated: 
                   خالی‌کردن سبد خرید
                 </button>
               </div>
-
               {cart.items.map((item) => (
                 <article
                   key={item.id}
@@ -394,6 +444,8 @@ export function CartPageContent({ isAuthenticated, userId }: { isAuthenticated: 
             </Link>
             </aside>
           </div>
+        )}
+        </>
         )}
       </div>
     </main>

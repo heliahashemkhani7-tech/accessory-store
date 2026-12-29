@@ -34,6 +34,38 @@ function writeStorage<T>(key: string, items: T[]) {
   window.dispatchEvent(new CustomEvent(STORAGE_EVENT));
 }
 
+export type GuestSavedCartSnapshot = {
+  id: string;
+  items: GuestCartItem[];
+  savedAt: string;
+};
+
+const SAVED_CARTS_KEY = "gemma:guest-saved-carts";
+
+export function getGuestSavedCarts(): GuestSavedCartSnapshot[] {
+  return readStorage<GuestSavedCartSnapshot>(SAVED_CARTS_KEY);
+}
+
+export function saveGuestCartSnapshot(
+  items: GuestCartItem[],
+): GuestSavedCartSnapshot {
+  if (items.length === 0) {
+    throw new Error("Cannot save an empty cart.");
+  }
+
+  const snapshot: GuestSavedCartSnapshot = {
+    id: window.crypto.randomUUID(),
+    items: items.map((item) => ({ ...item })),
+    savedAt: new Date().toISOString(),
+  };
+
+  writeStorage(SAVED_CARTS_KEY, [
+    snapshot,
+    ...getGuestSavedCarts(),
+  ]);
+
+  return snapshot;
+}
 export function getGuestCart(): GuestCartItem[] {
   return readStorage<GuestCartItem>(CART_KEY);
 }
@@ -202,7 +234,7 @@ export function prepareGuestCommerceMerge():
     return snapshot;
   } catch {
     throw new Error(
-      "ذخیره اطلاعات موقت برای انتقال به حساب کاربری انجام نشد.",
+      "Ø°Ø®ÛŒØ±Ù‡ Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ù…ÙˆÙ‚Øª Ø¨Ø±Ø§ÛŒ Ø§Ù†ØªÙ‚Ø§Ù„ Ø¨Ù‡ Ø­Ø³Ø§Ø¨ Ú©Ø§Ø±Ø¨Ø±ÛŒ Ø§Ù†Ø¬Ø§Ù… Ù†Ø´Ø¯.",
     );
   }
 }
@@ -257,4 +289,12 @@ export function completeGuestCommerceMerge(operationId: string) {
 
   window.localStorage.removeItem(PENDING_MERGE_KEY);
   window.dispatchEvent(new CustomEvent(STORAGE_EVENT));
+}
+
+
+export function deleteGuestSavedCart(id: string) {
+  writeStorage(
+    SAVED_CARTS_KEY,
+    getGuestSavedCarts().filter((cart) => cart.id !== id),
+  );
 }

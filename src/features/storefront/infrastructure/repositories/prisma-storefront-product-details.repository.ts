@@ -51,6 +51,44 @@ export class PrismaStorefrontProductDetailsRepository {
             id: true,
             name: true,
             slug: true,
+            sizeGuide: {
+              select: {
+                title: true,
+                description: true,
+                instructions: true,
+                imageUrl: true,
+                columns: true,
+                rows: true,
+              },
+            },
+            parent: {
+              select: {
+                sizeGuide: {
+                  select: {
+                    title: true,
+                    description: true,
+                    instructions: true,
+                    imageUrl: true,
+                    columns: true,
+                    rows: true,
+                  },
+                },
+                parent: {
+                  select: {
+                    sizeGuide: {
+                      select: {
+                        title: true,
+                        description: true,
+                        instructions: true,
+                        imageUrl: true,
+                        columns: true,
+                        rows: true,
+                      },
+                    },
+                  },
+                },
+              },
+            },
             attributes: {
               select: {
                 attribute: {
@@ -283,7 +321,16 @@ export class PrismaStorefrontProductDetailsRepository {
       preparationMinDays: product.preparationMinDays,
       preparationMaxDays: product.preparationMaxDays,
       specifications: product.specifications,
-      category: product.category,
+      category: {
+        id: product.category.id,
+        name: product.category.name,
+        slug: product.category.slug,
+        sizeGuide:
+          product.category.sizeGuide ??
+          product.category.parent?.sizeGuide ??
+          product.category.parent?.parent?.sizeGuide ??
+          null,
+      },
       brand: product.brand,
       images: product.images.map((image) => ({
         id: image.id,
