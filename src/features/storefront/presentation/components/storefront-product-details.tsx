@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Heart, Minus, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 
@@ -33,12 +34,14 @@ export function StorefrontProductDetails({
   product,
   isAuthenticated,
 }: StorefrontProductDetailsProps) {
+  const router = useRouter();
   const [selectedValues, setSelectedValues] = useState<Record<string, string>>(
     {},
   );
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
+  const [isQuickBuying, setIsQuickBuying] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const [wishlistItemId, setWishlistItemId] = useState<string | null>(null);
   const [isWishlistLoading, setIsWishlistLoading] = useState(isAuthenticated);
@@ -178,7 +181,7 @@ export function StorefrontProductDetails({
       ),
     );
   }
-  async function addToCart() {
+  async function addToCart(quickPurchase = false) {
     if (!selectedVariant || !selectedVariant.inStock) {
       toast.error("لطفاً یک تنوع موجود از محصول را انتخاب کنید.");
       return;
@@ -189,46 +192,46 @@ export function StorefrontProductDetails({
       return;
     }
 
-    if (!isAuthenticated) {
-      try {
+    setIsAdding(true);
+    setIsQuickBuying(quickPurchase);
+
+    try {
+      if (!isAuthenticated) {
         addGuestCartItem({
           variantId: selectedVariant.id,
           productSlug: product.slug,
           quantity,
         });
-        toast.success("محصول به سبد خرید اضافه شد.");
-      } catch {
-        toast.error("افزودن محصول به سبد خرید با مشکل مواجه شد.");
-      }
-      return;
-    }
+      } else {
+        const response = await fetch("/api/cart/items", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            variantId: selectedVariant.id,
+            quantity,
+          }),
+        });
 
-    setIsAdding(true);
+        const result = (await response.json()) as {
+          success: boolean;
+          message?: string;
+        };
 
-    try {
-      const response = await fetch("/api/cart/items", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          variantId: selectedVariant.id,
-          quantity,
-        }),
-      });
-
-      const result = (await response.json()) as {
-        success: boolean;
-        message?: string;
-      };
-
-      if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || "افزودن محصول به سبد خرید با مشکل مواجه شد.",
-        );
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.message || "افزودن محصول به سبد خرید با مشکل مواجه شد.",
+          );
+        }
       }
 
-      toast.success(result.message || "محصول به سبد خرید اضافه شد.");
+      if (quickPurchase) {
+        router.push("/shipping");
+        return;
+      }
+
+      toast.success("محصول به سبد خرید اضافه شد.");
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -237,9 +240,9 @@ export function StorefrontProductDetails({
       );
     } finally {
       setIsAdding(false);
+      setIsQuickBuying(false);
     }
   }
-
   async function toggleWishlist() {
     if (isWishlistLoading || isTogglingWishlist) return;
 
@@ -680,11 +683,19 @@ export function StorefrontProductDetails({
                     !selectedVariant?.inStock ||
                     !selectedVariant
                   }
-                  onClick={addToCart}
+                  onClick={() => addToCart(false)}
                   className="h-12 flex-1 rounded-xl bg-brand-olive text-brand-ivory shadow-sm transition-all hover:bg-brand-olive-hover"
                 >
                   <ShoppingBag size={18} />
-                  {isAdding ? "در حال افزودن..." : "افزودن به سبد خرید"}
+                  {isAdding && !isQuickBuying ? "در حال افزودن..." : "افزودن به سبد خرید"}
+                </Button>
+                <Button
+                  type="button"
+                  disabled={isAdding || !selectedVariant?.inStock || !selectedVariant}
+                  onClick={() => addToCart(true)}
+                  className="h-12 flex-1 rounded-xl border border-brand-rose-gold bg-brand-rose-gold text-brand-ivory transition-all hover:bg-brand-rose-gold/90"
+                >
+                  {isQuickBuying ? "در حال انتقال..." : "خرید سریع"}
                 </Button>
 
                 <Button
